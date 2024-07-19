@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.core.graphics.drawable.IconCompat
 
 //
@@ -41,14 +42,14 @@ fun numberNotificationIcon(
     backgroundColor: Color = Color.Transparent
 ): IconCompat {
     val textColor = Color.White
-//    val textColor = calculateTextColor(number)
+    val context = LocalContext.current
 
     val iconBitmap = remember(number, textColor, backgroundColor) {
         val size = 192 // Set the size of the icon (in pixels)
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
 
-        // Draw a red background circle
+        // Draw a background circle
         val backgroundPaint = Paint().apply {
             isAntiAlias = true
             color = backgroundColor.toArgb()
@@ -59,19 +60,61 @@ fun numberNotificationIcon(
         val circleY = size / 2f
         canvas.drawCircle(circleX, circleY, radius, backgroundPaint)
 
-        // Draw the number text
-//        val numberText = if (number > 99) "99+" else number.toString()
-        val numberText = number.toString()
-        val textPaint = Paint().apply {
-            isAntiAlias = true
-            color = textColor.toArgb()
-            textSize = (size * 0.9f) // Adjust the text size relative to the icon size
-            textAlign = Paint.Align.CENTER
-            typeface = Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD) // Make the text bold
+        // Determine the text to display
+        val numberText = if (number > 99) "99+" else number.toString()
+
+        if (number > 99) {
+            // Draw "99" with larger size
+            val textSize99 = size * 0.7f
+            val textPaint99 = Paint().apply {
+                isAntiAlias = true
+                color = textColor.toArgb()
+                textSize = textSize99
+                textAlign = Paint.Align.LEFT
+                typeface = Typeface.DEFAULT
+            }
+
+            // Measure the width of "99"
+            val textWidth99 = textPaint99.measureText("99")
+
+            // Draw "+" with smaller size
+            val textSizePlus = size * 0.5f
+            val textPaintPlus = Paint().apply {
+                isAntiAlias = true
+                color = textColor.toArgb()
+                textSize = textSizePlus
+                textAlign = Paint.Align.LEFT
+                typeface = Typeface.DEFAULT
+            }
+
+            // Measure the width of "+"
+            val textWidthPlus = textPaintPlus.measureText("+")
+
+            // Calculate total width and starting x position
+            val totalWidth = textWidth99 + textWidthPlus
+            val startX = (size - totalWidth) / 2f
+
+            // Calculate the y position
+            val textY = (size / 2f) - ((textPaint99.descent() + textPaint99.ascent()) / 2f)
+
+            // Draw "99"
+            canvas.drawText("99", startX, textY, textPaint99)
+
+            // Draw "+"
+            canvas.drawText("+", startX + textWidth99, textY, textPaintPlus)
+        } else {
+
+            val textPaint = Paint().apply {
+                isAntiAlias = true
+                color = textColor.toArgb()
+                textSize = size * 0.9f  // Adjust the text size based on the length of the text
+                textAlign = Paint.Align.CENTER
+                typeface = Typeface.DEFAULT // Use the default typeface without making it bold
+            }
+            val textX = size / 2f
+            val textY = (size / 2f) - ((textPaint.descent() + textPaint.ascent()) / 2f)
+            canvas.drawText(numberText, textX, textY, textPaint)
         }
-        val textX = size / 2f
-        val textY = (size / 2f) - ((textPaint.descent() + textPaint.ascent()) / 2f)
-        canvas.drawText(numberText, textX, textY, textPaint)
 
         bitmap
     }
@@ -80,6 +123,7 @@ fun numberNotificationIcon(
         IconCompat.createWithBitmap(iconBitmap)
     }
 }
+
 
 fun calculateTextColor(number: Int): Color {
     val hue = (1 - (number.coerceIn(0, 100) / 100f)) * 120 // Calculate hue based on number (0-120)

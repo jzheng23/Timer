@@ -1,0 +1,66 @@
+package com.example.indicator
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import androidx.core.app.NotificationCompat
+
+class TimerService : Service() {
+    private val handler = Handler(Looper.getMainLooper())
+    private var startTime: Long = 0
+
+    private val runnable = object : Runnable {
+        override fun run() {
+            val currentTime = System.currentTimeMillis()
+            val minutesPassed = ((currentTime - startTime) / 60000).toInt()
+            NotificationHelper(this@TimerService).showNotification(minutesPassed)
+            handler.postDelayed(this, 60000) // Update every minute
+        }
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        startForeground(1, createForegroundNotification())
+    }
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        startTime = System.currentTimeMillis()
+        handler.post(runnable)
+        return START_STICKY
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacks(runnable)
+        super.onDestroy()
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    private fun createForegroundNotification(): Notification {
+        val channelId = "default"
+
+        val channel = NotificationChannel(
+            channelId,
+            "Default Channel",
+            NotificationManager.IMPORTANCE_DEFAULT
+        ).apply {
+            setShowBadge(false)
+        }
+        (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
+            .createNotificationChannel(channel)
+
+
+        return NotificationCompat.Builder(this, channelId)
+            .setContentTitle("Timer Service")
+            .setContentText("Service is running in the foreground")
+            .setSmallIcon(createIcon("0"))
+            .setOngoing(true)
+            .build()
+    }
+
+}

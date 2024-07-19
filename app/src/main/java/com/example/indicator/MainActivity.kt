@@ -3,7 +3,10 @@ package com.example.indicator
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
@@ -22,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationCompat
@@ -30,6 +32,8 @@ import androidx.core.graphics.drawable.IconCompat
 import com.example.indicator.ui.theme.IndicatorTheme
 
 class MainActivity : ComponentActivity() {
+
+    private val screenStateReceiver = ScreenStateReceiver()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -71,6 +75,13 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+        }
+        registerReceiver(screenStateReceiver, filter)
+        Log.d("myNotification","register receiver")
     }
 
     private fun showNotification(notificationIcon: IconCompat) {
