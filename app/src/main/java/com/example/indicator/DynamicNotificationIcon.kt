@@ -64,7 +64,7 @@ fun numberNotificationIcon(
         val numberText = if (number > 99) "99+" else number.toString()
 
         if (number > 99) {
-            // Draw "99" with larger size
+            // Draw "99" with larger size?
             val textSize99 = size * 0.7f
             val textPaint99 = Paint().apply {
                 isAntiAlias = true
