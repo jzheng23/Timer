@@ -47,7 +47,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    Text("Nothing here!")
+                    Text("Lock and then unlock, and wait a while to see the number!")
                     /*Column(
                         modifier = Modifier.fillMaxSize(),
                         verticalArrangement = Arrangement.Center,
@@ -85,27 +85,27 @@ class MainActivity : ComponentActivity() {
         Log.d("myNotification","register receiver")
     }
 
-    private fun showNotification(notificationIcon: IconCompat) {
-        val notificationManager =
-            getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val channelId = "default"
-        val channel =
-            NotificationChannel(
-                channelId,
-                "Default Channel",
-                NotificationManager.IMPORTANCE_DEFAULT
-            )
-        notificationManager.createNotificationChannel(channel)
-
-        val notification = NotificationCompat.Builder(this, channelId)
-            .setSmallIcon(notificationIcon)
-            .setContentTitle("Number Notification")
-            .setContentText("This is a notification with a number icon.")
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .build()
-
-        notificationManager.notify(1, notification)
-    }
+//    private fun showNotification(notificationIcon: IconCompat) {
+//        val notificationManager =
+//            getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+//        val channelId = "default"
+//        val channel =
+//            NotificationChannel(
+//                channelId,
+//                "Default Channel",
+//                NotificationManager.IMPORTANCE_DEFAULT
+//            )
+//        notificationManager.createNotificationChannel(channel)
+//
+//        val notification = NotificationCompat.Builder(this, channelId)
+//            .setSmallIcon(notificationIcon)
+//            .setContentTitle("Number Notification")
+//            .setContentText("This is a notification with a number icon.")
+//            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+//            .build()
+//
+//        notificationManager.notify(1, notification)
+//    }
 }
 
 
