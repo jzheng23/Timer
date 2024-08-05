@@ -122,19 +122,26 @@ fun calculateTextColorGreenRed(number: Int): Color {
 }
 
 
+
 fun calculateTextColorWhiteRed(number: Int): Color {
     // Ensure number is clamped between 0 and 30
     val clampedNumber = number.coerceIn(0, 30)
 
-    // Interpolate saturation from 0 (white) to 1 (red)
-    val saturation = clampedNumber / 30f
+    // Calculate the interpolation ratio based on the clamped number
+    val ratio = clampedNumber / 30f
 
-    // Since hue for red is 0, we don't need to change hue in this case
-    val hue = 0f  // Hue value for red
+    // Define the start and end colors
+    val startColor = Color.White // White when input = 0
+    val endColor = Color.Red // Red when input = 30
 
-    // Value (brightness) is kept at maximum for vivid colors
-    val value = 1f
+    // Blend the colors based on the interpolation ratio
+    return blendColors(startColor, endColor, ratio)
+}
 
-    // Create color using HSV model
-    return Color.hsv(hue, saturation, value)
+// Function to blend two colors based on a ratio
+fun blendColors(color1: Color, color2: Color, ratio: Float): Color {
+    val r = (color1.red * (1 - ratio) + color2.red * ratio).coerceIn(0f, 1f)
+    val g = (color1.green * (1 - ratio) + color2.green * ratio).coerceIn(0f, 1f)
+    val b = (color1.blue * (1 - ratio) + color2.blue * ratio).coerceIn(0f, 1f)
+    return Color(r, g, b)
 }
