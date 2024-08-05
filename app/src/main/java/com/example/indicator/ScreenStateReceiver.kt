@@ -17,7 +17,7 @@ class ScreenStateReceiver : BroadcastReceiver() {
 //                if (context != null) {
 //                    NotificationHelper(context).clearNotification()
 //                }
-                context?.startService(Intent(context, TimerService::class.java))
+                //context?.startService(Intent(context, TimerService::class.java))
             }
         }
     }

@@ -47,7 +47,8 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    Column(
+                    Text("Nothing here!")
+                    /*Column(
                         modifier = Modifier.fillMaxSize(),
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
@@ -71,7 +72,7 @@ class MainActivity : ComponentActivity() {
                         ) {
                             Text("Show Notification")
                         }
-                    }
+                    }*/
                 }
             }
         }
