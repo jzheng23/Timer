@@ -1,16 +1,7 @@
 package com.example.indicator
 
 //import androidx.core.content.ContextCompat
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Typeface
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
-import androidx.core.graphics.drawable.IconCompat
 
 //
 //@Composable
@@ -36,98 +27,114 @@ import androidx.core.graphics.drawable.IconCompat
 //        IconCompat.createWithBitmap(iconBitmap)
 //    }
 //}
-@Composable
-fun numberNotificationIcon(
-    number: Int,
-    backgroundColor: Color = Color.Transparent
-): IconCompat {
-    val textColor = Color.White
-    val context = LocalContext.current
+//@Composable
+//fun numberNotificationIcon(
+//    number: Int,
+//    backgroundColor: Color = Color.Transparent
+//): IconCompat {
+//    val textColor = Color.White
+//    val context = LocalContext.current
+//
+//    val iconBitmap = remember(number, textColor, backgroundColor) {
+//        val size = 192 // Set the size of the icon (in pixels)
+//        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+//        val canvas = Canvas(bitmap)
+//
+//        // Draw a background circle
+//        val backgroundPaint = Paint().apply {
+//            isAntiAlias = true
+//            color = backgroundColor.toArgb()
+//            style = Paint.Style.FILL
+//        }
+//        val radius = size / 2f
+//        val circleX = size / 2f
+//        val circleY = size / 2f
+//        canvas.drawCircle(circleX, circleY, radius, backgroundPaint)
+//
+//        // Determine the text to display
+//        val numberText = if (number > 99) "99+" else number.toString()
+//
+//        if (number > 99) {
+//            // Draw "99" with larger size?
+//            val textSize99 = size * 0.7f
+//            val textPaint99 = Paint().apply {
+//                isAntiAlias = true
+//                color = textColor.toArgb()
+//                textSize = textSize99
+//                textAlign = Paint.Align.LEFT
+//                typeface = Typeface.DEFAULT
+//            }
+//
+//            // Measure the width of "99"
+//            val textWidth99 = textPaint99.measureText("99")
+//
+//            // Draw "+" with smaller size
+//            val textSizePlus = size * 0.5f
+//            val textPaintPlus = Paint().apply {
+//                isAntiAlias = true
+//                color = textColor.toArgb()
+//                textSize = textSizePlus
+//                textAlign = Paint.Align.LEFT
+//                typeface = Typeface.DEFAULT
+//            }
+//
+//            // Measure the width of "+"
+//            val textWidthPlus = textPaintPlus.measureText("+")
+//
+//            // Calculate total width and starting x position
+//            val totalWidth = textWidth99 + textWidthPlus
+//            val startX = (size - totalWidth) / 2f
+//
+//            // Calculate the y position
+//            val textY = (size / 2f) - ((textPaint99.descent() + textPaint99.ascent()) / 2f)
+//
+//            // Draw "99"
+//            canvas.drawText("99", startX, textY, textPaint99)
+//
+//            // Draw "+"
+//            canvas.drawText("+", startX + textWidth99, textY, textPaintPlus)
+//        } else {
+//
+//            val textPaint = Paint().apply {
+//                isAntiAlias = true
+//                color = textColor.toArgb()
+//                textSize = size * 0.9f  // Adjust the text size based on the length of the text
+//                textAlign = Paint.Align.CENTER
+//                typeface = Typeface.DEFAULT // Use the default typeface without making it bold
+//            }
+//            val textX = size / 2f
+//            val textY = (size / 2f) - ((textPaint.descent() + textPaint.ascent()) / 2f)
+//            canvas.drawText(numberText, textX, textY, textPaint)
+//        }
+//
+//        bitmap
+//    }
+//
+//    return remember(iconBitmap) {
+//        IconCompat.createWithBitmap(iconBitmap)
+//    }
+//}
 
-    val iconBitmap = remember(number, textColor, backgroundColor) {
-        val size = 192 // Set the size of the icon (in pixels)
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
 
-        // Draw a background circle
-        val backgroundPaint = Paint().apply {
-            isAntiAlias = true
-            color = backgroundColor.toArgb()
-            style = Paint.Style.FILL
-        }
-        val radius = size / 2f
-        val circleX = size / 2f
-        val circleY = size / 2f
-        canvas.drawCircle(circleX, circleY, radius, backgroundPaint)
-
-        // Determine the text to display
-        val numberText = if (number > 99) "99+" else number.toString()
-
-        if (number > 99) {
-            // Draw "99" with larger size?
-            val textSize99 = size * 0.7f
-            val textPaint99 = Paint().apply {
-                isAntiAlias = true
-                color = textColor.toArgb()
-                textSize = textSize99
-                textAlign = Paint.Align.LEFT
-                typeface = Typeface.DEFAULT
-            }
-
-            // Measure the width of "99"
-            val textWidth99 = textPaint99.measureText("99")
-
-            // Draw "+" with smaller size
-            val textSizePlus = size * 0.5f
-            val textPaintPlus = Paint().apply {
-                isAntiAlias = true
-                color = textColor.toArgb()
-                textSize = textSizePlus
-                textAlign = Paint.Align.LEFT
-                typeface = Typeface.DEFAULT
-            }
-
-            // Measure the width of "+"
-            val textWidthPlus = textPaintPlus.measureText("+")
-
-            // Calculate total width and starting x position
-            val totalWidth = textWidth99 + textWidthPlus
-            val startX = (size - totalWidth) / 2f
-
-            // Calculate the y position
-            val textY = (size / 2f) - ((textPaint99.descent() + textPaint99.ascent()) / 2f)
-
-            // Draw "99"
-            canvas.drawText("99", startX, textY, textPaint99)
-
-            // Draw "+"
-            canvas.drawText("+", startX + textWidth99, textY, textPaintPlus)
-        } else {
-
-            val textPaint = Paint().apply {
-                isAntiAlias = true
-                color = textColor.toArgb()
-                textSize = size * 0.9f  // Adjust the text size based on the length of the text
-                textAlign = Paint.Align.CENTER
-                typeface = Typeface.DEFAULT // Use the default typeface without making it bold
-            }
-            val textX = size / 2f
-            val textY = (size / 2f) - ((textPaint.descent() + textPaint.ascent()) / 2f)
-            canvas.drawText(numberText, textX, textY, textPaint)
-        }
-
-        bitmap
-    }
-
-    return remember(iconBitmap) {
-        IconCompat.createWithBitmap(iconBitmap)
-    }
-}
-
-
-fun calculateTextColor(number: Int): Color {
-    val hue = (1 - (number.coerceIn(0, 100) / 100f)) * 120 // Calculate hue based on number (0-120)
+fun calculateTextColorGreenRed(number: Int): Color {
+    val hue = (1 - (number.coerceIn(0, 30) / 30f)) * 120 // Calculate hue based on number (0-120)
     return Color.hsv(hue, 1f, 1f) // Create color using HSV model
 }
 
 
+fun calculateTextColorWhiteRed(number: Int): Color {
+    // Ensure number is clamped between 0 and 30
+    val clampedNumber = number.coerceIn(0, 30)
+
+    // Interpolate saturation from 0 (white) to 1 (red)
+    val saturation = clampedNumber / 30f
+
+    // Since hue for red is 0, we don't need to change hue in this case
+    val hue = 0f  // Hue value for red
+
+    // Value (brightness) is kept at maximum for vivid colors
+    val value = 1f
+
+    // Create color using HSV model
+    return Color.hsv(hue, saturation, value)
+}

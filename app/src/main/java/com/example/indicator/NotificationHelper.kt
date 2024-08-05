@@ -31,7 +31,7 @@ class NotificationHelper(private val context: Context) {
 
     fun showNotification(minutes: Int) {
         val notification = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(createIcon(minutes.toString()))
+            .setSmallIcon(createIcon(minutes))
             .setContentTitle("Time Passed")
             .setContentText("Minutes since unlocked: $minutes")
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
@@ -48,11 +48,12 @@ class NotificationHelper(private val context: Context) {
 }
 
 fun createIcon(
-    iconString: String
+    iconInt: Int
 ): IconCompat {
-    val textColor = androidx.compose.ui.graphics.Color.White
+//    val textColor = androidx.compose.ui.graphics.Color.White
+    val numberIcon = if (iconInt > 99) 99 else iconInt
     val backgroundColor = androidx.compose.ui.graphics.Color.Transparent
-//    val textColor = calculateTextColor(number)
+    val textColor = calculateTextColorWhiteRed(numberIcon)
 
     val size = 192 // Set the size of the icon (in pixels)
     val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
@@ -82,7 +83,7 @@ fun createIcon(
     val textX = size / 2f
     val textY = (size / 2f) - ((textPaint.descent() + textPaint.ascent()) / 2f)
 
-    canvas.drawText(iconString, textX, textY, textPaint)
+    canvas.drawText(numberIcon.toString(), textX, textY, textPaint)
 
     return IconCompat.createWithBitmap(bitmap)
 }

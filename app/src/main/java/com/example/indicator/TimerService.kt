@@ -58,7 +58,8 @@ class TimerService : Service() {
         return NotificationCompat.Builder(this, channelId)
             .setContentTitle("Timer Service")
             .setContentText("Service is running in the foreground")
-            .setSmallIcon(createIcon("0"))
+            .setSmallIcon(createIcon(
+                0))
             .setOngoing(true)
             .build()
     }
