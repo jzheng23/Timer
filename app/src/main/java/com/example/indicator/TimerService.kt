@@ -9,6 +9,7 @@ import android.content.Intent
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.widget.Toast
 import androidx.core.app.NotificationCompat
 
 class TimerService : Service() {
@@ -20,6 +21,9 @@ class TimerService : Service() {
             val currentTime = System.currentTimeMillis()
             val minutesPassed = ((currentTime - startTime) / 60000).toInt()
             NotificationHelper(this@TimerService).showNotification(minutesPassed)
+            if (minutesPassed == 30) {
+                Toast.makeText(this@TimerService, "Hey, you have been using for 30 minutes!", Toast.LENGTH_LONG).show()
+            }
             handler.postDelayed(this, 60000) // Update every minute
         }
     }
