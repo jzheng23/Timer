@@ -1,13 +1,17 @@
 package com.example.indicator
 
+import android.animation.ArgbEvaluator
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.util.Log
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat
 import androidx.core.graphics.drawable.IconCompat
@@ -34,12 +38,13 @@ class NotificationHelper(private val context: Context) {
 
     fun showNotification(minutes: Int) {
         val notification = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(createIcon(minutes))
+            .setSmallIcon(createIcon2(minutes, context))
             .setContentTitle("Time Passed")
             .setContentText("Minutes since unlocked: $minutes")
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setOngoing(true)
             .setSilent(true)
+            .setColor(Color.WHITE)
             .build()
 
         notificationManager.notify(1, notification)
@@ -54,16 +59,17 @@ class NotificationHelper(private val context: Context) {
 fun createIcon(
     iconInt: Int
 ): IconCompat {
-//    val textColor = androidx.compose.ui.graphics.Color.White
+
     val numberIcon = if (iconInt > 99) 99 else iconInt
     val backgroundColor = androidx.compose.ui.graphics.Color.Transparent
+//    val textColor = androidx.compose.ui.graphics.Color.White
     val textColor = calculateTextColorWhiteRed(numberIcon)
 
     val size = 192 // Set the size of the icon (in pixels)
     val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
 
-    // Draw a red background circle
+
     val backgroundPaint = Paint().apply {
         isAntiAlias = true
         color = backgroundColor.toArgb()
@@ -74,8 +80,7 @@ fun createIcon(
     val circleY = size / 2f
     canvas.drawCircle(circleX, circleY, radius, backgroundPaint)
 
-    // Draw the number text
-//        val numberText = if (number > 99) "99+" else number.toString()
+
     val textPaint = Paint().apply {
         isAntiAlias = true
         color = textColor.toArgb()
@@ -90,4 +95,58 @@ fun createIcon(
     canvas.drawText(numberIcon.toString(), textX, textY, textPaint)
 
     return IconCompat.createWithBitmap(bitmap)
+}
+
+fun createIcon2(iconInt: Int, context: Context): IconCompat {
+    val numberIcon = iconInt.coerceAtMost(99)  // Cap at 99
+    val size = 192 // Size of the icon (in pixels)
+
+    val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+
+    val textPaint = Paint().apply {
+        isAntiAlias = true
+        textSize = (size * 0.9f) // Adjust text size
+        textAlign = Paint.Align.CENTER
+        typeface = Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD)
+
+        val startColor = if (isSystemInDarkTheme(context)) Color.WHITE else Color.BLACK
+        val endColor = Color.RED
+
+        // Calculate color using ArgbEvaluator
+//        val argbEvaluator = ArgbEvaluator()
+//        color = argbEvaluator.evaluate(
+//            numberIcon / 30f, // Ratio
+//            startColor,      // Start color
+//            Color.RED         // End color
+//        ) as Int
+
+        color = when {
+            numberIcon < 15 -> startColor
+            numberIcon >= 30 -> endColor
+            else -> {
+                val argbEvaluator = ArgbEvaluator()
+                argbEvaluator.evaluate(
+                    0.5f, // Ratio from 0 to 1 for inputs 15-29
+                    startColor,
+                    endColor
+                ) as Int
+            }
+        }
+    }
+
+    val textX = size / 2f
+    val textY = (size / 2f) - ((textPaint.descent() + textPaint.ascent()) / 2f)
+    canvas.drawText(numberIcon.toString(), textX, textY, textPaint)
+
+    // Create IconCompat from Bitmap
+    return IconCompat.createWithBitmap(bitmap)
+}
+
+fun isSystemInDarkTheme(context: Context): Boolean {
+    return when (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) {
+        Configuration.UI_MODE_NIGHT_YES -> true
+        Configuration.UI_MODE_NIGHT_NO -> false
+        else -> false
+    }
 }

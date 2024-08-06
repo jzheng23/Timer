@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -65,10 +66,11 @@ class TimerService : Service() {
         return NotificationCompat.Builder(this, channelId)
             .setContentTitle("Timer Service")
             .setContentText("Service is running in the foreground")
-            .setSmallIcon(createIcon(
-                0))
+            .setSmallIcon(createIcon2(
+                0, this))
             .setOngoing(true)
             .setSilent(true)
+            .setColor(Color.WHITE)
             .build()
     }
 

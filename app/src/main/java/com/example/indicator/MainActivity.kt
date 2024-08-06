@@ -5,6 +5,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -47,8 +48,8 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    Text("Lock and then unlock, and wait a while to see the number!")
-                    /*Column(
+//                    Text("Lock and then unlock, and wait a while to see the number!")
+                    Column(
                         modifier = Modifier.fillMaxSize(),
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
@@ -62,17 +63,16 @@ class MainActivity : ComponentActivity() {
                         )
 
                         val number = numberInput.toIntOrNull() ?: 0
-                        val notificationIcon = numberNotificationIcon(number)
 
                         Button(
                             onClick = {
-                                showNotification(notificationIcon)
+                                showNotification(number)
                             },
                             modifier = Modifier.padding(16.dp)
                         ) {
                             Text("Show Notification")
                         }
-                    }*/
+                    }
                 }
             }
         }
@@ -85,28 +85,30 @@ class MainActivity : ComponentActivity() {
         Log.d("myNotification","register receiver")
     }
 
-//    private fun showNotification(notificationIcon: IconCompat) {
-//        val notificationManager =
-//            getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-//        val channelId = "default"
-//        val channel =
-//            NotificationChannel(
-//                channelId,
-//                "Default Channel",
-//                NotificationManager.IMPORTANCE_DEFAULT
-//            )
-//        notificationManager.createNotificationChannel(channel)
-//
-//        val notification = NotificationCompat.Builder(this, channelId)
-//            .setSmallIcon(notificationIcon)
-//            .setContentTitle("Number Notification")
-//            .setContentText("This is a notification with a number icon.")
-//            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-//            .build()
-//
-//        notificationManager.notify(1, notification)
-//    }
+    private fun showNotification(numberInput: Int) {
+        val notificationManager =
+            getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val channelId = "default"
+        val channel =
+            NotificationChannel(
+                channelId,
+                "Default Channel",
+                NotificationManager.IMPORTANCE_DEFAULT
+            )
+        notificationManager.createNotificationChannel(channel)
+
+        val notification = NotificationCompat.Builder(this, channelId)
+            .setSmallIcon(createIcon2(numberInput,this))
+            .setContentTitle("Number Notification")
+            .setContentText("This is a notification with a number icon.")
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .build()
+
+        notificationManager.notify(1, notification)
+    }
 }
+
+
 
 
 
