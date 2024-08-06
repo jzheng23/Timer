@@ -38,7 +38,7 @@ class NotificationHelper(private val context: Context) {
 
     fun showNotification(minutes: Int) {
         val notification = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(createIcon2(minutes, context))
+            .setSmallIcon(createIcon2(minutes))
             .setContentTitle("Time Passed")
             .setContentText("Minutes since unlocked: $minutes")
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
@@ -63,7 +63,7 @@ fun createIcon(
     val numberIcon = if (iconInt > 99) 99 else iconInt
     val backgroundColor = androidx.compose.ui.graphics.Color.Transparent
 //    val textColor = androidx.compose.ui.graphics.Color.White
-    val textColor = calculateTextColorWhiteRed(numberIcon)
+    val textColor = calculateTextColorGrayRed(numberIcon)
 
     val size = 192 // Set the size of the icon (in pixels)
     val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
@@ -97,7 +97,7 @@ fun createIcon(
     return IconCompat.createWithBitmap(bitmap)
 }
 
-fun createIcon2(iconInt: Int, context: Context): IconCompat {
+fun createIcon2(iconInt: Int): IconCompat {
     val numberIcon = iconInt.coerceAtMost(99)  // Cap at 99
     val size = 192 // Size of the icon (in pixels)
 
@@ -110,29 +110,31 @@ fun createIcon2(iconInt: Int, context: Context): IconCompat {
         textAlign = Paint.Align.CENTER
         typeface = Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD)
 
-        val startColor = if (isSystemInDarkTheme(context)) Color.WHITE else Color.BLACK
+//        val startColor = if (isSystemInDarkTheme(context)) Color.WHITE else Color.BLACK
+        val startColor = Color.GRAY
         val endColor = Color.RED
 
         // Calculate color using ArgbEvaluator
-//        val argbEvaluator = ArgbEvaluator()
-//        color = argbEvaluator.evaluate(
-//            numberIcon / 30f, // Ratio
-//            startColor,      // Start color
-//            Color.RED         // End color
-//        ) as Int
+        val argbEvaluator = ArgbEvaluator()
+        val clampedNumber = numberIcon.coerceIn(0, 30)
+        color = argbEvaluator.evaluate(
+            clampedNumber / 30f, // Ratio
+            startColor,      // Start color
+            endColor        // End color
+        ) as Int
 
-        color = when {
-            numberIcon < 15 -> startColor
-            numberIcon >= 30 -> endColor
-            else -> {
-                val argbEvaluator = ArgbEvaluator()
-                argbEvaluator.evaluate(
-                    0.5f, // Ratio from 0 to 1 for inputs 15-29
-                    startColor,
-                    endColor
-                ) as Int
-            }
-        }
+//        color = when {
+//            numberIcon < 15 -> startColor
+//            numberIcon >= 30 -> endColor
+//            else -> {
+//                val argbEvaluator = ArgbEvaluator()
+//                argbEvaluator.evaluate(
+//                    0.5f, // Ratio from 0 to 1 for inputs 15-29
+//                    startColor,
+//                    endColor
+//                ) as Int
+//            }
+//        }
     }
 
     val textX = size / 2f

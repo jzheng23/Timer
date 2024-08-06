@@ -67,7 +67,7 @@ class TimerService : Service() {
             .setContentTitle("Timer Service")
             .setContentText("Service is running in the foreground")
             .setSmallIcon(createIcon2(
-                0, this))
+                0))
             .setOngoing(true)
             .setSilent(true)
             .setColor(Color.WHITE)

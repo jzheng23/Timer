@@ -98,7 +98,7 @@ class MainActivity : ComponentActivity() {
         notificationManager.createNotificationChannel(channel)
 
         val notification = NotificationCompat.Builder(this, channelId)
-            .setSmallIcon(createIcon2(numberInput,this))
+            .setSmallIcon(createIcon(numberInput))
             .setContentTitle("Number Notification")
             .setContentText("This is a notification with a number icon.")
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)

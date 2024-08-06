@@ -26,6 +26,21 @@ fun calculateTextColorWhiteRed(number: Int): Color {
     return blendColors(startColor, endColor, ratio)
 }
 
+fun calculateTextColorGrayRed(number: Int): Color {
+    // Ensure number is clamped between 0 and 30
+    val clampedNumber = number.coerceIn(0, 30)
+
+    // Calculate the interpolation ratio based on the clamped number
+    val ratio = clampedNumber / 30f
+
+    // Define the start and end colors
+    val startColor = Color.Gray // White when input = 0
+    val endColor = Color.Red // Red when input = 30
+
+    // Blend the colors based on the interpolation ratio
+    return blendColors(startColor, endColor, ratio)
+}
+
 // Function to blend two colors based on a ratio
 fun blendColors(color1: Color, color2: Color, ratio: Float): Color {
     val r = (color1.red * (1 - ratio) + color2.red * ratio).coerceIn(0f, 1f)
