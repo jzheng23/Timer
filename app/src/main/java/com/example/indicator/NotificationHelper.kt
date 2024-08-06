@@ -24,6 +24,9 @@ class NotificationHelper(private val context: Context) {
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
             setShowBadge(false)
+            setSound(null, null)
+            enableVibration(false)
+            enableLights(false)
         }
         notificationManager.createNotificationChannel(channel)
     }
@@ -36,6 +39,7 @@ class NotificationHelper(private val context: Context) {
             .setContentText("Minutes since unlocked: $minutes")
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setOngoing(true)
+            .setSilent(true)
             .build()
 
         notificationManager.notify(1, notification)

@@ -54,6 +54,9 @@ class TimerService : Service() {
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
             setShowBadge(false)
+            setSound(null, null)
+            enableVibration(false)
+            enableLights(false)
         }
         (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
             .createNotificationChannel(channel)
@@ -65,6 +68,7 @@ class TimerService : Service() {
             .setSmallIcon(createIcon(
                 0))
             .setOngoing(true)
+            .setSilent(true)
             .build()
     }
 
