@@ -1,5 +1,6 @@
 package com.example.indicator
 
+import android.app.Application
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
@@ -16,8 +17,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -31,64 +34,76 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            val viewModel: MainViewModel = viewModel(
-                factory = object : ViewModelProvider.Factory {
-                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                        return MainViewModel(applicationContext) as T
-                    }
-                }
-            )
-
             IndicatorTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-//                    Text("Lock and then unlock, and wait a while to see the number!")
-                    Column(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        TextField(
-                            value = viewModel.numberInput,
-                            onValueChange = { viewModel.updateNumberInput(it) },
-                            label = { Text("Enter a number") },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.padding(16.dp)
-                        )
-
-                        Button(
-                            onClick = {
-                                viewModel.showNotification()
-                            },
-                            modifier = Modifier.padding(16.dp)
-                        ) {
-                            Text("Show Notification")
-                        }
-
-                        Button(
-                            onClick = {
-                                NotificationHelper(this@MainActivity).clearNotification()
-                            },
-                            modifier = Modifier.padding(16.dp)
-                        ) {
-                            Text("Clear Notification")
-                        }
-                    }
+                    val context = LocalContext.current
+                    val viewModel: MainViewModel = viewModel(
+                        factory = ViewModelFactory(context.applicationContext as Application)
+                    )
+                    HomeScreen(viewModel)
                 }
             }
-        }
 
-        val filter = IntentFilter().apply {
-            addAction(Intent.ACTION_SCREEN_ON)
-            addAction(Intent.ACTION_SCREEN_OFF)
+            val filter = IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_SCREEN_OFF)
+            }
+            registerReceiver(screenStateReceiver, filter)
+            Log.d("myNotification", "register receiver")
         }
-        registerReceiver(screenStateReceiver, filter)
-        Log.d("myNotification", "register receiver")
     }
 }
 
+class ViewModelFactory(private val application: Application) : ViewModelProvider.Factory {
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(MainViewModel::class.java)) {
+            @Suppress("UNCHECKED_CAST")
+            return MainViewModel(application) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class")
+    }
+}
+
+@Composable
+fun HomeScreen(
+    viewModel: MainViewModel
+) {
+//                    Text("Lock and then unlock, and wait a while to see the number!")
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        TextField(
+            value = viewModel.numberInput,
+            onValueChange = { viewModel.updateNumberInput(it) },
+            label = { Text("Enter a number") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.padding(16.dp)
+        )
+
+        Button(
+            onClick = {
+                viewModel.showNotification()
+            },
+            modifier = Modifier.padding(16.dp)
+        ) {
+            Text("Show Notification")
+        }
+
+        Button(
+            onClick = {
+                viewModel.clearNotification()
+            },
+            modifier = Modifier.padding(16.dp)
+        ) {
+            Text("Clear Notification")
+        }
+    }
+}
 
 
 
