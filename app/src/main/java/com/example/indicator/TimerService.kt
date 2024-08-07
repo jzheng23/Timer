@@ -19,13 +19,14 @@ class TimerService : Service() {
 
     private val runnable = object : Runnable {
         override fun run() {
+            val updatePeriod = 10000f
             val currentTime = System.currentTimeMillis()
-            val minutesPassed = ((currentTime - startTime) / 60000).toInt()
+            val minutesPassed = ((currentTime - startTime) / updatePeriod).toInt()
             NotificationHelper(this@TimerService).showNotification(minutesPassed)
             if (minutesPassed == 30) {
                 Toast.makeText(this@TimerService, "Hey, you have been using for 30 minutes!", Toast.LENGTH_LONG).show()
             }
-            handler.postDelayed(this, 60000) // Update every minute
+            handler.postDelayed(this, updatePeriod.toLong()) // Update every minute
         }
     }
 
@@ -66,7 +67,7 @@ class TimerService : Service() {
         return NotificationCompat.Builder(this, channelId)
             .setContentTitle("Timer Service")
             .setContentText("Service is running in the foreground")
-            .setSmallIcon(createIcon2(
+            .setSmallIcon(createIcon(
                 0))
             .setOngoing(true)
             .setSilent(true)

@@ -7,10 +7,10 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.util.Log
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat
@@ -38,13 +38,14 @@ class NotificationHelper(private val context: Context) {
 
     fun showNotification(minutes: Int) {
         val notification = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(createIcon2(minutes))
+            .setSmallIcon(createIcon(minutes))
             .setContentTitle("Time Passed")
             .setContentText("Minutes since unlocked: $minutes")
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setOngoing(true)
             .setSilent(true)
-            .setColor(Color.WHITE)
+            .setColor(Color.White.toArgb())
+
             .build()
 
         notificationManager.notify(1, notification)
@@ -61,9 +62,9 @@ fun createIcon(
 ): IconCompat {
 
     val numberIcon = if (iconInt > 99) 99 else iconInt
-    val backgroundColor = androidx.compose.ui.graphics.Color.Transparent
+    val backgroundColor = Color.Transparent
 //    val textColor = androidx.compose.ui.graphics.Color.White
-    val textColor = calculateTextColorGrayRed(numberIcon)
+    val textColor = calculateColor(numberIcon, Color.Transparent, Color.White)
 
     val size = 192 // Set the size of the icon (in pixels)
     val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
@@ -111,8 +112,8 @@ fun createIcon2(iconInt: Int): IconCompat {
         typeface = Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD)
 
 //        val startColor = if (isSystemInDarkTheme(context)) Color.WHITE else Color.BLACK
-        val startColor = Color.GRAY
-        val endColor = Color.RED
+        val startColor = Color.Gray
+        val endColor = Color.Red
 
         // Calculate color using ArgbEvaluator
         val argbEvaluator = ArgbEvaluator()
