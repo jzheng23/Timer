@@ -1,8 +1,5 @@
 package com.example.indicator
 
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
@@ -19,15 +16,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.core.app.NotificationCompat
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.indicator.ui.theme.IndicatorTheme
 
 class MainActivity : ComponentActivity() {
@@ -36,7 +31,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            var numberInput by remember { mutableStateOf("") }
+            val viewModel: MainViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                        return MainViewModel(applicationContext) as T
+                    }
+                }
+            )
 
             IndicatorTheme {
                 Surface(
@@ -50,18 +51,16 @@ class MainActivity : ComponentActivity() {
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         TextField(
-                            value = numberInput,
-                            onValueChange = { numberInput = it },
+                            value = viewModel.numberInput,
+                            onValueChange = { viewModel.updateNumberInput(it) },
                             label = { Text("Enter a number") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.padding(16.dp)
                         )
 
-                        val number = numberInput.toIntOrNull() ?: 0
-
                         Button(
                             onClick = {
-                                NotificationHelper(this@MainActivity).showNotification(number)
+                                viewModel.showNotification()
                             },
                             modifier = Modifier.padding(16.dp)
                         ) {
