@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 
+
 class ScreenStateReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
         when (intent?.action) {
@@ -11,8 +12,9 @@ class ScreenStateReceiver : BroadcastReceiver() {
                 // Screen unlocked
                 context?.startService(Intent(context, TimerService::class.java))
             }
+
             Intent.ACTION_SCREEN_OFF -> {
-                // Screen locked
+                //Screen locked
 //                context?.stopService(Intent(context, TimerService::class.java))
 //                if (context != null) {
 //                    NotificationHelper(context).clearNotification()
