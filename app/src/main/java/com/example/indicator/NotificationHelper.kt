@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -66,6 +67,7 @@ class NotificationHelper(private val context: Context) {
 
     fun clearNotification() {
         notificationManager.cancel(1)
+        context.stopService(Intent(context, TimerService::class.java))
     }
 }
 
@@ -75,28 +77,41 @@ fun createIcon(
 
     val numberIcon = if (iconInt > 99) 99 else iconInt
     val backgroundColor = Color.Transparent
-    val textColor = calculateColor(numberIcon, Color.Transparent, Color.White)
+    val textColor = calculateColor(numberIcon, Color.White, Color.White)
 
     val size = 192 // Set the size of the icon (in pixels)
     val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
-
 
     val backgroundPaint = Paint().apply {
         isAntiAlias = true
         color = backgroundColor.toArgb()
         style = Paint.Style.FILL
     }
-    val radius = size / 2f
+
+    val circlePaint = Paint().apply {
+        isAntiAlias = true
+        color = textColor.toArgb()
+        style = Paint.Style.STROKE // Set to STROKE to draw only the outline
+        strokeWidth = size * 0.05f // Adjust the thickness of the circle
+    }
+
+    val radius = size * 0.45f
     val circleX = size / 2f
     val circleY = size / 2f
+
     canvas.drawCircle(circleX, circleY, radius, backgroundPaint)
 
+    canvas.drawCircle(circleX, circleY, radius, circlePaint)
 
     val textPaint = Paint().apply {
         isAntiAlias = true
         color = textColor.toArgb()
-        textSize = (size * 0.9f) // Adjust the text size relative to the icon size
+        textSize = if (numberIcon < 10) {
+            size * 0.75f // Larger for single digit
+        } else {
+            size * 0.65f  // Smaller for double digits
+        } // Adjust the text size relative to the icon size
         textAlign = Paint.Align.CENTER
         typeface =
             Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD) // Make the text bold
@@ -123,6 +138,10 @@ fun calculateColor(
     endColor: Color = Color.Red,
     upperLimit: Int = 30
 ): Color {
+
+    if (startColor == endColor) {
+        return startColor
+    }
     // Ensure number is clamped between 0 and 30
     val clampedNumber = number.coerceIn(0, upperLimit)
 

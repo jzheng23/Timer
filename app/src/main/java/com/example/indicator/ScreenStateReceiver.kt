@@ -10,6 +10,7 @@ class ScreenStateReceiver : BroadcastReceiver() {
         when (intent?.action) {
             Intent.ACTION_SCREEN_ON -> {
                 // Screen unlocked
+                context?.stopService(Intent(context, TimerService::class.java))
                 context?.startService(Intent(context, TimerService::class.java))
             }
 

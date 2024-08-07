@@ -36,12 +36,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-//            val blueNotificationIcon = dynamicNotificationIcon(ic_call_answer, Color.Blue)
-//            val redNotificationIcon = dynamicNotificationIcon(ic_call_answer, Color.Red)
             var numberInput by remember { mutableStateOf("") }
 
             IndicatorTheme {
-                // A surface container using the 'background' color from the theme
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
@@ -64,11 +61,20 @@ class MainActivity : ComponentActivity() {
 
                         Button(
                             onClick = {
-                                showNotification(number)
+                                NotificationHelper(this@MainActivity).showNotification(number)
                             },
                             modifier = Modifier.padding(16.dp)
                         ) {
                             Text("Show Notification")
+                        }
+
+                        Button(
+                            onClick = {
+                                NotificationHelper(this@MainActivity).clearNotification()
+                            },
+                            modifier = Modifier.padding(16.dp)
+                        ) {
+                            Text("Clear Notification")
                         }
                     }
                 }
@@ -81,28 +87,6 @@ class MainActivity : ComponentActivity() {
         }
         registerReceiver(screenStateReceiver, filter)
         Log.d("myNotification", "register receiver")
-    }
-
-    private fun showNotification(numberInput: Int) {
-        val notificationManager =
-            getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val channelId = "default"
-        val channel =
-            NotificationChannel(
-                channelId,
-                "Default Channel",
-                NotificationManager.IMPORTANCE_DEFAULT
-            )
-        notificationManager.createNotificationChannel(channel)
-
-        val notification = NotificationCompat.Builder(this, channelId)
-            .setSmallIcon(createIcon(numberInput))
-            .setContentTitle("Number Notification")
-            .setContentText("This is a notification with a number icon.")
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .build()
-
-        notificationManager.notify(1, notification)
     }
 }
 
