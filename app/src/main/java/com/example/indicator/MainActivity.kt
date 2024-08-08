@@ -29,6 +29,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.indicator.ui.ButtonCard
 import com.example.indicator.ui.InputButtonCard
 import com.example.indicator.ui.RadioButtonGroup
+import com.example.indicator.ui.RadioButtonGroupWithButtons
 import com.example.indicator.ui.SwitchCard
 import com.example.indicator.ui.TitleText
 import com.example.indicator.ui.defaultPadding
@@ -119,30 +120,35 @@ fun HomeScreen(
             color = MaterialTheme.colorScheme.outline
         )
         TitleText("Color theme")
-        val options =
-            listOf("White/black to red", "Transparent to white/black", "Always white/black")
-        var selectedOption by remember { mutableStateOf(options[0]) }
         RadioButtonGroup(
             desc = "Choose a color theme for the icon",
-            options = options,
-            selectedOption = selectedOption,
-            onOptionSelected = { selectedOption = it }
+            options = viewModel.colorThemes,
+            selectedOption = viewModel.selectedColorTheme,
+            onOptionSelected = { viewModel.setSelectedColorTheme(it) }
         )
 
         HorizontalDivider(
             color = MaterialTheme.colorScheme.outline
         )
         TitleText("Animation")
-        ButtonCard(
-            desc = "Test the circling animation",
-            onAuthClick = { viewModel.showCirclingAnimation() },
-            buttonText = "Test"
+        RadioButtonGroupWithButtons(
+            desc = "Choose an animation",
+            options = viewModel.animationOptions,
+            selectedOption = viewModel.selectedAnimation,
+            onOptionSelected = { viewModel.setSelectedAnimation(it) },
         )
-        ButtonCard(
-            desc = "Test the blinking animation",
-            onAuthClick = { viewModel.showBlinkingAnimation() },
-            buttonText = "Test"
-        )
+
+
+//        ButtonCard(
+//            desc = "Test the circling animation",
+//            onAuthClick = { viewModel.showCirclingAnimation() },
+//            buttonText = "Test"
+//        )
+//        ButtonCard(
+//            desc = "Test the blinking animation",
+//            onAuthClick = { viewModel.showBlinkingAnimation() },
+//            buttonText = "Test"
+//        )
         SwitchCard(
             desc = "Enable/disable the animation",
             isChecked = viewModel.isAnimationChecked,

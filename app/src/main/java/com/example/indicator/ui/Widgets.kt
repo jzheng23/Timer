@@ -16,10 +16,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
@@ -169,4 +165,72 @@ fun TitleText(
         fontSize = 20.sp,
         modifier = Modifier.padding(top = defaultPadding)
     )
+}
+
+@Composable
+fun OptionCard(
+    desc: String,
+    buttonText: String,
+    selected: Boolean,
+    onOptionSelected: () -> Unit,
+    onButtonClick: () -> Unit,
+    buttonEnabled: Boolean = true
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = myModifier
+            .selectable(
+                selected = selected,
+                onClick = onOptionSelected
+            )
+            .padding(defaultPadding)
+    ) {
+        RadioButton(
+            selected = selected,
+            onClick = null // We handle the click on the entire row
+        )
+        Text(
+            text = desc,
+            fontSize = 14.sp,
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = defaultPadding)
+        )
+        Spacer(modifier = Modifier.width(defaultPadding))
+        Button(
+            onClick = onButtonClick,
+            enabled = buttonEnabled,
+            modifier = Modifier
+                .wrapContentHeight()
+                .width(96.dp)
+        ) {
+            Text(text = buttonText)
+        }
+    }
+}
+
+
+@Composable
+fun RadioButtonGroupWithButtons(
+    desc: String = "",
+    options: List<Pair<String, String>> =listOf ( // Default options
+        Pair("One", "Button1"),
+        Pair("Two", "Button2")
+    ), // Pair of description and button text
+    selectedOption: String = "One",
+    onOptionSelected: (String) -> Unit = {},
+    onButtonClick: (String) -> Unit = {}
+) {
+    Column(modifier = myModifier) {
+        Text(text = desc, fontSize = 14.sp)
+        options.forEach { option ->
+            OptionCard(
+                desc = option.first,
+                buttonText = option.second,
+                selected = option.first == selectedOption,
+                onOptionSelected = { onOptionSelected(option.first) },
+                onButtonClick = { onButtonClick(option.first) }
+            )
+        }
+    }
 }

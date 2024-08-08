@@ -20,6 +20,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     var isAnimationChecked by mutableStateOf(false)
 
+    private val _selectedAnimation = mutableStateOf("Circling")
+    val selectedAnimation: String
+        get() = _selectedAnimation.value
+
+    private val _selectedColorTheme = mutableStateOf("White/black to red")
+    val selectedColorTheme: String
+        get() = _selectedColorTheme.value
+
+    val colorThemes = listOf(
+        "White/black to red",
+        "Transparent to white/black",
+        "Always white/black"
+    )
+
+    val animationOptions = listOf(
+        Pair("Circling", "Test"),
+        Pair("Blinking", "Test")
+    )
+
     fun updateIconInput(input: String) {
         iconNumberInput = input.filter { input.isDigitsOnly() }
     }
@@ -49,5 +68,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun showToastMessage() {
         showMessage(getApplication(), minuteNumberInput.toIntOrNull() ?: 0)
+    }
+
+    fun setSelectedAnimation(animation: String) {
+        _selectedAnimation.value = animation
+    }
+
+    fun setSelectedColorTheme(colorTheme: String) {
+        _selectedColorTheme.value = colorTheme
     }
 }
