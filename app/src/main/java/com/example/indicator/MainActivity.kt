@@ -9,19 +9,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,15 +23,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.indicator.ui.ButtonCard
 import com.example.indicator.ui.InputButtonCard
 import com.example.indicator.ui.RadioButtonGroup
 import com.example.indicator.ui.SwitchCard
-import com.example.indicator.ui.mediumPadding
+import com.example.indicator.ui.TitleText
+import com.example.indicator.ui.defaultPadding
 import com.example.indicator.ui.theme.IndicatorTheme
 
 class MainActivity : ComponentActivity() {
@@ -85,57 +78,82 @@ fun HomeScreen(
     viewModel: MainViewModel
 ) {
 //                    Text("Lock and then unlock, and wait a while to see the number!")
-    Card(
+//    Card(
+//        modifier = Modifier
+//            .fillMaxWidth()
+//            .wrapContentHeight()
+//            .padding(mediumPadding),
+//    ){
+//
+//    }
+    Column(
+        verticalArrangement = Arrangement.Top,
+        horizontalAlignment = Alignment.Start,
         modifier = Modifier
-            .fillMaxWidth()
             .wrapContentHeight()
-            .padding(mediumPadding),
-    ){
-        Column(
-            verticalArrangement = Arrangement.Top,
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .wrapContentHeight()
-                .padding(mediumPadding),
-        ) {
-            InputButtonCard(
-                title = "Test the icon",
-                value = viewModel.numberInput,
-                onValueChange = { viewModel.updateNumberInput(it) },
-                onAuthClick = { viewModel.showNotification() },
-                buttonText = "Test"
-            )
+            .padding(defaultPadding * 2)
+    ) {
+        TitleText("Icon")
+        InputButtonCard(
+            value = viewModel.numberInput,
+            label = "Number 0-99",
+            onValueChange = { viewModel.updateNumberInput(it) },
+            onAuthClick = { viewModel.showNotification() },
+            buttonText = "Test"
+        )
+        ButtonCard(
+            desc = "Clear the current notification",
+            onAuthClick = { viewModel.clearNotification() },
+            buttonText = "Clear"
+        )
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.outline
+        )
+        TitleText("Message")
+        ButtonCard(
+            desc = "Test the message",
+            buttonText = "Test"
+        )
+        SwitchCard(
+            desc = "Enable/disable the toast message",
+        )
+        InputButtonCard(
+            value = "",
+            label = "Message at X minutes",
+            buttonText = "Set"
+        )
 
-            Button(
-                onClick = {
-                    viewModel.clearNotification()
-                },
-                modifier = Modifier.padding(16.dp)
-            ) {
-                Text("Clear Notification")
-            }
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.outline
-            )
-            InputButtonCard(
-                title = "Message settings",
-                value = "",
-                buttonText = "Set"
-            )
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.outline
-            )
-            val options = listOf("Option 1", "Option 2", "Option 3")
-            var selectedOption by remember { mutableStateOf(options[0]) }
-            RadioButtonGroup(
-                options = options,
-                selectedOption = selectedOption,
-                onOptionSelected =  { selectedOption = it}
-            )
-        }
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.outline
+        )
+        TitleText("Color theme")
+        val options =
+            listOf("White/black to red", "Transparent to white/black", "Always white/black")
+        var selectedOption by remember { mutableStateOf(options[0]) }
+        RadioButtonGroup(
+            desc = "Choose a color theme for the icon",
+            options = options,
+            selectedOption = selectedOption,
+            onOptionSelected = { selectedOption = it }
+        )
+
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.outline
+        )
+        TitleText("Animation")
+        ButtonCard(
+            desc = "Test the animation",
+            buttonText = "Test"
+        )
+        SwitchCard(
+            desc = "Enable/disable the animation"
+        )
+
     }
 
 }
+
+
 
 
 
