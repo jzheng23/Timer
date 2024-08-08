@@ -9,8 +9,12 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat
@@ -65,6 +69,64 @@ class NotificationHelper(private val context: Context) {
         Log.d("myNotification", "show notification")
     }
 
+    fun showCirclingAnimation(minutes: Int) {
+        val handler = Handler(Looper.getMainLooper())
+        val iconStates = (0..8).toList() // Animation stages
+        var currentIconState = 0
+
+        val runnable = object : Runnable {
+            override fun run() {
+                showNotificationMini(minutes, iconStates[currentIconState])
+                Log.d("myNotification", "state: $currentIconState")
+                currentIconState++
+
+                if (currentIconState < iconStates.size) {
+                    handler.postDelayed(this, 50) // Show next stage
+                } else {
+                    handler.removeCallbacksAndMessages(null) // Stop the animation
+                }
+            }
+        }
+
+        handler.post(runnable) // Start the animation
+    }
+
+    fun showBlinkingAnimation(minutes: Int) {
+        val handler = Handler(Looper.getMainLooper())
+        val iconStates = listOf(0,8) // Animation stages
+        var currentIconState = 0
+        var blinkCounter = 0
+
+        val runnable = object : Runnable {
+            override fun run() {
+                showNotificationMini(minutes, iconStates[currentIconState])
+                Log.d("myNotification", "state: $currentIconState")
+                currentIconState = 1 - currentIconState
+                blinkCounter++
+
+                if (blinkCounter < 6) {
+                    handler.postDelayed(this, 200) // Show next stage
+                } else {
+                    handler.removeCallbacksAndMessages(null) // Stop the animation
+                }
+            }
+        }
+
+        handler.post(runnable) // Start the animation
+    }
+
+    private fun showNotificationMini(minutes: Int, animationStage: Int) {
+        val notification = NotificationCompat.Builder(context, channelId)
+            .setSmallIcon(createIcon(minutes, animationStage))
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setOngoing(true)
+            .setSilent(true)
+            .setColor(Color.White.toArgb())
+            .build()
+
+        notificationManager.notify(1, notification)
+    }
+
     fun clearNotification() {
         notificationManager.cancel(1)
         context.stopService(Intent(context, TimerService::class.java))
@@ -72,7 +134,8 @@ class NotificationHelper(private val context: Context) {
 }
 
 fun createIcon(
-    iconInt: Int
+    iconInt: Int,
+    animationStage: Int = 8
 ): IconCompat {
 
     val numberIcon = if (iconInt > 99) 99 else iconInt
@@ -102,7 +165,21 @@ fun createIcon(
 
     canvas.drawCircle(circleX, circleY, radius, backgroundPaint)
 
-    canvas.drawCircle(circleX, circleY, radius, circlePaint)
+    if (animationStage > 0) {
+        val rect = RectF(circleX - radius, circleY - radius, circleX + radius, circleY + radius)
+        val startAngle = -90f
+        val sweepAngle = when (animationStage) {
+            1 -> 45f
+            2 -> 90f
+            3 -> 135f
+            4 -> 180f
+            5 -> 225f
+            6 -> 270f
+            7 -> 315f
+            else -> 360f
+        }
+        canvas.drawArc(rect, startAngle, sweepAngle, false, circlePaint)
+    }
 
     val textPaint = Paint().apply {
         isAntiAlias = true
@@ -159,4 +236,12 @@ fun blendColors(color1: Color, color2: Color, ratio: Float): Color {
     val a = (color1.alpha * (1 - ratio) + color2.alpha * ratio).coerceIn(0f, 1f)
     Log.d("color calculation", "r: $r, g: $g, b: $b, a: $a")
     return Color(r, g, b, a)
+}
+
+fun showMessage(context: Context, minutes: Int = 30) {
+    Toast.makeText(
+        context,
+        "Hey, you've used your phone for $minutes minutes!",
+        Toast.LENGTH_LONG
+    ).show()
 }

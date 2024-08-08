@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -21,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -63,6 +65,7 @@ fun InputButtonCard(
     onValueChange: (String) -> Unit = {},
     onAuthClick: () -> Unit = {},
     buttonText: String = "Button",
+    enabled: Boolean = true
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -75,11 +78,13 @@ fun InputButtonCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            singleLine = true
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
         )
         Spacer(modifier = Modifier.width(10.dp))
         Button(
             onClick = onAuthClick,
+            enabled = enabled,
             modifier = Modifier
                 .wrapContentHeight()
                 .width(96.dp)
@@ -106,27 +111,13 @@ fun SwitchCard(
             modifier = Modifier.weight(1f)
         )
         Spacer(modifier = Modifier.width(10.dp))
-        SwitchMinimalExample(onCheckedChange, isEnabled, isChecked)
+        Switch(
+            checked = isChecked,
+            onCheckedChange = onCheckedChange,
+            enabled = isEnabled,
+            modifier = Modifier.wrapContentHeight()
+        )
     }
-}
-
-@Composable
-fun SwitchMinimalExample(
-    onCheckedChange: (Boolean) -> Unit,
-    isEnabled: Boolean,
-    isChecked: Boolean = false
-) {
-    var checked by remember { mutableStateOf(isChecked) }
-
-    Switch(
-        checked = checked,
-        onCheckedChange = {
-            checked = it
-            onCheckedChange(it)
-        },
-        enabled = isEnabled,
-        modifier = Modifier.wrapContentHeight()
-    )
 }
 
 

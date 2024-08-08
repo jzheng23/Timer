@@ -77,15 +77,6 @@ class ViewModelFactory(private val application: Application) : ViewModelProvider
 fun HomeScreen(
     viewModel: MainViewModel
 ) {
-//                    Text("Lock and then unlock, and wait a while to see the number!")
-//    Card(
-//        modifier = Modifier
-//            .fillMaxWidth()
-//            .wrapContentHeight()
-//            .padding(mediumPadding),
-//    ){
-//
-//    }
     Column(
         verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.Start,
@@ -95,9 +86,9 @@ fun HomeScreen(
     ) {
         TitleText("Icon")
         InputButtonCard(
-            value = viewModel.numberInput,
+            value = viewModel.iconNumberInput,
             label = "Number 0-99",
-            onValueChange = { viewModel.updateNumberInput(it) },
+            onValueChange = { viewModel.updateIconInput(it) },
             onAuthClick = { viewModel.showNotification() },
             buttonText = "Test"
         )
@@ -110,18 +101,19 @@ fun HomeScreen(
             color = MaterialTheme.colorScheme.outline
         )
         TitleText("Message")
-        ButtonCard(
-            desc = "Test the message",
+        InputButtonCard(
+            value = viewModel.minuteNumberInput,
+            label = "Message at X minutes",
+            onValueChange = { viewModel.updateMinuteInput(it)} ,
+            onAuthClick = { viewModel.showToastMessage() },
             buttonText = "Test"
         )
         SwitchCard(
             desc = "Enable/disable the toast message",
+            isChecked = viewModel.isMessageChecked,
+            onCheckedChange = { viewModel.isMessageChecked = it }
         )
-        InputButtonCard(
-            value = "",
-            label = "Message at X minutes",
-            buttonText = "Set"
-        )
+
 
         HorizontalDivider(
             color = MaterialTheme.colorScheme.outline
@@ -142,11 +134,19 @@ fun HomeScreen(
         )
         TitleText("Animation")
         ButtonCard(
-            desc = "Test the animation",
+            desc = "Test the circling animation",
+            onAuthClick = { viewModel.showCirclingAnimation() },
+            buttonText = "Test"
+        )
+        ButtonCard(
+            desc = "Test the blinking animation",
+            onAuthClick = { viewModel.showBlinkingAnimation() },
             buttonText = "Test"
         )
         SwitchCard(
-            desc = "Enable/disable the animation"
+            desc = "Enable/disable the animation",
+            isChecked = viewModel.isAnimationChecked,
+            onCheckedChange = { viewModel.isAnimationChecked = it }
         )
 
     }

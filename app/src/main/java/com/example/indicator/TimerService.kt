@@ -14,16 +14,13 @@ class TimerService : Service() {
 
     private val runnable = object : Runnable {
         override fun run() {
+            val context = this@TimerService
             val updatePeriod = 60000f
             val currentTime = System.currentTimeMillis()
             val minutesPassed = ((currentTime - startTime) / updatePeriod).toInt()
-            NotificationHelper(this@TimerService).showNotification(minutesPassed)
+            NotificationHelper(context).showNotification(minutesPassed)
             if (minutesPassed == 30) {
-                Toast.makeText(
-                    this@TimerService,
-                    "Hey, you have been using for 30 minutes!",
-                    Toast.LENGTH_LONG
-                ).show()
+                showMessage(context)
             }
             handler.postDelayed(this, updatePeriod.toLong()) // Update every minute
         }
