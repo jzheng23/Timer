@@ -69,19 +69,19 @@ class NotificationHelper(private val context: Context) {
         Log.d("myNotification", "show notification")
     }
 
-    fun showCirclingAnimation(minutes: Int) {
+    fun showCirclingAnimation(minutes: Int, phases: Int = 8) {
         val handler = Handler(Looper.getMainLooper())
-        val iconStates = (0..8).toList() // Animation stages
+        val iconStates = (0..phases).toList() // Animation stages
         var currentIconState = 0
 
         val runnable = object : Runnable {
             override fun run() {
-                showNotificationMini(minutes, iconStates[currentIconState])
+                showNotificationMini(minutes, iconStates[currentIconState], phases)
                 Log.d("myNotification", "state: $currentIconState")
                 currentIconState++
 
                 if (currentIconState < iconStates.size) {
-                    handler.postDelayed(this, 50) // Show next stage
+                    handler.postDelayed(this, (1000 / phases).toLong()) // Show next stage
                 } else {
                     handler.removeCallbacksAndMessages(null) // Stop the animation
                 }
@@ -91,20 +91,20 @@ class NotificationHelper(private val context: Context) {
         handler.post(runnable) // Start the animation
     }
 
-    fun showBlinkingAnimation(minutes: Int) {
+    fun showBlinkingAnimation(minutes: Int, blinkTimes: Int = 3) {
         val handler = Handler(Looper.getMainLooper())
-        val iconStates = listOf(0,8) // Animation stages
+        val iconStates = listOf(0,1) // Animation stages
         var currentIconState = 0
         var blinkCounter = 0
 
         val runnable = object : Runnable {
             override fun run() {
-                showNotificationMini(minutes, iconStates[currentIconState])
+                showNotificationMini(minutes, iconStates[currentIconState], 1)
                 Log.d("myNotification", "state: $currentIconState")
                 currentIconState = 1 - currentIconState
                 blinkCounter++
 
-                if (blinkCounter < 6) {
+                if (blinkCounter < blinkTimes * 2) {
                     handler.postDelayed(this, 200) // Show next stage
                 } else {
                     handler.removeCallbacksAndMessages(null) // Stop the animation
@@ -115,9 +115,9 @@ class NotificationHelper(private val context: Context) {
         handler.post(runnable) // Start the animation
     }
 
-    private fun showNotificationMini(minutes: Int, animationStage: Int) {
+    private fun showNotificationMini(minutes: Int, animationStage: Int, phases: Int) {
         val notification = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(createIcon(minutes, animationStage))
+            .setSmallIcon(createIcon(minutes, animationStage, phases))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setOngoing(true)
             .setSilent(true)
@@ -135,7 +135,8 @@ class NotificationHelper(private val context: Context) {
 
 fun createIcon(
     iconInt: Int,
-    animationStage: Int = 8
+    animationStage: Int = 8,
+    totalAnimationStages: Int = 8
 ): IconCompat {
 
     val numberIcon = if (iconInt > 99) 99 else iconInt
@@ -168,16 +169,7 @@ fun createIcon(
     if (animationStage > 0) {
         val rect = RectF(circleX - radius, circleY - radius, circleX + radius, circleY + radius)
         val startAngle = -90f
-        val sweepAngle = when (animationStage) {
-            1 -> 45f
-            2 -> 90f
-            3 -> 135f
-            4 -> 180f
-            5 -> 225f
-            6 -> 270f
-            7 -> 315f
-            else -> 360f
-        }
+        val sweepAngle = (animationStage.toFloat() / totalAnimationStages) * 360f
         canvas.drawArc(rect, startAngle, sweepAngle, false, circlePaint)
     }
 

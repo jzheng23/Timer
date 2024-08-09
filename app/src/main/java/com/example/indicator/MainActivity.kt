@@ -16,10 +16,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -29,7 +25,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.indicator.ui.ButtonCard
 import com.example.indicator.ui.InputButtonCard
 import com.example.indicator.ui.RadioButtonGroup
-import com.example.indicator.ui.RadioButtonGroupWithButtons
+import com.example.indicator.ui.ComplexRadioGroup
 import com.example.indicator.ui.SwitchCard
 import com.example.indicator.ui.TitleText
 import com.example.indicator.ui.defaultPadding
@@ -131,11 +127,13 @@ fun HomeScreen(
             color = MaterialTheme.colorScheme.outline
         )
         TitleText("Animation")
-        RadioButtonGroupWithButtons(
+        ComplexRadioGroup(
             desc = "Choose an animation",
             options = viewModel.animationOptions,
             selectedOption = viewModel.selectedAnimation,
             onOptionSelected = { viewModel.setSelectedAnimation(it) },
+            onButtonClick = { option -> viewModel.showAnimation(option) },
+            onTextFieldValueChange = { option,newValue -> viewModel.updateTextFieldValue(option, newValue)}
         )
 
 

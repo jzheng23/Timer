@@ -174,7 +174,10 @@ fun OptionCard(
     selected: Boolean,
     onOptionSelected: () -> Unit,
     onButtonClick: () -> Unit,
-    buttonEnabled: Boolean = true
+    buttonEnabled: Boolean = true,
+    textFieldValue: String,
+    onTextFieldValueChange: (String) -> Unit,
+    textFieldLabel: String
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -196,7 +199,17 @@ fun OptionCard(
                 .weight(1f)
                 .padding(start = defaultPadding)
         )
-        Spacer(modifier = Modifier.width(defaultPadding))
+        TextField(
+            value = textFieldValue,
+            onValueChange = { newValue -> onTextFieldValueChange(newValue) },
+            label = { Text(textFieldLabel) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+        )
+        Spacer(modifier = Modifier.width(defaultPadding * 2))
         Button(
             onClick = onButtonClick,
             enabled = buttonEnabled,
@@ -209,27 +222,37 @@ fun OptionCard(
     }
 }
 
+data class OptionItem(
+    val desc: String,
+    val buttonText: String,
+    var textFieldValue: String = "", // Add a field for the TextField value
+    val textFieldLabel: String
+)
 
 @Composable
-fun RadioButtonGroupWithButtons(
+fun ComplexRadioGroup(
     desc: String = "",
-    options: List<Pair<String, String>> =listOf ( // Default options
-        Pair("One", "Button1"),
-        Pair("Two", "Button2")
+    options: List<OptionItem> = listOf( // Default options
+        OptionItem("One", "Button1", "", ""),
+        OptionItem("Two", "Button2", "", "")
     ), // Pair of description and button text
     selectedOption: String = "One",
     onOptionSelected: (String) -> Unit = {},
-    onButtonClick: (String) -> Unit = {}
+    onButtonClick: (String) -> Unit = {},
+    onTextFieldValueChange: (String, String) -> Unit = {_,_ -> },
 ) {
     Column(modifier = myModifier) {
         Text(text = desc, fontSize = 14.sp)
         options.forEach { option ->
             OptionCard(
-                desc = option.first,
-                buttonText = option.second,
-                selected = option.first == selectedOption,
-                onOptionSelected = { onOptionSelected(option.first) },
-                onButtonClick = { onButtonClick(option.first) }
+                desc = option.desc,
+                buttonText = option.buttonText,
+                selected = option.desc == selectedOption,
+                onOptionSelected = { onOptionSelected(option.desc) },
+                onButtonClick = { onButtonClick(option.desc) },
+                textFieldValue = option.textFieldValue,
+                onTextFieldValueChange = {newValue -> onTextFieldValueChange(option.desc,newValue) },
+                textFieldLabel = option.textFieldLabel
             )
         }
     }
