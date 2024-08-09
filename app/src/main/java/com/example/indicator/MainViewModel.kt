@@ -21,9 +21,42 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private var blinkingNumberInput by mutableStateOf("3")
 
-    var isMessageChecked by mutableStateOf(false)
+    private var _isMessageEnabled = mutableStateOf(
+        MyPreferenceManager.getBoolean(getApplication(), "is_message_enabled")
+    )
 
-    var isAnimationChecked by mutableStateOf(false)
+    var isMessageEnabled: Boolean
+        get() = _isMessageEnabled.value
+        private set (value) {
+            _isMessageEnabled.value = value
+            saveMessageStatus(value)
+        }
+
+    private fun saveMessageStatus(isEnabled: Boolean) {
+        MyPreferenceManager.setBoolean(getApplication(), "is_message_enabled", isEnabled)
+    }
+
+    fun setMessageStatus(enabled: Boolean) {
+        isMessageEnabled = enabled
+    }
+
+    private var _isAnimationEnabled = mutableStateOf(
+        MyPreferenceManager.getBoolean(getApplication(), "is_animation_enabled")
+    )
+    var isAnimationEnabled: Boolean
+        get() = _isAnimationEnabled.value
+        private set(value) {
+            _isAnimationEnabled.value = value
+            saveAnimationStatus(value)
+        }
+
+    private fun saveAnimationStatus(isEnabled: Boolean) {
+        MyPreferenceManager.setBoolean(getApplication(), "is_animation_enabled", isEnabled)
+    }
+
+    fun setAnimationStatus(enabled: Boolean) {
+        isAnimationEnabled = enabled
+    }
 
     private val _selectedAnimation = mutableStateOf("Circling")
     val selectedAnimation: String
@@ -51,6 +84,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun updateMinuteInput(input: String) {
         minuteNumberInput = input.filter { input.isDigitsOnly() }
+        MyPreferenceManager.setInt(getApplication(), "minute_of_message", minuteNumberInput.toIntOrNull() ?: 0)
     }
 
     fun showNotification() {
@@ -87,10 +121,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setSelectedAnimation(animation: String) {
         _selectedAnimation.value = animation
+        MyPreferenceManager.setString(getApplication(), "selected_animation", animation)
     }
 
     fun setSelectedColorTheme(colorTheme: String) {
         _selectedColorTheme.value = colorTheme
+        MyPreferenceManager.setString(getApplication(), "selected_color_theme", colorTheme)
     }
 
     fun updateTextFieldValue(desc: String,newValue: String) {
@@ -98,6 +134,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _animationOptions = _animationOptions.map { option ->
             if (option.desc == desc) option.copy(textFieldValue = filteredValue) else option
         }
+        when (desc) {
+            "Circling" -> MyPreferenceManager.setString(getApplication(), "circling_phases", filteredValue)
+            "Blinking" -> MyPreferenceManager.setString(getApplication(), "blinking_times", filteredValue)
+        }
     }
-
 }

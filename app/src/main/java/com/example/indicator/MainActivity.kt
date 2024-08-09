@@ -107,8 +107,8 @@ fun HomeScreen(
         )
         SwitchCard(
             desc = "Enable/disable the toast message",
-            isChecked = viewModel.isMessageChecked,
-            onCheckedChange = { viewModel.isMessageChecked = it }
+            isChecked = viewModel.isMessageEnabled,
+            onCheckedChange = { viewModel.setMessageStatus(it) }
         )
 
 
@@ -149,8 +149,8 @@ fun HomeScreen(
 //        )
         SwitchCard(
             desc = "Enable/disable the animation",
-            isChecked = viewModel.isAnimationChecked,
-            onCheckedChange = { viewModel.isAnimationChecked = it }
+            isChecked = viewModel.isAnimationEnabled,
+            onCheckedChange = { viewModel.setAnimationStatus(it) }
         )
 
     }
