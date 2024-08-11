@@ -136,17 +136,6 @@ fun HomeScreen(
             onTextFieldValueChange = { option,newValue -> viewModel.updateTextFieldValue(option, newValue)}
         )
 
-
-//        ButtonCard(
-//            desc = "Test the circling animation",
-//            onAuthClick = { viewModel.showCirclingAnimation() },
-//            buttonText = "Test"
-//        )
-//        ButtonCard(
-//            desc = "Test the blinking animation",
-//            onAuthClick = { viewModel.showBlinkingAnimation() },
-//            buttonText = "Test"
-//        )
         SwitchCard(
             desc = "Enable/disable the animation",
             isChecked = viewModel.isAnimationEnabled,

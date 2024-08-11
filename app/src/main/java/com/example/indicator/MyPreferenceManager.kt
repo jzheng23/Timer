@@ -12,11 +12,11 @@ object MyPreferenceManager {
         )
     }
 
-    fun getInt(context: Context, key: String): Int =
-        getSharedPreferences(context).getInt(key, 0)
+    fun getInt(context: Context, key: String, defaultValue: Int = 0): Int =
+        getSharedPreferences(context).getInt(key, defaultValue)
 
-    fun getString(context: Context, key: String): String =
-        getSharedPreferences(context).getString(key, "") ?: ""
+    fun getString(context: Context, key: String, defaultValue: String = ""): String =
+        getSharedPreferences(context).getString(key, defaultValue) ?: ""
 
     fun getBoolean(context: Context, key: String): Boolean =
         getSharedPreferences(context).getBoolean(key, false)

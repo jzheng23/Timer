@@ -1,6 +1,7 @@
 package com.example.indicator
 
 import android.app.Application
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -119,14 +120,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         showMessage(getApplication(), minuteNumberInput.toIntOrNull() ?: 0)
     }
 
-    fun setSelectedAnimation(animation: String) {
+    fun setSelectedAnimation(animation: String = "Circling") {
         _selectedAnimation.value = animation
         MyPreferenceManager.setString(getApplication(), "selected_animation", animation)
+        Log.d("Animation", animation)
     }
 
     fun setSelectedColorTheme(colorTheme: String) {
         _selectedColorTheme.value = colorTheme
         MyPreferenceManager.setString(getApplication(), "selected_color_theme", colorTheme)
+        Log.d("ColorTheme", colorTheme)
     }
 
     fun updateTextFieldValue(desc: String,newValue: String) {
@@ -135,8 +138,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (option.desc == desc) option.copy(textFieldValue = filteredValue) else option
         }
         when (desc) {
-            "Circling" -> MyPreferenceManager.setString(getApplication(), "circling_phases", filteredValue)
-            "Blinking" -> MyPreferenceManager.setString(getApplication(), "blinking_times", filteredValue)
+            "Circling" -> MyPreferenceManager.setInt(getApplication(), "circling_phases", filteredValue.toIntOrNull() ?: 0)
+            "Blinking" -> MyPreferenceManager.setInt(getApplication(), "blinking_times", filteredValue.toIntOrNull() ?: 0)
         }
     }
 }

@@ -19,8 +19,10 @@ class TimerService : Service() {
             val currentTime = System.currentTimeMillis()
             val minutesPassed = ((currentTime - startTime) / updatePeriod).toInt()
             NotificationHelper(context).showNotification(minutesPassed)
-            if (minutesPassed == 30) {
-                showMessage(context)
+            if (MyPreferenceManager.getBoolean(context, "is_message_enabled")) {
+                if (minutesPassed == MyPreferenceManager.getInt(context, "message_time", 30)) {
+                    showMessage(context)
+                }
             }
             handler.postDelayed(this, updatePeriod.toLong()) // Update every minute
         }
