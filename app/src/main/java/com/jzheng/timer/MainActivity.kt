@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -27,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import com.jzheng.timer.receiver.ScreenStateReceiver
 import com.jzheng.timer.tools.MyPermissionManager
 import com.jzheng.timer.ui.ButtonCard
@@ -34,10 +33,10 @@ import com.jzheng.timer.ui.ComplexRadioGroup
 import com.jzheng.timer.ui.InputButtonCard
 import com.jzheng.timer.ui.RadioButtonGroup
 import com.jzheng.timer.ui.SwitchCard
+import com.jzheng.timer.ui.ThickDivider
 import com.jzheng.timer.ui.TitleText
 import com.jzheng.timer.ui.defaultPadding
 import com.jzheng.timer.ui.theme.TimerTheme
-import com.google.accompanist.systemuicontroller.rememberSystemUiController
 
 class MainActivity : ComponentActivity() {
 
@@ -110,6 +109,7 @@ fun HomeScreen(
             .fillMaxSize()
             .padding(defaultPadding * 2)
     ) {
+        //Icon
         TitleText("Icon")
         InputButtonCard(
             value = viewModel.iconNumberInput,
@@ -136,27 +136,9 @@ fun HomeScreen(
             onAuthClick = { viewModel.saveUpdateIntervalInput() },
             buttonText = "Set"
         )
-        HorizontalDivider(
-            color = MaterialTheme.colorScheme.outline
-        )
-        TitleText("Message")
-        InputButtonCard(
-            value = viewModel.minuteNumberInput,
-            label = "Message at X minutes",
-            onValueChange = { viewModel.updateMinuteInput(it) },
-            onAuthClick = { viewModel.showToastMessage() },
-            buttonText = "Test"
-        )
-        SwitchCard(
-            desc = "Enable/disable the toast message",
-            isChecked = viewModel.isMessageEnabled,
-            onCheckedChange = { viewModel.setMessageStatus(it) }
-        )
 
-
-        HorizontalDivider(
-            color = MaterialTheme.colorScheme.outline
-        )
+        //Color theme
+        ThickDivider()
         TitleText("Color theme")
         RadioButtonGroup(
             desc = "Choose a color theme for the icon",
@@ -165,9 +147,8 @@ fun HomeScreen(
             onOptionSelected = { viewModel.setSelectedColorTheme(it) }
         )
 
-        HorizontalDivider(
-            color = MaterialTheme.colorScheme.outline
-        )
+        //Animation
+        ThickDivider()
         TitleText("Animation")
         ComplexRadioGroup(
             desc = "Choose an animation",
@@ -182,12 +163,28 @@ fun HomeScreen(
                 )
             }
         )
-
         SwitchCard(
             desc = "Enable/disable the animation",
             isChecked = viewModel.isAnimationEnabled,
             onCheckedChange = { viewModel.setAnimationStatus(it) }
         )
+
+        //Message
+        ThickDivider()
+        TitleText("Message")
+        InputButtonCard(
+            value = viewModel.minuteNumberInput,
+            label = "Message at X minutes",
+            onValueChange = { viewModel.updateMinuteInput(it) },
+            onAuthClick = { viewModel.showToastMessage() },
+            buttonText = "Test"
+        )
+        SwitchCard(
+            desc = "Enable/disable the toast message",
+            isChecked = viewModel.isMessageEnabled,
+            onCheckedChange = { viewModel.setMessageStatus(it) }
+        )
+
 
     }
 

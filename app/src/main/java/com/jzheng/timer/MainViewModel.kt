@@ -16,10 +16,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     var iconNumberInput by mutableStateOf("0")
         private set
 
-    var minuteNumberInput by mutableStateOf("30")
+    var minuteNumberInput by mutableStateOf(
+        MyPreferenceManager.getInt(getApplication(), "minute_of_message", 30).toString()
+    )
         private set
 
-    var updateIntervalInput by mutableStateOf("60")
+    var updateIntervalInput by mutableStateOf(
+        MyPreferenceManager.getInt(getApplication(), "update_interval", 60).toString()
+    )
 
     private var circlingNumberInput by mutableStateOf("8")
 
@@ -122,11 +126,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private fun showBlinkingAnimation(times: Int) {
         val number = iconNumberInput.toIntOrNull() ?: 0
         notificationHelper.showBlinkingAnimation(number, times)
-    }
-
-    private fun showReverseBlinkingAnimation(times: Int) {
-        val number = iconNumberInput.toIntOrNull() ?: 0
-        notificationHelper.showReverseBlinkingAnimation(number, times)
     }
 
     fun clearNotification() {
