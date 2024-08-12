@@ -1,11 +1,13 @@
-package com.example.indicator
+package com.jzheng.timer.service
 
 import android.app.Service
 import android.content.Intent
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
-import android.widget.Toast
+import com.jzheng.timer.tools.MyPreferenceManager
+import com.jzheng.timer.NotificationHelper
+import com.jzheng.timer.showMessage
 
 class TimerService : Service() {
     private lateinit var notificationHelper: NotificationHelper
@@ -18,7 +20,23 @@ class TimerService : Service() {
             val updatePeriod = 60000f
             val currentTime = System.currentTimeMillis()
             val minutesPassed = ((currentTime - startTime) / updatePeriod).toInt()
-            NotificationHelper(context).showNotification(minutesPassed)
+            NotificationHelper(context).showNotification(minutesPassed,true)
+            if (MyPreferenceManager.getBoolean(context, "is_animation_enabled")) {
+                when (MyPreferenceManager.getString(context, "selected_animation", "Circling")) {
+                    "Blinking" -> NotificationHelper(context).showBlinkingAnimation(
+                        minutesPassed,
+                        MyPreferenceManager.getInt(context, "blinking_times", 3)
+                    )
+                    "Circling" -> NotificationHelper(context).showCirclingAnimation(
+                        minutesPassed,
+                        MyPreferenceManager.getInt(context, "circling_phases", 8)
+                    )// Add more cases for other animations if needed
+                    else -> {
+                        // Handle the case where the selected animation is not recognized
+                        // For example, you could show a default animation or log an error
+                    }
+                }
+            }
             if (MyPreferenceManager.getBoolean(context, "is_message_enabled")) {
                 if (minutesPassed == MyPreferenceManager.getInt(context, "message_time", 30)) {
                     showMessage(context)

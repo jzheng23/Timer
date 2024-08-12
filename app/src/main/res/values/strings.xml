@@ -1,4 +1,4 @@
 <resources>
-    <string name="app_name">Indicator</string>
+    <string name="app_name">Timer</string>
     <string name="toast_message">Hey, you have been using your phone for 30 minutes!</string>
 </resources>

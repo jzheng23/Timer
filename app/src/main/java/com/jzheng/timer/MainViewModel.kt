@@ -1,37 +1,17 @@
-package com.example.indicator
+package com.jzheng.timer
 
 import android.app.Application
-import android.content.Intent
-import android.provider.Settings
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.core.app.NotificationManagerCompat
 import androidx.core.text.isDigitsOnly
 import androidx.lifecycle.AndroidViewModel
-import com.example.indicator.ui.OptionItem
+import com.jzheng.timer.tools.MyPreferenceManager
+import com.jzheng.timer.ui.OptionItem
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val notificationHelper = NotificationHelper(getApplication())
-//
-//    private val _isNotificationEnabled = mutableStateOf(
-//        MyPermissionManager.checkNotificationPermission(getApplication())
-//    )
-//    var isNotificationEnabled: Boolean
-//        get() = _isNotificationEnabled.value
-//        private set(value) {
-//            _isNotificationEnabled.value = value
-//            saveNotificationStatus(value)
-//        }
-//
-//    private fun saveNotificationStatus(isEnabled: Boolean) {
-//        MyPermissionManager.grantNotificationPermission(getApplication())
-//    }
-//
-//    fun setNotificationStatus(enabled: Boolean) {
-//        isNotificationEnabled = enabled
-//    }
 
     var iconNumberInput by mutableStateOf("0")
         private set
@@ -84,14 +64,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val selectedAnimation: String
         get() = _selectedAnimation.value
 
-    private val _selectedColorTheme = mutableStateOf("White/black to red")
+    private val _selectedColorTheme = mutableStateOf("Always white/black")
     val selectedColorTheme: String
         get() = _selectedColorTheme.value
 
     val colorThemes = listOf(
+        "Always white/black",
         "White/black to red",
         "Transparent to white/black",
-        "Always white/black"
     )
 
     private var _animationOptions by mutableStateOf(listOf(
@@ -111,7 +91,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun showNotification() {
         val number = iconNumberInput.toIntOrNull() ?: 0
-        notificationHelper.showNotification(number)
+        notificationHelper.showNotification(number, true)
     }
 
     fun showAnimation(option: String) {

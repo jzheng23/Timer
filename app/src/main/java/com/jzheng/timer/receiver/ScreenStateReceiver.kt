@@ -1,8 +1,10 @@
-package com.example.indicator
+package com.jzheng.timer.receiver
 
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.jzheng.timer.service.LockTimerService
+import com.jzheng.timer.service.TimerService
 
 
 class ScreenStateReceiver : BroadcastReceiver() {
@@ -10,7 +12,7 @@ class ScreenStateReceiver : BroadcastReceiver() {
         when (intent?.action) {
             Intent.ACTION_SCREEN_ON -> {
                 // Screen unlocked
-                context?.stopService(Intent(context, TimerService::class.java))
+                context?.stopService(Intent(context, LockTimerService::class.java))
                 context?.startService(Intent(context, TimerService::class.java))
             }
 
@@ -20,7 +22,8 @@ class ScreenStateReceiver : BroadcastReceiver() {
 //                if (context != null) {
 //                    NotificationHelper(context).clearNotification()
 //                }
-                context?.startService(Intent(context, TimerService::class.java))
+                context?.stopService(Intent(context, TimerService::class.java))
+                context?.startService(Intent(context, LockTimerService::class.java))
             }
         }
     }

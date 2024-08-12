@@ -1,4 +1,4 @@
-package com.example.indicator
+package com.jzheng.timer
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -19,6 +19,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat
 import androidx.core.graphics.drawable.IconCompat
+import com.jzheng.timer.service.TimerService
+import com.jzheng.timer.tools.MyPreferenceManager
 
 class NotificationHelper(private val context: Context) {
     private val notificationManager =
@@ -54,9 +56,14 @@ class NotificationHelper(private val context: Context) {
             .build()
     }
 
-    fun showNotification(minutes: Int) {
+    fun showNotification(minutes: Int, colorMode: Boolean = false) {
         val notification = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(createIcon(minutes))
+            .setSmallIcon(
+                createIcon(
+                    iconInt = minutes,
+                    colorMode = colorMode
+                )
+            )
             .setContentTitle("Time Passed")
             .setContentText("Minutes since unlocked: $minutes")
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
@@ -89,11 +96,12 @@ class NotificationHelper(private val context: Context) {
         }
 
         handler.post(runnable) // Start the animation
+        Log.d("myNotification", "show circling animation")
     }
 
     fun showBlinkingAnimation(minutes: Int, blinkTimes: Int = 3) {
         val handler = Handler(Looper.getMainLooper())
-        val iconStates = listOf(0,1) // Animation stages
+        val iconStates = listOf(0, 1) // Animation stages
         var currentIconState = 0
         var blinkCounter = 0
 
@@ -113,11 +121,22 @@ class NotificationHelper(private val context: Context) {
         }
 
         handler.post(runnable) // Start the animation
+        Log.d("myNotification", "show blinking animation")
     }
 
-    private fun showNotificationMini(minutes: Int, animationStage: Int, phases: Int) {
+    private fun showNotificationMini(
+        minutes: Int,
+        animationStage: Int,
+        phases: Int
+    ) {
         val notification = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(createIcon(minutes, animationStage, phases))
+            .setSmallIcon(
+                createIcon(
+                    minutes,
+                    animationStage,
+                    phases
+                )
+            )
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setOngoing(true)
             .setSilent(true)
@@ -131,67 +150,86 @@ class NotificationHelper(private val context: Context) {
         notificationManager.cancel(1)
         context.stopService(Intent(context, TimerService::class.java))
     }
+
+    private fun createIcon(
+        iconInt: Int,
+        animationStage: Int = 8,
+        totalAnimationStages: Int = 8,
+        colorMode: Boolean = false
+    ): IconCompat {
+        val colorTheme = MyPreferenceManager.getString(context, "selected_color_theme", "Always white/black")
+        val numberIcon = if (iconInt > 99) 99 else iconInt
+        val backgroundColor = Color.Transparent
+        var textColor = Color.White
+        if (colorMode) {
+            textColor = when (colorTheme) {
+                "White/black to red" -> {
+                    calculateColor(numberIcon, Color.White, Color.Red)
+                }
+
+                "Transparent to white/black" -> {
+                    calculateColor(numberIcon, Color.Transparent, Color.White)
+                }
+
+                else -> {
+                    Color.White
+                }
+            }
+        }
+
+
+        val size = 192 // Set the size of the icon (in pixels)
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+
+        val backgroundPaint = Paint().apply {
+            isAntiAlias = true
+            color = backgroundColor.toArgb()
+            style = Paint.Style.FILL
+        }
+
+        val circlePaint = Paint().apply {
+            isAntiAlias = true
+            color = textColor.toArgb()
+            style = Paint.Style.STROKE // Set to STROKE to draw only the outline
+            strokeWidth = size * 0.05f // Adjust the thickness of the circle
+        }
+
+        val radius = size * 0.45f
+        val circleX = size / 2f
+        val circleY = size / 2f
+
+        canvas.drawCircle(circleX, circleY, radius, backgroundPaint)
+
+        if (animationStage > 0) {
+            val rect = RectF(circleX - radius, circleY - radius, circleX + radius, circleY + radius)
+            val startAngle = -90f
+            val sweepAngle = (animationStage.toFloat() / totalAnimationStages) * 360f
+            canvas.drawArc(rect, startAngle, sweepAngle, false, circlePaint)
+        }
+
+        val textPaint = Paint().apply {
+            isAntiAlias = true
+            color = textColor.toArgb()
+            textSize = if (numberIcon < 10) {
+                size * 0.75f // Larger for single digit
+            } else {
+                size * 0.65f  // Smaller for double digits
+            } // Adjust the text size relative to the icon size
+            textAlign = Paint.Align.CENTER
+            typeface =
+                Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD) // Make the text bold
+        }
+        val textX = size / 2f
+        val textY = (size / 2f) - ((textPaint.descent() + textPaint.ascent()) / 2f)
+
+        canvas.drawText(numberIcon.toString(), textX, textY, textPaint)
+
+        return IconCompat.createWithBitmap(bitmap)
+    }
 }
 
-fun createIcon(
-    iconInt: Int,
-    animationStage: Int = 8,
-    totalAnimationStages: Int = 8
-): IconCompat {
 
-    val numberIcon = if (iconInt > 99) 99 else iconInt
-    val backgroundColor = Color.Transparent
-    val textColor = calculateColor(numberIcon, Color.White, Color.White)
-
-    val size = 192 // Set the size of the icon (in pixels)
-    val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-    val canvas = Canvas(bitmap)
-
-    val backgroundPaint = Paint().apply {
-        isAntiAlias = true
-        color = backgroundColor.toArgb()
-        style = Paint.Style.FILL
-    }
-
-    val circlePaint = Paint().apply {
-        isAntiAlias = true
-        color = textColor.toArgb()
-        style = Paint.Style.STROKE // Set to STROKE to draw only the outline
-        strokeWidth = size * 0.05f // Adjust the thickness of the circle
-    }
-
-    val radius = size * 0.45f
-    val circleX = size / 2f
-    val circleY = size / 2f
-
-    canvas.drawCircle(circleX, circleY, radius, backgroundPaint)
-
-    if (animationStage > 0) {
-        val rect = RectF(circleX - radius, circleY - radius, circleX + radius, circleY + radius)
-        val startAngle = -90f
-        val sweepAngle = (animationStage.toFloat() / totalAnimationStages) * 360f
-        canvas.drawArc(rect, startAngle, sweepAngle, false, circlePaint)
-    }
-
-    val textPaint = Paint().apply {
-        isAntiAlias = true
-        color = textColor.toArgb()
-        textSize = if (numberIcon < 10) {
-            size * 0.75f // Larger for single digit
-        } else {
-            size * 0.65f  // Smaller for double digits
-        } // Adjust the text size relative to the icon size
-        textAlign = Paint.Align.CENTER
-        typeface =
-            Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD) // Make the text bold
-    }
-    val textX = size / 2f
-    val textY = (size / 2f) - ((textPaint.descent() + textPaint.ascent()) / 2f)
-
-    canvas.drawText(numberIcon.toString(), textX, textY, textPaint)
-
-    return IconCompat.createWithBitmap(bitmap)
-}
 
 fun isSystemInDarkTheme(context: Context): Boolean {
     return when (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) {

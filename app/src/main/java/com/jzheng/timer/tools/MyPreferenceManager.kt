@@ -1,4 +1,4 @@
-package com.example.indicator
+package com.jzheng.timer.tools
 
 import android.content.Context
 import android.content.SharedPreferences

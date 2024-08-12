@@ -1,4 +1,4 @@
-package com.example.indicator.ui.theme
+package com.jzheng.timer.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

@@ -1,4 +1,4 @@
-package com.example.indicator
+package com.example.timer
 
 import org.junit.Test
 

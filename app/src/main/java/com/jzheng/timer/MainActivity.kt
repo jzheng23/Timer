@@ -1,4 +1,4 @@
-package com.example.indicator
+package com.jzheng.timer
 
 import android.app.Application
 import android.content.Intent
@@ -11,43 +11,70 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.indicator.ui.ButtonCard
-import com.example.indicator.ui.ComplexRadioGroup
-import com.example.indicator.ui.InputButtonCard
-import com.example.indicator.ui.RadioButtonGroup
-import com.example.indicator.ui.SwitchCard
-import com.example.indicator.ui.TitleText
-import com.example.indicator.ui.defaultPadding
-import com.example.indicator.ui.theme.IndicatorTheme
+import com.jzheng.timer.receiver.ScreenStateReceiver
+import com.jzheng.timer.tools.MyPermissionManager
+import com.jzheng.timer.ui.ButtonCard
+import com.jzheng.timer.ui.ComplexRadioGroup
+import com.jzheng.timer.ui.InputButtonCard
+import com.jzheng.timer.ui.RadioButtonGroup
+import com.jzheng.timer.ui.SwitchCard
+import com.jzheng.timer.ui.TitleText
+import com.jzheng.timer.ui.defaultPadding
+import com.jzheng.timer.ui.theme.TimerTheme
+import com.google.accompanist.systemuicontroller.rememberSystemUiController
 
 class MainActivity : ComponentActivity() {
 
     private val screenStateReceiver = ScreenStateReceiver()
+
+    @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            IndicatorTheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
-                ) {
-                    val context = LocalContext.current
-                    val viewModel: MainViewModel = viewModel(
-                        factory = ViewModelFactory(context.applicationContext as Application)
+            TimerTheme {
+                val systemUiController = rememberSystemUiController()
+                val useDarkIcons = !isSystemInDarkTheme(this)
+
+                SideEffect {
+                    systemUiController.setSystemBarsColor(
+                        color = if (useDarkIcons) Color.White else Color.Black,
+                        darkIcons = useDarkIcons
                     )
-                    HomeScreen(viewModel)
                 }
+                Scaffold(
+                    topBar = {
+                    },
+                    content = {
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(it),
+                        ) {
+                            val context = LocalContext.current
+                            val viewModel: MainViewModel = viewModel(
+                                factory = ViewModelFactory(context.applicationContext as Application)
+                            )
+                            HomeScreen(viewModel)
+                        }
+                    }
+                )
+
             }
 
             val filter = IntentFilter().apply {
@@ -79,7 +106,8 @@ fun HomeScreen(
         verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.Start,
         modifier = Modifier
-            .wrapContentHeight()
+            .verticalScroll(rememberScrollState())
+            .fillMaxSize()
             .padding(defaultPadding * 2)
     ) {
         TitleText("Icon")

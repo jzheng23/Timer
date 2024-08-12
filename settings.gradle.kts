@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Indicator"
+rootProject.name = "Timer"
 include(":app")
  

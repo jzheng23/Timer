@@ -1,4 +1,4 @@
-package com.example.indicator
+package com.jzheng.timer
 
 import android.app.Application
 
