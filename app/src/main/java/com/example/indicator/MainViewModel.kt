@@ -1,16 +1,37 @@
 package com.example.indicator
 
 import android.app.Application
+import android.content.Intent
+import android.provider.Settings
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.text.isDigitsOnly
 import androidx.lifecycle.AndroidViewModel
 import com.example.indicator.ui.OptionItem
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val notificationHelper = NotificationHelper(getApplication())
+//
+//    private val _isNotificationEnabled = mutableStateOf(
+//        MyPermissionManager.checkNotificationPermission(getApplication())
+//    )
+//    var isNotificationEnabled: Boolean
+//        get() = _isNotificationEnabled.value
+//        private set(value) {
+//            _isNotificationEnabled.value = value
+//            saveNotificationStatus(value)
+//        }
+//
+//    private fun saveNotificationStatus(isEnabled: Boolean) {
+//        MyPermissionManager.grantNotificationPermission(getApplication())
+//    }
+//
+//    fun setNotificationStatus(enabled: Boolean) {
+//        isNotificationEnabled = enabled
+//    }
 
     var iconNumberInput by mutableStateOf("0")
         private set
@@ -142,4 +163,5 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             "Blinking" -> MyPreferenceManager.setInt(getApplication(), "blinking_times", filteredValue.toIntOrNull() ?: 0)
         }
     }
+
 }

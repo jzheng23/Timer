@@ -74,6 +74,7 @@ class ViewModelFactory(private val application: Application) : ViewModelProvider
 fun HomeScreen(
     viewModel: MainViewModel
 ) {
+    val context = LocalContext.current
     Column(
         verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.Start,
@@ -82,12 +83,18 @@ fun HomeScreen(
             .padding(defaultPadding * 2)
     ) {
         TitleText("Icon")
+        SwitchCard(
+            desc = "Enable/disable the notification",
+            isChecked = MyPermissionManager.checkNotificationPermission(context),
+            onCheckedChange = { MyPermissionManager.grantNotificationPermission(context) }
+        )
         InputButtonCard(
             value = viewModel.iconNumberInput,
             label = "Number 0-99",
             onValueChange = { viewModel.updateIconInput(it) },
             onAuthClick = { viewModel.showNotification() },
-            buttonText = "Test"
+            buttonText = "Test",
+            enabled = MyPermissionManager.checkNotificationPermission(context)
         )
         ButtonCard(
             desc = "Clear the current notification",
