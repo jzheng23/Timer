@@ -23,9 +23,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.indicator.ui.ButtonCard
+import com.example.indicator.ui.ComplexRadioGroup
 import com.example.indicator.ui.InputButtonCard
 import com.example.indicator.ui.RadioButtonGroup
-import com.example.indicator.ui.ComplexRadioGroup
 import com.example.indicator.ui.SwitchCard
 import com.example.indicator.ui.TitleText
 import com.example.indicator.ui.defaultPadding
@@ -83,18 +83,18 @@ fun HomeScreen(
             .padding(defaultPadding * 2)
     ) {
         TitleText("Icon")
-        SwitchCard(
-            desc = "Enable/disable the notification",
-            isChecked = MyPermissionManager.checkNotificationPermission(context),
-            onCheckedChange = { MyPermissionManager.grantNotificationPermission(context) }
-        )
         InputButtonCard(
             value = viewModel.iconNumberInput,
             label = "Number 0-99",
             onValueChange = { viewModel.updateIconInput(it) },
-            onAuthClick = { viewModel.showNotification() },
-            buttonText = "Test",
-            enabled = MyPermissionManager.checkNotificationPermission(context)
+            onAuthClick = {
+                if (MyPermissionManager.checkNotificationPermission(context)) {
+                    viewModel.showNotification()
+                } else {
+                    MyPermissionManager.grantNotificationPermission(context)
+                }
+            },
+            buttonText = "Test"
         )
         ButtonCard(
             desc = "Clear the current notification",
@@ -108,7 +108,7 @@ fun HomeScreen(
         InputButtonCard(
             value = viewModel.minuteNumberInput,
             label = "Message at X minutes",
-            onValueChange = { viewModel.updateMinuteInput(it)} ,
+            onValueChange = { viewModel.updateMinuteInput(it) },
             onAuthClick = { viewModel.showToastMessage() },
             buttonText = "Test"
         )
@@ -140,7 +140,12 @@ fun HomeScreen(
             selectedOption = viewModel.selectedAnimation,
             onOptionSelected = { viewModel.setSelectedAnimation(it) },
             onButtonClick = { option -> viewModel.showAnimation(option) },
-            onTextFieldValueChange = { option,newValue -> viewModel.updateTextFieldValue(option, newValue)}
+            onTextFieldValueChange = { option, newValue ->
+                viewModel.updateTextFieldValue(
+                    option,
+                    newValue
+                )
+            }
         )
 
         SwitchCard(
