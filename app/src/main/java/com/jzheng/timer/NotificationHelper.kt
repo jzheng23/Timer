@@ -124,10 +124,35 @@ class NotificationHelper(private val context: Context) {
         Log.d("myNotification", "show blinking animation")
     }
 
+    fun showReverseBlinkingAnimation(minutes: Int, blinkTimes: Int = 3) {
+        val handler = Handler(Looper.getMainLooper())
+        var blinkCounter = 0
+
+        val runnable = object : Runnable {
+            override fun run() {
+                if (blinkCounter % 2 == 0) {
+                    showNotificationMini(minutes)
+                } else {
+                    showNotificationMiniReverse(minutes)
+                }
+                blinkCounter++
+
+                if (blinkCounter < blinkTimes * 2+1) {
+                    handler.postDelayed(this, 200) // Show next stage
+                } else {
+                    handler.removeCallbacksAndMessages(null) // Stop the animation
+                }
+            }
+        }
+
+        handler.post(runnable) // Start the animation
+        Log.d("myNotification", "show blinking animation")
+    }
+
     private fun showNotificationMini(
         minutes: Int,
-        animationStage: Int,
-        phases: Int
+        animationStage: Int= 1,
+        phases: Int = 1
     ) {
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(
@@ -135,6 +160,24 @@ class NotificationHelper(private val context: Context) {
                     minutes,
                     animationStage,
                     phases
+                )
+            )
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setOngoing(true)
+            .setSilent(true)
+            .setColor(Color.White.toArgb())
+            .build()
+
+        notificationManager.notify(1, notification)
+    }
+
+    fun showNotificationMiniReverse(
+        minutes: Int
+    ) {
+        val notification = NotificationCompat.Builder(context, channelId)
+            .setSmallIcon(
+                createReverseIcon(
+                    minutes
                 )
             )
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
@@ -222,6 +265,63 @@ class NotificationHelper(private val context: Context) {
         }
         val textX = size / 2f
         val textY = (size / 2f) - ((textPaint.descent() + textPaint.ascent()) / 2f)
+
+        canvas.drawText(numberIcon.toString(), textX, textY, textPaint)
+
+        return IconCompat.createWithBitmap(bitmap)
+    }
+
+    private fun createReverseIcon(
+        iconInt: Int,
+    ): IconCompat {
+        val numberIcon = if (iconInt > 99) 99 else iconInt
+        val backgroundColor = Color.LightGray
+        val textColor = Color.White
+
+//        val backgroundColor = Color(50, 50, 50, 255) // Fully opaque black
+//        val textColor: Color = Color(205, 205, 205, 255) // Fully opaque white
+
+
+        val size = 192 // Set the size of the icon (in pixels)
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+
+        val backgroundPaint = Paint().apply {
+            isAntiAlias = true
+            color = backgroundColor.toArgb()
+            style = Paint.Style.FILL
+        }
+
+//        val circlePaint = Paint().apply {
+//            isAntiAlias = true
+//            color = textColor.toArgb()
+//            style = Paint.Style.STROKE // Set to STROKE to draw only the outline
+//            strokeWidth = size * 0.05f // Adjust the thickness of the circle
+//        }
+
+        val radius = size * 0.45f
+        val circleX = size / 2f
+        val circleY = size / 2f
+
+
+//        canvas.drawCircle(circleX, circleY, radius, circlePaint)
+
+        val textPaint = Paint().apply {
+            isAntiAlias = true
+            color = textColor.toArgb()
+            textSize = if (numberIcon < 10) {
+                size * 0.75f // Larger for single digit
+            } else {
+                size * 0.65f  // Smaller for double digits
+            } // Adjust the text size relative to the icon size
+            textAlign = Paint.Align.CENTER
+            typeface =
+                Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD) // Make the text bold
+        }
+        val textX = size / 2f
+        val textY = (size / 2f) - ((textPaint.descent() + textPaint.ascent()) / 2f)
+
+        canvas.drawCircle(circleX, circleY, radius, backgroundPaint)
 
         canvas.drawText(numberIcon.toString(), textX, textY, textPaint)
 

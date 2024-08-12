@@ -19,9 +19,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     var minuteNumberInput by mutableStateOf("30")
         private set
 
+    var updateIntervalInput by mutableStateOf("60")
+
     private var circlingNumberInput by mutableStateOf("8")
 
     private var blinkingNumberInput by mutableStateOf("3")
+
+//    private var reverseBlinkingNumberInput by mutableStateOf("3")
 
     private var _isMessageEnabled = mutableStateOf(
         MyPreferenceManager.getBoolean(getApplication(), "is_message_enabled")
@@ -75,8 +79,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     )
 
     private var _animationOptions by mutableStateOf(listOf(
-        OptionItem("Circling", "Test", circlingNumberInput, "8 phases"),
-        OptionItem("Blinking", "Test", blinkingNumberInput, "3 times")
+        OptionItem("Circling", "Test", circlingNumberInput, "phases"),
+        OptionItem("Blinking", "Test", blinkingNumberInput, "times"),
+//        OptionItem("R-Blinking", "Test", reverseBlinkingNumberInput,"times"),
     ))
     val animationOptions: List<OptionItem> get() = _animationOptions
 
@@ -89,9 +94,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         MyPreferenceManager.setInt(getApplication(), "minute_of_message", minuteNumberInput.toIntOrNull() ?: 0)
     }
 
+    fun saveUpdateIntervalInput() {
+        MyPreferenceManager.setInt(getApplication(), "update_interval", updateIntervalInput.toIntOrNull() ?: 0)
+    }
+
     fun showNotification() {
         val number = iconNumberInput.toIntOrNull() ?: 0
         notificationHelper.showNotification(number, true)
+//        notificationHelper.showNotificationMiniReverse(number)
     }
 
     fun showAnimation(option: String) {
@@ -100,6 +110,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         when (option) {
             "Circling" -> showCirclingAnimation(extraParam)
             "Blinking" -> showBlinkingAnimation(extraParam)
+//            "R-Blinking" -> showReverseBlinkingAnimation(extraParam)
         }
     }
 
@@ -111,6 +122,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private fun showBlinkingAnimation(times: Int) {
         val number = iconNumberInput.toIntOrNull() ?: 0
         notificationHelper.showBlinkingAnimation(number, times)
+    }
+
+    private fun showReverseBlinkingAnimation(times: Int) {
+        val number = iconNumberInput.toIntOrNull() ?: 0
+        notificationHelper.showReverseBlinkingAnimation(number, times)
     }
 
     fun clearNotification() {
@@ -141,6 +157,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         when (desc) {
             "Circling" -> MyPreferenceManager.setInt(getApplication(), "circling_phases", filteredValue.toIntOrNull() ?: 0)
             "Blinking" -> MyPreferenceManager.setInt(getApplication(), "blinking_times", filteredValue.toIntOrNull() ?: 0)
+//            "R-Blinking" -> MyPreferenceManager.setInt(getApplication(), "reverse_blinking_times", filteredValue.toIntOrNull() ?: 0)
         }
     }
 

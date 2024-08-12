@@ -129,6 +129,13 @@ fun HomeScreen(
             onAuthClick = { viewModel.clearNotification() },
             buttonText = "Clear"
         )
+        InputButtonCard(
+            value = viewModel.updateIntervalInput,
+            label = "updates every 60 seconds",
+            onValueChange = { viewModel.updateIntervalInput = it },
+            onAuthClick = { viewModel.saveUpdateIntervalInput() },
+            buttonText = "Set"
+        )
         HorizontalDivider(
             color = MaterialTheme.colorScheme.outline
         )

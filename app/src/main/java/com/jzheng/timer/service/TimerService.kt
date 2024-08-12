@@ -17,7 +17,7 @@ class TimerService : Service() {
     private val runnable = object : Runnable {
         override fun run() {
             val context = this@TimerService
-            val updatePeriod = 60000f
+            val updatePeriod = 1000f * MyPreferenceManager.getInt(context, "update_interval", 60)
             val currentTime = System.currentTimeMillis()
             val minutesPassed = ((currentTime - startTime) / updatePeriod).toInt()
             NotificationHelper(context).showNotification(minutesPassed,true)
@@ -61,6 +61,13 @@ class TimerService : Service() {
     override fun onDestroy() {
         handler.removeCallbacks(runnable)
         super.onDestroy()
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        val restartServiceIntent = Intent(applicationContext, this::class.java)
+        restartServiceIntent.setPackage(packageName)
+        startService(restartServiceIntent)
+        super.onTaskRemoved(rootIntent)
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
