@@ -4,7 +4,6 @@ import android.app.Application
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
@@ -54,33 +53,25 @@ class MainActivity : ComponentActivity() {
                         darkIcons = useDarkIcons
                     )
                 }
-                Scaffold(
-                    topBar = {
-                    },
-                    content = {
-                        Surface(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(it),
-                        ) {
-                            val context = LocalContext.current
-                            val viewModel: MainViewModel = viewModel(
-                                factory = ViewModelFactory(context.applicationContext as Application)
-                            )
-                            HomeScreen(viewModel)
-                        }
+                Scaffold { paddingValues ->
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues),
+                    ) {
+                        val viewModel: MainViewModel = viewModel(
+                            factory = ViewModelFactory(application)
+                        )
+                        HomeScreen(viewModel)
                     }
-                )
-
+                }
             }
-
-            val filter = IntentFilter().apply {
-                addAction(Intent.ACTION_SCREEN_ON)
-                addAction(Intent.ACTION_SCREEN_OFF)
-            }
-            registerReceiver(screenStateReceiver, filter)
-            Log.d("myNotification", "register receiver")
         }
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+        }
+        registerReceiver(screenStateReceiver, filter)
     }
 }
 
