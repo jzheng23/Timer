@@ -137,12 +137,12 @@ fun HomeScreen(
         SwitchCard(
             desc = "Enable/disable the usage timer",
             isChecked = viewModel.isTimerEnabled,
-            onCheckedChange = { viewModel.setTimerStatus(it) }
+            onCheckedChange = { viewModel.isTimerEnabled = it }
         )
         SwitchCard(
             desc = "Enable/disable the lock timer",
             isChecked = viewModel.isLockTimerEnabled,
-            onCheckedChange = { viewModel.setLockTimerStatus(it) }
+            onCheckedChange = { viewModel.isLockTimerEnabled = it }
         )
 
         //Color theme
@@ -181,7 +181,7 @@ fun HomeScreen(
         SwitchCard(
             desc = "Enable/disable the animation",
             isChecked = viewModel.isAnimationEnabled,
-            onCheckedChange = { viewModel.setAnimationStatus(it) }
+            onCheckedChange = { viewModel.isAnimationEnabled = it }
         )
 
         //Message
@@ -197,12 +197,9 @@ fun HomeScreen(
         SwitchCard(
             desc = "Enable/disable the toast message",
             isChecked = viewModel.isMessageEnabled,
-            onCheckedChange = { viewModel.setMessageStatus(it) }
+            onCheckedChange = { viewModel.isMessageEnabled = it }
         )
-
-
     }
-
 }
 
 

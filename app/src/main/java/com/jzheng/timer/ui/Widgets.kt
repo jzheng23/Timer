@@ -29,21 +29,12 @@ val myModifier = Modifier.padding(horizontal = 0.dp, vertical = 0.dp)
 
 @Composable
 fun ButtonCard(
-    desc: String = "Desc",
-    onAuthClick: () -> Unit = {},
-    buttonText: String = "Button",
+    desc: String,
+    onAuthClick: () -> Unit,
+    buttonText: String,
     buttonEnabled: Boolean = true
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = myModifier
-    ) {
-        Text(
-            text = desc,
-            fontSize = 14.sp,
-            modifier = Modifier.weight(1f)
-        )
-        Spacer(modifier = Modifier.width(defaultPadding))
+    InteractiveCard(desc = desc) {
         Button(
             onClick = onAuthClick,
             enabled = buttonEnabled,
@@ -58,12 +49,11 @@ fun ButtonCard(
 
 @Composable
 fun InputButtonCard(
-    value: String = "",
-    label: String = "",
-    onValueChange: (String) -> Unit = {},
-    onAuthClick: () -> Unit = {},
-    buttonText: String = "Button",
-    enabled: Boolean = true
+    value: String,
+    label: String,
+    onValueChange: (String) -> Unit,
+    onAuthClick: () -> Unit,
+    buttonText: String
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -82,7 +72,6 @@ fun InputButtonCard(
         Spacer(modifier = Modifier.width(10.dp))
         Button(
             onClick = onAuthClick,
-            enabled = enabled,
             modifier = Modifier
                 .wrapContentHeight()
                 .width(96.dp)
@@ -94,25 +83,14 @@ fun InputButtonCard(
 
 @Composable
 fun SwitchCard(
-    desc: String = "Desc",
-    onCheckedChange: (Boolean) -> Unit = {},
-    isEnabled: Boolean = true,
-    isChecked: Boolean = false
+    desc: String,
+    onCheckedChange: (Boolean) -> Unit,
+    isChecked: Boolean
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = myModifier
-    ) {
-        Text(
-            text = desc,
-            fontSize = 14.sp,
-            modifier = Modifier.weight(1f)
-        )
-        Spacer(modifier = Modifier.width(10.dp))
+    InteractiveCard(desc = desc) {
         Switch(
             checked = isChecked,
             onCheckedChange = onCheckedChange,
-            enabled = isEnabled,
             modifier = Modifier.wrapContentHeight()
         )
     }
@@ -121,7 +99,7 @@ fun SwitchCard(
 
 @Composable
 fun RadioButtonGroup(
-    desc: String = "Desc",
+    desc: String,
     options: List<String>,
     selectedOption: String,
     onOptionSelected: (String) -> Unit
@@ -159,27 +137,23 @@ fun RadioButtonGroup(
 
 @Composable
 fun TitleText(
-    title: String = ""
+    title: String
 ) {
     Text(
         text = title,
         fontFamily = MaterialTheme.typography.titleLarge.fontFamily,
         fontSize = 20.sp,
-        modifier = Modifier.padding(top = defaultPadding)
+        modifier = Modifier.padding(vertical = defaultPadding)
     )
 }
 
 @Composable
 fun OptionCard(
-    desc: String,
-    buttonText: String,
+    option: OptionItem,
     selected: Boolean,
     onOptionSelected: () -> Unit,
     onButtonClick: () -> Unit,
-    buttonEnabled: Boolean = true,
-    textFieldValue: String,
-    onTextFieldValueChange: (String) -> Unit,
-    textFieldLabel: String
+    onInputValueChange: (String) -> Unit,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -195,16 +169,16 @@ fun OptionCard(
             onClick = null // We handle the click on the entire row
         )
         Text(
-            text = desc,
+            text = option.desc,
             fontSize = 14.sp,
             modifier = Modifier
                 .weight(1f)
                 .padding(start = defaultPadding)
         )
         TextField(
-            value = textFieldValue,
-            onValueChange = { newValue -> onTextFieldValueChange(newValue) },
-            label = { Text(textFieldLabel) },
+            value = option.textFieldValue,
+            onValueChange = { newValue -> onInputValueChange(newValue) },
+            label = { Text(option.textFieldLabel) },
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
@@ -214,12 +188,11 @@ fun OptionCard(
         Spacer(modifier = Modifier.width(defaultPadding * 2))
         Button(
             onClick = onButtonClick,
-            enabled = buttonEnabled,
             modifier = Modifier
                 .wrapContentHeight()
                 .width(96.dp)
         ) {
-            Text(text = buttonText)
+            Text(text = option.buttonText)
         }
     }
 }
@@ -233,28 +206,22 @@ data class OptionItem(
 
 @Composable
 fun ComplexRadioGroup(
-    desc: String = "",
-    options: List<OptionItem> = listOf( // Default options
-        OptionItem("One", "Button1", "", ""),
-        OptionItem("Two", "Button2", "", "")
-    ), // Pair of description and button text
-    selectedOption: String = "One",
-    onOptionSelected: (String) -> Unit = {},
-    onButtonClick: (String) -> Unit = {},
-    onTextFieldValueChange: (String, String) -> Unit = {_,_ -> },
+    desc: String,
+    options: List<OptionItem>,
+    selectedOption: String,
+    onOptionSelected: (String) -> Unit,
+    onButtonClick: (String) -> Unit,
+    onTextFieldValueChange: (String, String) -> Unit,
 ) {
     Column(modifier = myModifier) {
         Text(text = desc, fontSize = 14.sp)
         options.forEach { option ->
             OptionCard(
-                desc = option.desc,
-                buttonText = option.buttonText,
+                option = option,
                 selected = option.desc == selectedOption,
                 onOptionSelected = { onOptionSelected(option.desc) },
                 onButtonClick = { onButtonClick(option.desc) },
-                textFieldValue = option.textFieldValue,
-                onTextFieldValueChange = {newValue -> onTextFieldValueChange(option.desc,newValue) },
-                textFieldLabel = option.textFieldLabel
+                onInputValueChange = {newValue -> onTextFieldValueChange(option.desc,newValue) },
             )
         }
     }
@@ -263,7 +230,27 @@ fun ComplexRadioGroup(
 @Composable
 fun ThickDivider(thickness: Dp = 2.dp) {
     HorizontalDivider(
-        color = MaterialTheme.colorScheme.outline,
+        color = MaterialTheme.colorScheme.onBackground,
         thickness = thickness
     )
+}
+
+@Composable
+fun InteractiveCard(
+    desc: String,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+    ) {
+        Text(
+            text = desc,
+            fontSize = 14.sp,
+            modifier = Modifier.weight(1f)
+        )
+        Spacer(modifier = Modifier.width(defaultPadding))
+        content()
+    }
 }

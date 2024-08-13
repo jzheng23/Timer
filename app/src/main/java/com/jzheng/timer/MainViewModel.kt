@@ -14,6 +14,7 @@ import com.jzheng.timer.tools.MyPreferenceManager
 import com.jzheng.timer.ui.OptionItem
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
+    private val context = getApplication<Application>()
     private val notificationHelper = NotificationHelper(getApplication())
 
     var iconNumber by mutableStateOf("0")
@@ -21,8 +22,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     var messageAtMinute by mutableStateOf(
         MyPreferenceManager.getInt(
-            getApplication(),
-            getApplication<Application>().getString(R.string.minute_of_message),
+            context,
+            context.getString(R.string.minute_of_message),
             30
         )
             .toString()
@@ -31,8 +32,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     var colorAtMinute by mutableStateOf(
         MyPreferenceManager.getInt(
-            getApplication(),
-            getApplication<Application>().getString(R.string.minute_of_color_change),
+            context,
+            context.getString(R.string.minute_of_color_change),
             30
         )
             .toString()
@@ -40,123 +41,88 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     var updateIntervalInput by mutableStateOf(
         MyPreferenceManager.getInt(
-            getApplication(),
-            getApplication<Application>().getString(R.string.update_interval),
+            context,
+            context.getString(R.string.update_interval),
             60
         ).toString()
     )
 
     private var circlingNumberInput by mutableStateOf("8")
-
     private var blinkingNumberInput by mutableStateOf("3")
-
-//    private var reverseBlinkingNumberInput by mutableStateOf("3")
 
     private var _isMessageEnabled = mutableStateOf(
         MyPreferenceManager.getBoolean(
-            getApplication(),
-            getApplication<Application>().getString(R.string.is_message_enabled)
+            context,
+            context.getString(R.string.is_message_enabled)
         )
     )
 
     var isMessageEnabled: Boolean
         get() = _isMessageEnabled.value
-        private set(value) {
+        set(value) {
             _isMessageEnabled.value = value
-            saveMessageStatus(value)
+            MyPreferenceManager.setBoolean(
+                context,
+                context.getString(R.string.is_message_enabled),
+                value)
         }
-
-    private fun saveMessageStatus(isEnabled: Boolean) {
-        MyPreferenceManager.setBoolean(
-            getApplication(),
-            getApplication<Application>().getString(R.string.is_message_enabled),
-            isEnabled
-        )
-    }
-
-    fun setMessageStatus(enabled: Boolean) {
-        isMessageEnabled = enabled
-    }
 
     private var _isAnimationEnabled = mutableStateOf(
         MyPreferenceManager.getBoolean(
-            getApplication(),
-            getApplication<Application>().getString(R.string.is_animation_enabled)
+            context,
+            context.getString(R.string.is_animation_enabled)
         )
     )
     var isAnimationEnabled: Boolean
         get() = _isAnimationEnabled.value
-        private set(value) {
+        set(value) {
             _isAnimationEnabled.value = value
-            saveAnimationStatus(value)
+            MyPreferenceManager.setBoolean(
+                context,
+                context.getString(R.string.is_animation_enabled),
+                value)
         }
-
-    private fun saveAnimationStatus(isEnabled: Boolean) {
-        MyPreferenceManager.setBoolean(
-            getApplication(),
-            getApplication<Application>().getString(R.string.is_animation_enabled), isEnabled
-        )
-    }
-
-    fun setAnimationStatus(enabled: Boolean) {
-        isAnimationEnabled = enabled
-    }
 
     private var _isTimerEnabled = mutableStateOf(
         MyPreferenceManager.getBoolean(
-            getApplication(),
-            getApplication<Application>().getString(R.string.is_timer_enabled)
+            context,
+            context.getString(R.string.is_timer_enabled)
         )
     )
 
     var isTimerEnabled: Boolean
         get() = _isTimerEnabled.value
-        private set(value) {
+        set(value) {
             _isTimerEnabled.value = value
-            saveTimerStatus(value)
+            MyPreferenceManager.setBoolean(
+                context,
+                context.getString(R.string.is_timer_enabled),
+                value)
         }
-
-    private fun saveTimerStatus(isEnabled: Boolean) {
-        MyPreferenceManager.setBoolean(
-            getApplication(),
-            getApplication<Application>().getString(R.string.is_timer_enabled), isEnabled
-        )
-    }
-
-    fun setTimerStatus(enabled: Boolean) {
-        isTimerEnabled = enabled
-    }
 
     private var _isLockTimerEnabled = mutableStateOf(
         MyPreferenceManager.getBoolean(
-            getApplication(),
-            getApplication<Application>().getString(R.string.is_lock_timer_enabled)
+            context,
+            context.getString(R.string.is_lock_timer_enabled)
         )
     )
 
     var isLockTimerEnabled: Boolean
         get() = _isLockTimerEnabled.value
-        private set(value) {
+        set(value) {
             _isLockTimerEnabled.value = value
-            saveLockTimerStatus(value)
+            MyPreferenceManager.setBoolean(
+                context,
+                context.getString(R.string.is_lock_timer_enabled),
+                value
+            )
         }
-
-    private fun saveLockTimerStatus(isEnabled: Boolean) {
-        MyPreferenceManager.setBoolean(
-            getApplication(),
-            getApplication<Application>().getString(R.string.is_lock_timer_enabled), isEnabled
-        )
-    }
-
-    fun setLockTimerStatus(enabled: Boolean) {
-        isLockTimerEnabled = enabled
-    }
-
 
     private val _selectedAnimation = mutableStateOf(
         MyPreferenceManager.getString(
-            getApplication(),
-            getApplication<Application>().getString(R.string.selected_animation), "Circling"
+            context,
+            context.getString(R.string.selected_animation),
+            "Circling"
         )
     )
     val selectedAnimation: String
@@ -164,26 +130,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _selectedColorTheme = mutableStateOf(
         MyPreferenceManager.getString(
-            getApplication(),
-            getApplication<Application>().getString(R.string.selected_color_theme),
-            getApplication<Application>().getString(R.string.color_theme_AW)
+            context,
+            context.getString(R.string.selected_color_theme),
+            context.getString(R.string.color_theme_AW)
         )
     )
     val selectedColorTheme: String
         get() = _selectedColorTheme.value
 
     val colorThemes = listOf(
-        getApplication<Application>().getString(R.string.color_theme_AW),
-        getApplication<Application>().getString(R.string.color_theme_WR),
-        getApplication<Application>().getString(R.string.color_theme_TW),
-        getApplication<Application>().getString(R.string.color_theme_TR),
+        context.getString(R.string.color_theme_AW),
+        context.getString(R.string.color_theme_WR),
+        context.getString(R.string.color_theme_TW),
+        context.getString(R.string.color_theme_TR),
     )
 
     private var _animationOptions by mutableStateOf(
         listOf(
             OptionItem("Circling", "Test", circlingNumberInput, "phases"),
             OptionItem("Blinking", "Test", blinkingNumberInput, "times"),
-//        OptionItem("R-Blinking", "Test", reverseBlinkingNumberInput,"times"),
         )
     )
     val animationOptions: List<OptionItem> get() = _animationOptions
@@ -195,8 +160,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun updateMinuteInput(input: String) {
         messageAtMinute = input.filter { input.isDigitsOnly() }
         MyPreferenceManager.setInt(
-            getApplication(),
-            getApplication<Application>().getString(R.string.minute_of_message),
+            context,
+            context.getString(R.string.minute_of_message),
             messageAtMinute.toIntOrNull() ?: 0
         )
     }
@@ -204,35 +169,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun saveUpdateIntervalInput() {
         val seconds = updateIntervalInput.toIntOrNull() ?: 0
         MyPreferenceManager.setInt(
-            getApplication(),
-            getApplication<Application>().getString(R.string.update_interval),
+            context,
+            context.getString(R.string.update_interval),
             seconds
         )
-        Toast.makeText(
-            getApplication(),
-            "Icon updates every $seconds seconds!",
-            Toast.LENGTH_SHORT
-        ).show()
+        showToast("Icon updates every $seconds seconds.")
     }
 
     fun saveColorAtMinute() {
         val minutes = colorAtMinute.toIntOrNull() ?: 0
         MyPreferenceManager.setInt(
-            getApplication(),
-            getApplication<Application>().getString(R.string.minute_of_color_change),
+            context,
+            context.getString(R.string.minute_of_color_change),
             minutes
         )
-        Toast.makeText(
-            getApplication(),
-            "Color matures at $minutes minutes!",
-            Toast.LENGTH_SHORT
-        ).show()
+        showToast("Color matures at $minutes minutes!")
+    }
+
+    fun showToastMessage() {
+        showMessage(context, messageAtMinute.toIntOrNull() ?: 0)
     }
 
     fun showNotification() {
         val number = iconNumber.toIntOrNull() ?: 0
         notificationHelper.showNotification(number, true)
-//        notificationHelper.showNotificationMiniReverse(number)
     }
 
     fun showAnimation(option: String) {
@@ -241,7 +201,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         when (option) {
             "Circling" -> showCirclingAnimation(extraParam)
             "Blinking" -> showBlinkingAnimation(extraParam)
-//            "R-Blinking" -> showReverseBlinkingAnimation(extraParam)
         }
     }
 
@@ -257,37 +216,35 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearNotification() {
         notificationHelper.clearNotification()
-        getApplication<Application>().stopService(
+        context.stopService(
             Intent(
-                getApplication(),
+                context,
                 TimerService::class.java
             )
         )
-        getApplication<Application>().stopService(
+        context.stopService(
             Intent(
-                getApplication(),
+                context,
                 LockTimerService::class.java
             )
         )
     }
 
-    fun showToastMessage() {
-        showMessage(getApplication(), messageAtMinute.toIntOrNull() ?: 0)
-    }
-
     fun setSelectedAnimation(animation: String = "Circling") {
         _selectedAnimation.value = animation
         MyPreferenceManager.setString(
-            getApplication(),
-            getApplication<Application>().getString(R.string.selected_animation), animation
+            context,
+            context.getString(R.string.selected_animation),
+            animation
         )
     }
 
     fun setSelectedColorTheme(colorTheme: String) {
         _selectedColorTheme.value = colorTheme
         MyPreferenceManager.setString(
-            getApplication(),
-            getApplication<Application>().getString(R.string.selected_color_theme), colorTheme
+            context,
+            context.getString(R.string.selected_color_theme),
+            colorTheme
         )
     }
 
@@ -298,18 +255,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         when (desc) {
             "Circling" -> MyPreferenceManager.setInt(
-                getApplication(),
-                getApplication<Application>().getString(R.string.circling_phases),
+                context,
+                context.getString(R.string.circling_phases),
                 filteredValue.toIntOrNull() ?: 0
             )
 
             "Blinking" -> MyPreferenceManager.setInt(
-                getApplication(),
-                getApplication<Application>().getString(R.string.blinking_times),
+                context,
+                context.getString(R.string.blinking_times),
                 filteredValue.toIntOrNull() ?: 0
             )
-//            "R-Blinking" -> MyPreferenceManager.setInt(getApplication(), "reverse_blinking_times", filteredValue.toIntOrNull() ?: 0)
         }
+    }
+
+    private fun showToast(message: String) {
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     }
 
 }

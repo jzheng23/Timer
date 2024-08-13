@@ -13,7 +13,6 @@ class ScreenStateReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
         when (intent?.action) {
             Intent.ACTION_SCREEN_ON -> {
-                // Screen unlocked
                 context?.stopService(Intent(context, LockTimerService::class.java))
                 if (MyPreferenceManager.getBoolean(
                         context!!,
@@ -26,11 +25,6 @@ class ScreenStateReceiver : BroadcastReceiver() {
             }
 
             Intent.ACTION_SCREEN_OFF -> {
-                //Screen locked
-//                context?.stopService(Intent(context, TimerService::class.java))
-//                if (context != null) {
-//                    NotificationHelper(context).clearNotification()
-//                }
                 context?.stopService(Intent(context, TimerService::class.java))
                 if (MyPreferenceManager.getBoolean(
                         context!!,
