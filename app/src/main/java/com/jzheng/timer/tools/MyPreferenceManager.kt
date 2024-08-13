@@ -18,8 +18,8 @@ object MyPreferenceManager {
     fun getString(context: Context, key: String, defaultValue: String = ""): String =
         getSharedPreferences(context).getString(key, defaultValue) ?: ""
 
-    fun getBoolean(context: Context, key: String): Boolean =
-        getSharedPreferences(context).getBoolean(key, false)
+    fun getBoolean(context: Context, key: String, defaultValue: Boolean = false): Boolean =
+        getSharedPreferences(context).getBoolean(key, defaultValue)
 
     fun setInt(context: Context, key: String, value: Int) {
         getSharedPreferences(context).edit().apply {

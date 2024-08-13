@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import com.jzheng.timer.NotificationHelper
+import com.jzheng.timer.R
 import com.jzheng.timer.tools.MyPreferenceManager
 
 class LockTimerService : Service() {
@@ -16,7 +17,7 @@ class LockTimerService : Service() {
     private val runnable = object : Runnable {
         override fun run() {
             val context = this@LockTimerService
-            val updatePeriod =  1000f * MyPreferenceManager.getInt(context, "update_interval", 60)
+            val updatePeriod =  1000f * MyPreferenceManager.getInt(context, context.getString(R.string.update_interval), 60)
             val currentTime = System.currentTimeMillis()
             val minutesPassed = ((currentTime - startTime) / updatePeriod).toInt()
             NotificationHelper(context).showNotification(minutesPassed)

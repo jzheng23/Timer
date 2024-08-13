@@ -108,7 +108,6 @@ class NotificationHelper(private val context: Context) {
         val runnable = object : Runnable {
             override fun run() {
                 showNotificationMini(minutes, iconStates[currentIconState], 1)
-                Log.d("myNotification", "state: $currentIconState")
                 currentIconState = 1 - currentIconState
                 blinkCounter++
 
@@ -121,7 +120,7 @@ class NotificationHelper(private val context: Context) {
         }
 
         handler.post(runnable) // Start the animation
-        Log.d("myNotification", "show blinking animation")
+
     }
 
     private fun showNotificationMini(
@@ -158,18 +157,25 @@ class NotificationHelper(private val context: Context) {
         totalAnimationStages: Int = 8,
         colorMode: Boolean = false
     ): IconCompat {
-        val colorTheme = MyPreferenceManager.getString(context, "selected_color_theme", "Always white/black")
+        val colorTheme = MyPreferenceManager.getString(
+            context,
+            context.getString(R.string.selected_color_theme),
+            context.getString(R.string.color_theme_AW))
         val numberIcon = if (iconInt > 99) 99 else iconInt
         val backgroundColor = Color.Transparent
         var textColor = Color.White
         if (colorMode) {
             textColor = when (colorTheme) {
-                "White/black to red" -> {
+                context.getString(R.string.color_theme_WR) -> {
                     calculateColor(numberIcon, Color.White, Color.Red)
                 }
 
-                "Transparent to white/black" -> {
+                context.getString(R.string.color_theme_TW) -> {
                     calculateColor(numberIcon, Color.Transparent, Color.White)
+                }
+
+                context.getString(R.string.color_theme_TR) -> {
+                    calculateColor(numberIcon, Color.Transparent, Color.Red)
                 }
 
                 else -> {
@@ -229,6 +235,35 @@ class NotificationHelper(private val context: Context) {
         return IconCompat.createWithBitmap(bitmap)
     }
 
+    private fun calculateColor(
+        number: Int,
+        startColor: Color,
+        endColor: Color = Color.Red,
+    ): Color {
+
+        val upperLimit = MyPreferenceManager.getInt(context, context.getString(R.string.minute_of_color_change))
+        if (startColor == endColor) {
+            return startColor
+        }
+        // Ensure number is clamped between 0 and 30
+        val clampedNumber = number.coerceIn(0, upperLimit)
+
+        // Calculate the interpolation ratio based on the clamped number
+        val ratio = clampedNumber / upperLimit.toFloat()
+
+        // Blend the colors based on the interpolation ratio
+        return blendColors(startColor, endColor, ratio)
+    }
+
+    private fun blendColors(color1: Color, color2: Color, ratio: Float): Color {
+        val r = (color1.red * (1 - ratio) + color2.red * ratio).coerceIn(0f, 1f)
+        val g = (color1.green * (1 - ratio) + color2.green * ratio).coerceIn(0f, 1f)
+        val b = (color1.blue * (1 - ratio) + color2.blue * ratio).coerceIn(0f, 1f)
+        val a = (color1.alpha * (1 - ratio) + color2.alpha * ratio).coerceIn(0f, 1f)
+        return Color(r, g, b, a)
+    }
+
+
 }
 
 
@@ -241,34 +276,6 @@ fun isSystemInDarkTheme(context: Context): Boolean {
     }
 }
 
-fun calculateColor(
-    number: Int,
-    startColor: Color,
-    endColor: Color = Color.Red,
-    upperLimit: Int = 30
-): Color {
-
-    if (startColor == endColor) {
-        return startColor
-    }
-    // Ensure number is clamped between 0 and 30
-    val clampedNumber = number.coerceIn(0, upperLimit)
-
-    // Calculate the interpolation ratio based on the clamped number
-    val ratio = clampedNumber / upperLimit.toFloat()
-
-    // Blend the colors based on the interpolation ratio
-    return blendColors(startColor, endColor, ratio)
-}
-
-fun blendColors(color1: Color, color2: Color, ratio: Float): Color {
-    val r = (color1.red * (1 - ratio) + color2.red * ratio).coerceIn(0f, 1f)
-    val g = (color1.green * (1 - ratio) + color2.green * ratio).coerceIn(0f, 1f)
-    val b = (color1.blue * (1 - ratio) + color2.blue * ratio).coerceIn(0f, 1f)
-    val a = (color1.alpha * (1 - ratio) + color2.alpha * ratio).coerceIn(0f, 1f)
-    Log.d("color calculation", "r: $r, g: $g, b: $b, a: $a")
-    return Color(r, g, b, a)
-}
 
 fun showMessage(context: Context, minutes: Int = 30) {
     Toast.makeText(

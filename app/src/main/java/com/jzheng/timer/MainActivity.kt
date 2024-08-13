@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -42,7 +41,6 @@ class MainActivity : ComponentActivity() {
 
     private val screenStateReceiver = ScreenStateReceiver()
 
-    @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -112,7 +110,7 @@ fun HomeScreen(
         //Icon
         TitleText("Icon")
         InputButtonCard(
-            value = viewModel.iconNumberInput,
+            value = viewModel.iconNumber,
             label = "Number 0-99",
             onValueChange = { viewModel.updateIconInput(it) },
             onAuthClick = {
@@ -136,6 +134,16 @@ fun HomeScreen(
             onAuthClick = { viewModel.saveUpdateIntervalInput() },
             buttonText = "Set"
         )
+        SwitchCard(
+            desc = "Enable/disable the usage timer",
+            isChecked = viewModel.isTimerEnabled,
+            onCheckedChange = { viewModel.setTimerStatus(it) }
+        )
+        SwitchCard(
+            desc = "Enable/disable the lock timer",
+            isChecked = viewModel.isLockTimerEnabled,
+            onCheckedChange = { viewModel.setLockTimerStatus(it) }
+        )
 
         //Color theme
         ThickDivider()
@@ -145,6 +153,13 @@ fun HomeScreen(
             options = viewModel.colorThemes,
             selectedOption = viewModel.selectedColorTheme,
             onOptionSelected = { viewModel.setSelectedColorTheme(it) }
+        )
+        InputButtonCard(
+            value = viewModel.colorAtMinute,
+            label = "Icon color matures at X minutes",
+            onValueChange = { viewModel.colorAtMinute = it },
+            onAuthClick = { viewModel.saveColorAtMinute() },
+            buttonText = "Set"
         )
 
         //Animation
@@ -173,7 +188,7 @@ fun HomeScreen(
         ThickDivider()
         TitleText("Message")
         InputButtonCard(
-            value = viewModel.minuteNumberInput,
+            value = viewModel.messageAtMinute,
             label = "Message at X minutes",
             onValueChange = { viewModel.updateMinuteInput(it) },
             onAuthClick = { viewModel.showToastMessage() },

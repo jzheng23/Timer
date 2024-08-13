@@ -1,4 +1,19 @@
 <resources>
     <string name="app_name">Timer</string>
     <string name="toast_message">Hey, you have been using your phone for 30 minutes!</string>
+    <string name="is_timer_enabled">is_timer_enabled</string>
+    <string name="is_lock_timer_enabled">is_lock_timer_enabled</string>
+    <string name="is_message_enabled">is_message_enabled</string>
+    <string name="is_animation_enabled">is_animation_enabled</string>
+    <string name="selected_animation">selected_animation</string>
+    <string name="selected_color_theme">selected_color_theme</string>
+    <string name="update_interval">update_interval</string>
+    <string name="minute_of_message">minute_of_message</string>
+    <string name="minute_of_color_change">minute_of_color_change</string>
+    <string name="color_theme_AW">Always white/black</string>
+    <string name="color_theme_WR">White/black to red</string>
+    <string name="color_theme_TW">Transparent to white/black</string>
+    <string name="color_theme_TR">Transparent to red</string>
+    <string name="circling_phases">circling_phases</string>
+    <string name="blinking_times">blinking_times</string>
 </resources>

@@ -7,6 +7,7 @@ import android.os.IBinder
 import android.os.Looper
 import com.jzheng.timer.tools.MyPreferenceManager
 import com.jzheng.timer.NotificationHelper
+import com.jzheng.timer.R
 import com.jzheng.timer.showMessage
 
 class TimerService : Service() {
@@ -17,28 +18,26 @@ class TimerService : Service() {
     private val runnable = object : Runnable {
         override fun run() {
             val context = this@TimerService
-            val updatePeriod = 1000f * MyPreferenceManager.getInt(context, "update_interval", 60)
+            val updatePeriod = 1000f * MyPreferenceManager.getInt(context, context.getString(R.string.update_interval), 60)
             val currentTime = System.currentTimeMillis()
             val minutesPassed = ((currentTime - startTime) / updatePeriod).toInt()
             NotificationHelper(context).showNotification(minutesPassed,true)
-            if (MyPreferenceManager.getBoolean(context, "is_animation_enabled")) {
-                when (MyPreferenceManager.getString(context, "selected_animation", "Circling")) {
+            if (MyPreferenceManager.getBoolean(context, context.getString(R.string.is_animation_enabled))) {
+                when (MyPreferenceManager.getString(context, context.getString(R.string.selected_animation), "Circling")) {
                     "Blinking" -> NotificationHelper(context).showBlinkingAnimation(
                         minutesPassed,
-                        MyPreferenceManager.getInt(context, "blinking_times", 3)
+                        MyPreferenceManager.getInt(context, context.getString(R.string.blinking_times), 3)
                     )
                     "Circling" -> NotificationHelper(context).showCirclingAnimation(
                         minutesPassed,
-                        MyPreferenceManager.getInt(context, "circling_phases", 8)
-                    )// Add more cases for other animations if needed
+                        MyPreferenceManager.getInt(context, context.getString(R.string.circling_phases), 8)
+                    )
                     else -> {
-                        // Handle the case where the selected animation is not recognized
-                        // For example, you could show a default animation or log an error
                     }
                 }
             }
-            if (MyPreferenceManager.getBoolean(context, "is_message_enabled")) {
-                if (minutesPassed == MyPreferenceManager.getInt(context, "message_time", 30)) {
+            if (MyPreferenceManager.getBoolean(context, context.getString(R.string.is_message_enabled))) {
+                if (minutesPassed == MyPreferenceManager.getInt(context, context.getString(R.string.minute_of_message), 30)) {
                     showMessage(context)
                 }
             }
