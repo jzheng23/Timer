@@ -11,11 +11,13 @@ import com.jzheng.timer.tools.MyPreferenceManager
 
 class ScreenStateReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
-        when (intent?.action) {
+        if (context == null || intent == null) return
+
+        when (intent.action) {
             Intent.ACTION_SCREEN_ON -> {
-                context?.stopService(Intent(context, LockTimerService::class.java))
+                context.stopService(Intent(context, LockTimerService::class.java))
                 if (MyPreferenceManager.getBoolean(
-                        context!!,
+                        context,
                         context.getString(R.string.is_timer_enabled)
                     )
                 ) {
@@ -25,9 +27,9 @@ class ScreenStateReceiver : BroadcastReceiver() {
             }
 
             Intent.ACTION_SCREEN_OFF -> {
-                context?.stopService(Intent(context, TimerService::class.java))
+                context.stopService(Intent(context, TimerService::class.java))
                 if (MyPreferenceManager.getBoolean(
-                        context!!,
+                        context,
                         context.getString(R.string.is_lock_timer_enabled)
                     )
                 ) {

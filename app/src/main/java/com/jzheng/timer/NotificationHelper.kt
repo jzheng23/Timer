@@ -34,7 +34,7 @@ class NotificationHelper(private val context: Context) {
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
             channelId,
-            "Default Channel",
+            "Timer",
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
             setShowBadge(false)
@@ -48,7 +48,7 @@ class NotificationHelper(private val context: Context) {
     fun createForegroundNotification(): Notification {
         return NotificationCompat.Builder(context, channelId)
             .setContentTitle("Timer Service")
-            .setContentText("Service is running in the foreground")
+            .setContentText("Running in the foreground")
             .setSmallIcon(createIcon(0))
             .setOngoing(true)
             .setSilent(true)
@@ -73,7 +73,6 @@ class NotificationHelper(private val context: Context) {
             .build()
 
         notificationManager.notify(1, notification)
-        Log.d("myNotification", "show notification")
     }
 
     fun showCirclingAnimation(minutes: Int, phases: Int = 8) {
@@ -84,9 +83,7 @@ class NotificationHelper(private val context: Context) {
         val runnable = object : Runnable {
             override fun run() {
                 showNotificationMini(minutes, iconStates[currentIconState], phases)
-                Log.d("myNotification", "state: $currentIconState")
                 currentIconState++
-
                 if (currentIconState < iconStates.size) {
                     handler.postDelayed(this, (1000 / phases).toLong()) // Show next stage
                 } else {
@@ -96,21 +93,18 @@ class NotificationHelper(private val context: Context) {
         }
 
         handler.post(runnable) // Start the animation
-        Log.d("myNotification", "show circling animation")
     }
 
     fun showBlinkingAnimation(minutes: Int, blinkTimes: Int = 3) {
         val handler = Handler(Looper.getMainLooper())
-        val iconStates = listOf(0, 1) // Animation stages
         var currentIconState = 0
         var blinkCounter = 0
 
         val runnable = object : Runnable {
             override fun run() {
-                showNotificationMini(minutes, iconStates[currentIconState], 1)
+                showNotificationMini(minutes, currentIconState, 1)
                 currentIconState = 1 - currentIconState
                 blinkCounter++
-
                 if (blinkCounter < blinkTimes * 2) {
                     handler.postDelayed(this, 200) // Show next stage
                 } else {
@@ -118,15 +112,13 @@ class NotificationHelper(private val context: Context) {
                 }
             }
         }
-
         handler.post(runnable) // Start the animation
-
     }
 
     private fun showNotificationMini(
         minutes: Int,
-        animationStage: Int= 1,
-        phases: Int = 1
+        animationStage: Int,
+        phases: Int
     ) {
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(
@@ -142,7 +134,6 @@ class NotificationHelper(private val context: Context) {
             .setSilent(true)
             .setColor(Color.White.toArgb())
             .build()
-
         notificationManager.notify(1, notification)
     }
 
@@ -160,8 +151,9 @@ class NotificationHelper(private val context: Context) {
         val colorTheme = MyPreferenceManager.getString(
             context,
             context.getString(R.string.selected_color_theme),
-            context.getString(R.string.color_theme_AW))
-        val numberIcon = if (iconInt > 99) 99 else iconInt
+            context.getString(R.string.color_theme_AW)
+        )
+        val numberIcon = iconInt.coerceAtMost(99)
         val backgroundColor = Color.Transparent
         var textColor = Color.White
         if (colorMode) {
@@ -183,7 +175,6 @@ class NotificationHelper(private val context: Context) {
                 }
             }
         }
-
 
         val size = 192 // Set the size of the icon (in pixels)
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
@@ -218,11 +209,7 @@ class NotificationHelper(private val context: Context) {
         val textPaint = Paint().apply {
             isAntiAlias = true
             color = textColor.toArgb()
-            textSize = if (numberIcon < 10) {
-                size * 0.75f // Larger for single digit
-            } else {
-                size * 0.65f  // Smaller for double digits
-            } // Adjust the text size relative to the icon size
+            textSize = if (numberIcon < 10) size * 0.75f else size * 0.65f
             textAlign = Paint.Align.CENTER
             typeface =
                 Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD) // Make the text bold
@@ -240,11 +227,9 @@ class NotificationHelper(private val context: Context) {
         startColor: Color,
         endColor: Color = Color.Red,
     ): Color {
-
-        val upperLimit = MyPreferenceManager.getInt(context, context.getString(R.string.minute_of_color_change))
-        if (startColor == endColor) {
-            return startColor
-        }
+        if (startColor == endColor) return startColor
+        val upperLimit =
+            MyPreferenceManager.getInt(context, context.getString(R.string.minute_of_color_change))
         // Ensure number is clamped between 0 and 30
         val clampedNumber = number.coerceIn(0, upperLimit)
 
@@ -265,7 +250,6 @@ class NotificationHelper(private val context: Context) {
 
 
 }
-
 
 
 fun isSystemInDarkTheme(context: Context): Boolean {
