@@ -119,10 +119,10 @@ fun HomeScreen(
             buttonText = "Clear"
         )
         InputButtonCard(
-            value = viewModel.updateIntervalInput,
-            label = "updates every 60 seconds",
-            onValueChange = { viewModel.updateIntervalInput = it },
-            onAuthClick = { viewModel.saveUpdateIntervalInput() },
+            value = viewModel.updateInterval,
+            label = "Icon updates every X seconds",
+            onValueChange = { viewModel.updateInterval = it },
+            onAuthClick = { viewModel.saveUpdateInterval() },
             buttonText = "Set"
         )
         SwitchCard(
@@ -174,14 +174,21 @@ fun HomeScreen(
             isChecked = viewModel.isAnimationEnabled,
             onCheckedChange = { viewModel.isAnimationEnabled = it }
         )
+        InputButtonCard(
+            value = viewModel.animationInterval,
+            label = "Animation at every X intervals",
+            onValueChange = { viewModel.animationInterval = it },
+            onAuthClick = { viewModel.saveAnimationInterval() },
+            buttonText = "Set"
+        )
 
         //Message
         ThickDivider()
         TitleText("Message")
         InputButtonCard(
             value = viewModel.messageAtMinute,
-            label = "Message at X minutes",
-            onValueChange = { viewModel.updateMinuteInput(it) },
+            label = "Message shown at X minutes",
+            onValueChange = { viewModel.messageAtMinute = it },
             onAuthClick = { viewModel.showToastMessage() },
             buttonText = "Test"
         )

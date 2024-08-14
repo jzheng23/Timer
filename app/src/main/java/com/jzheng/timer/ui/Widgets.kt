@@ -221,7 +221,7 @@ fun ComplexRadioGroup(
                 selected = option.desc == selectedOption,
                 onOptionSelected = { onOptionSelected(option.desc) },
                 onButtonClick = { onButtonClick(option.desc) },
-                onInputValueChange = {newValue -> onTextFieldValueChange(option.desc,newValue) },
+                onInputValueChange = { newValue -> onTextFieldValueChange(option.desc, newValue) },
             )
         }
     }

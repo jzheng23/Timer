@@ -19,52 +19,43 @@ class TimerService : Service() {
         override fun run() {
             val context = this@TimerService
             val updatePeriod = 1000L * MyPreferenceManager.getInt(
-                context,
-                context.getString(R.string.update_interval),
-                60
+                context, context.getString(R.string.update_interval), 60
             )
             val currentTime = System.currentTimeMillis()
             val minutesPassed = ((currentTime - startTime) / updatePeriod).toInt()
 
             notificationHelper.showNotification(minutesPassed, true)
-            if (MyPreferenceManager.getBoolean(
+            if (
+                (MyPreferenceManager.getBoolean(
+                    context, context.getString(R.string.is_animation_enabled)
+                ) && (minutesPassed % MyPreferenceManager.getInt(
                     context,
-                    context.getString(R.string.is_animation_enabled)
-                )
+                    context.getString(R.string.animation_interval), 1
+                )) == 0)
             ) {
                 when (MyPreferenceManager.getString(
-                    context,
-                    context.getString(R.string.selected_animation),
-                    "Circling"
+                    context, context.getString(R.string.selected_animation), "Circling"
                 )) {
                     "Blinking" -> notificationHelper.showBlinkingAnimation(
-                        minutesPassed,
-                        MyPreferenceManager.getInt(
-                            context,
-                            context.getString(R.string.blinking_times),
-                            3
+                        minutesPassed, MyPreferenceManager.getInt(
+                            context, context.getString(R.string.blinking_times), 3
                         )
                     )
 
                     "Circling" -> notificationHelper.showCirclingAnimation(
-                        minutesPassed,
-                        MyPreferenceManager.getInt(
-                            context,
-                            context.getString(R.string.circling_phases),
-                            8
+                        minutesPassed, MyPreferenceManager.getInt(
+                            context, context.getString(R.string.circling_phases), 8
                         )
                     )
+
                     else -> {
                     }
                 }
             }
             if (MyPreferenceManager.getBoolean(
-                    context,
-                    context.getString(R.string.is_message_enabled)
+                    context, context.getString(R.string.is_message_enabled)
                 ) && minutesPassed == MyPreferenceManager.getInt(
-                    context,
-                    context.getString(R.string.minute_of_message),
-                    30
+                    context, context.getString(R.string.minute_of_message), 30
                 )
             ) {
                 showMessage(context)

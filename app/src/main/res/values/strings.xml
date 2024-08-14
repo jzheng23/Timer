@@ -8,6 +8,7 @@
     <string name="selected_animation">selected_animation</string>
     <string name="selected_color_theme">selected_color_theme</string>
     <string name="update_interval">update_interval</string>
+    <string name="animation_interval">animation_interval</string>
     <string name="minute_of_message">minute_of_message</string>
     <string name="minute_of_color_change">minute_of_color_change</string>
     <string name="color_theme_AW">Always white/black</string>

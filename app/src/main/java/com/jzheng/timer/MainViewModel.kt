@@ -25,25 +25,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             context,
             context.getString(R.string.minute_of_message),
             30
-        )
-            .toString()
+        ).toString()
     )
-        private set
 
     var colorAtMinute by mutableStateOf(
         MyPreferenceManager.getInt(
             context,
             context.getString(R.string.minute_of_color_change),
             30
-        )
-            .toString()
+        ).toString()
     )
 
-    var updateIntervalInput by mutableStateOf(
+    var updateInterval by mutableStateOf(
         MyPreferenceManager.getInt(
             context,
             context.getString(R.string.update_interval),
             60
+        ).toString()
+    )
+
+    var animationInterval by mutableStateOf(
+        MyPreferenceManager.getInt(
+            context,
+            context.getString(R.string.animation_interval),
+            1
         ).toString()
     )
 
@@ -64,7 +69,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             MyPreferenceManager.setBoolean(
                 context,
                 context.getString(R.string.is_message_enabled),
-                value)
+                value
+            )
         }
 
     private var _isAnimationEnabled = mutableStateOf(
@@ -80,7 +86,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             MyPreferenceManager.setBoolean(
                 context,
                 context.getString(R.string.is_animation_enabled),
-                value)
+                value
+            )
         }
 
     private var _isTimerEnabled = mutableStateOf(
@@ -97,7 +104,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             MyPreferenceManager.setBoolean(
                 context,
                 context.getString(R.string.is_timer_enabled),
-                value)
+                value
+            )
         }
 
     private var _isLockTimerEnabled = mutableStateOf(
@@ -157,23 +165,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         iconNumber = input.filter { input.isDigitsOnly() }
     }
 
-    fun updateMinuteInput(input: String) {
-        messageAtMinute = input.filter { input.isDigitsOnly() }
-        MyPreferenceManager.setInt(
-            context,
-            context.getString(R.string.minute_of_message),
-            messageAtMinute.toIntOrNull() ?: 0
-        )
-    }
-
-    fun saveUpdateIntervalInput() {
-        val seconds = updateIntervalInput.toIntOrNull() ?: 0
+    fun saveUpdateInterval() {
+        val seconds = updateInterval.toIntOrNull() ?: 0
         MyPreferenceManager.setInt(
             context,
             context.getString(R.string.update_interval),
             seconds
         )
         showToast("Icon updates every $seconds seconds.")
+    }
+
+    fun saveAnimationInterval() {
+        val seconds = animationInterval.toIntOrNull() ?: 0
+        MyPreferenceManager.setInt(
+            context,
+            context.getString(R.string.animation_interval),
+            seconds
+        )
+        showToast("Animation updates every $seconds intervals.")
     }
 
     fun saveColorAtMinute() {
@@ -187,6 +196,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun showToastMessage() {
+        val minute = messageAtMinute.toIntOrNull() ?: 0
+        MyPreferenceManager.setInt(
+            context,
+            context.getString(R.string.minute_of_message),
+            minute
+        )
         showMessage(context, messageAtMinute.toIntOrNull() ?: 0)
     }
 
