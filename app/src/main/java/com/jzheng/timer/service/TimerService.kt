@@ -64,6 +64,21 @@ class TimerService : Service() {
         }
     }
 
+    private val runnableLock = object : Runnable {
+        override fun run() {
+            val context = this@TimerService
+            val updatePeriod = 1000L * MyPreferenceManager.getInt(
+                context,
+                context.getString(R.string.update_interval),
+                60
+            )
+            val currentTime = System.currentTimeMillis()
+            val minutesPassed = ((currentTime - startTime) / updatePeriod).toInt()
+            notificationHelper.showNotification(minutesPassed)
+            handler.postDelayed(this, updatePeriod) // Update every minute
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         notificationHelper = NotificationHelper(this)
@@ -71,8 +86,25 @@ class TimerService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startTime = System.currentTimeMillis()
-        handler.post(runnable)
+        val isScreenOn: Boolean = intent?.getBooleanExtra("isScreenOn", false) ?: false
+        if (isScreenOn) {
+            handler.removeCallbacks(runnableLock)
+            if (MyPreferenceManager.getBoolean(this, getString(R.string.is_timer_enabled))) {
+                startTime = System.currentTimeMillis()
+                handler.post(runnable)
+            } else {
+                notificationHelper.showStaticNotification()
+            }
+        } else {
+            handler.removeCallbacks(runnable)
+            if (MyPreferenceManager.getBoolean(this, getString(R.string.is_lock_timer_enabled))) {
+                startTime = System.currentTimeMillis()
+                handler.post(runnableLock)
+            } else {
+                notificationHelper.showStaticNotification()
+            }
+        }
+
         return START_STICKY
     }
 
