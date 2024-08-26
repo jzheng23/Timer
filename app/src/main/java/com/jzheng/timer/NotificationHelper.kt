@@ -9,6 +9,8 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PathMeasure
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Handler
@@ -185,7 +187,7 @@ class NotificationHelper(private val context: Context) {
             style = Paint.Style.FILL
         }
 
-        val circlePaint = Paint().apply {
+        val framePaint = Paint().apply {
             isAntiAlias = true
             color = textColor.toArgb()
             style = Paint.Style.STROKE // Set to STROKE to draw only the outline
@@ -198,12 +200,68 @@ class NotificationHelper(private val context: Context) {
 
         canvas.drawCircle(circleX, circleY, radius, backgroundPaint)
 
-        if (animationStage > 0) {
-            val rect = RectF(circleX - radius, circleY - radius, circleX + radius, circleY + radius)
-            val startAngle = -90f
-            val sweepAngle = (animationStage.toFloat() / totalAnimationStages) * 360f
-            canvas.drawArc(rect, startAngle, sweepAngle, false, circlePaint)
-        }
+//        if (animationStage > 0) {
+//            val rect = RectF(circleX - radius, circleY - radius, circleX + radius, circleY + radius)
+//            val startAngle = -90f
+//            val sweepAngle = (animationStage.toFloat() / totalAnimationStages) * 360f
+//            canvas.drawArc(rect, startAngle, sweepAngle, false, circlePaint)
+//        }
+
+        val path = Path()
+        val rect = RectF(size * 0.05f, size * 0.05f, size * 0.95f, size * 0.95f)
+        val cornerRadius = size * MyPreferenceManager
+            .getInt(context, context.getString(R.string.icon_corner_radius), 10) / 200f
+//        path.addRoundRect(rect, cornerRadius, cornerRadius, Path.Direction.CW)
+
+        path.moveTo(rect.centerX(), rect.top)
+// Add the right half of the top edge and the right-top corner
+        path.arcTo(
+            RectF(
+                rect.right - cornerRadius * 2,
+                rect.top,
+                rect.right,
+                rect.top + cornerRadius * 2
+            ), 270f, 90f
+        )
+// Add the right edge and bottom-right corner
+        path.arcTo(
+            RectF(
+                rect.right - cornerRadius * 2,
+                rect.bottom - cornerRadius * 2,
+                rect.right,
+                rect.bottom
+            ), 0f, 90f
+        )
+// Add the bottom edge and bottom-left corner
+        path.arcTo(
+            RectF(
+                rect.left,
+                rect.bottom - cornerRadius * 2,
+                rect.left + cornerRadius * 2,
+                rect.bottom
+            ), 90f, 90f
+        )
+// Add the left edge and top-left corner
+        path.arcTo(
+            RectF(
+                rect.left,
+                rect.top,
+                rect.left + cornerRadius * 2,
+                rect.top + cornerRadius * 2
+            ), 180f, 90f
+        )
+// Close the path by adding the left half of the top edge
+        path.lineTo(rect.centerX(), rect.top)
+
+        val pathMeasure = PathMeasure(path, false)
+        val pathLength = pathMeasure.length
+
+        val partialPathLength = (animationStage.toFloat() / totalAnimationStages) * pathLength
+
+        val partialPath = Path()
+        pathMeasure.getSegment(0f, partialPathLength, partialPath, true)
+
+        canvas.drawPath(partialPath, framePaint)
 
         val textPaint = Paint().apply {
             isAntiAlias = true

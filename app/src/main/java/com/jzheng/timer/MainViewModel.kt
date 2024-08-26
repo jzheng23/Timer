@@ -52,6 +52,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         ).toString()
     )
 
+    var iconCornerRadius by mutableStateOf(
+        MyPreferenceManager.getInt(
+            context,
+            context.getString(R.string.icon_corner_radius),
+            15
+        ).toString()
+    )
+
     private var circlingNumberInput by mutableStateOf("8")
     private var blinkingNumberInput by mutableStateOf("3")
 
@@ -195,6 +203,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         showToast("Color matures at $minutes minutes!")
     }
 
+    fun saveIconCornerRadius() {
+        val radius = iconCornerRadius.toIntOrNull() ?: 0
+        MyPreferenceManager.setInt(
+            context,
+            context.getString(R.string.icon_corner_radius),
+            radius
+        )
+        showToast("Icon corner radius is set to $radius%.")
+    }
     fun showToastMessage() {
         val minute = messageAtMinute.toIntOrNull() ?: 0
         MyPreferenceManager.setInt(

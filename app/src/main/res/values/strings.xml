@@ -17,4 +17,5 @@
     <string name="color_theme_TR">Transparent to red</string>
     <string name="circling_phases">circling_phases</string>
     <string name="blinking_times">blinking_times</string>
+    <string name="icon_corner_radius">icon_corner_radius</string>
 </resources>

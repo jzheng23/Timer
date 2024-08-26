@@ -113,6 +113,13 @@ fun HomeScreen(
             },
             buttonText = "Test"
         )
+        InputButtonCard(
+            value = viewModel.iconCornerRadius,
+            label = "0 = Square, 100 = Circle",
+            onValueChange = { viewModel.iconCornerRadius = it },
+            onAuthClick = { viewModel.saveIconCornerRadius() },
+            buttonText = "Set"
+        )
         ButtonCard(
             desc = "Clear the current notification",
             onAuthClick = { viewModel.clearNotification() },
