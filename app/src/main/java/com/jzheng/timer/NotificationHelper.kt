@@ -76,6 +76,20 @@ class NotificationHelper(private val context: Context) {
         notificationManager.notify(1, notification)
     }
 
+    fun showStaticNotification() {
+        val notification = NotificationCompat.Builder(context, channelId)
+            .setSmallIcon(R.drawable.timer)
+            .setContentTitle("Timer service")
+            .setContentText("Timer service running in the background")
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setOngoing(true)
+            .setSilent(true)
+            .setColor(Color.White.toArgb())
+            .build()
+
+        notificationManager.notify(1, notification)
+    }
+
     fun showCirclingAnimation(minutes: Int, phases: Int = 8) {
         val handler = Handler(Looper.getMainLooper())
         val iconStates = (0..phases).toList() // Animation stages

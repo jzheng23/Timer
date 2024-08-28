@@ -30,10 +30,6 @@
             android:exported="false"
             android:foregroundServiceType="specialUse" />
 
-        <service
-            android:name=".service.LockTimerService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse" />
 
         <activity
             android:name=".MainActivity"

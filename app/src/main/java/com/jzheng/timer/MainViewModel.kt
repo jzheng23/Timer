@@ -8,7 +8,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.text.isDigitsOnly
 import androidx.lifecycle.AndroidViewModel
-import com.jzheng.timer.service.LockTimerService
 import com.jzheng.timer.service.TimerService
 import com.jzheng.timer.tools.MyPreferenceManager
 import com.jzheng.timer.ui.OptionItem
@@ -252,12 +251,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             Intent(
                 context,
                 TimerService::class.java
-            )
-        )
-        context.stopService(
-            Intent(
-                context,
-                LockTimerService::class.java
             )
         )
     }
