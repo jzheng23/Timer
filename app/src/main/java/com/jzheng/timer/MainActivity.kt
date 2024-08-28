@@ -19,13 +19,11 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import com.jzheng.timer.receiver.ScreenStateReceiver
-import com.jzheng.timer.tools.MyPermissionManager
 import com.jzheng.timer.ui.ButtonCard
 import com.jzheng.timer.ui.ComplexRadioGroup
 import com.jzheng.timer.ui.InputButtonCard
@@ -89,7 +87,6 @@ class ViewModelFactory(private val application: Application) : ViewModelProvider
 fun HomeScreen(
     viewModel: MainViewModel
 ) {
-    val context = LocalContext.current
     Column(
         verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.Start,
@@ -105,11 +102,7 @@ fun HomeScreen(
             label = "Number 0-99",
             onValueChange = { viewModel.updateIconInput(it) },
             onAuthClick = {
-                if (MyPermissionManager.checkNotificationPermission(context)) {
-                    viewModel.showNotification()
-                } else {
-                    MyPermissionManager.grantNotificationPermission(context)
-                }
+                viewModel.showNotification()
             },
             buttonText = "Test"
         )
