@@ -1,4 +1,4 @@
-package com.jzheng.timer
+package com.jzheng.timer.navigation
 
 import android.app.Application
 import android.content.Intent
@@ -8,12 +8,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.text.isDigitsOnly
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import com.jzheng.timer.NotificationHelper
+import com.jzheng.timer.R
 import com.jzheng.timer.service.TimerService
+import com.jzheng.timer.showMessage
 import com.jzheng.timer.tools.MyPermissionManager
 import com.jzheng.timer.tools.MyPreferenceManager
 import com.jzheng.timer.ui.OptionItem
 
-class MainViewModel(application: Application) : AndroidViewModel(application) {
+class HomeScreenViewModel(application: Application) : AndroidViewModel(application) {
     private val context = getApplication<Application>()
     private val notificationHelper = NotificationHelper(getApplication())
 
@@ -303,4 +308,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     }
 
+}
+
+class HomeScreenViewModelFactory(private val application: Application) : ViewModelProvider.Factory {
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(HomeScreenViewModel::class.java)) {
+            @Suppress("UNCHECKED_CAST")
+            return HomeScreenViewModel(application) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class")
+    }
 }
