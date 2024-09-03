@@ -18,4 +18,12 @@
     <string name="circling_phases">circling_phases</string>
     <string name="blinking_times">blinking_times</string>
     <string name="icon_corner_radius">icon_corner_radius</string>
+    <string name="intro_features">For the last week, you have been seeing the icon showing the current session length in minutes. In the next week, we will add some more noticeable features upon the icon, especially when the session length passes a certain threshold, so you will be notified. Now we will show you some of the more noticeable elements one by one. You will decide whether and how often you want to receive each element. In real phone usage, those elements will only be present after the session length reaches the threshold. You can set up the threshold at the end of this transition session.</string>
+    <string name="color_change">Instead of always being white/black, the icon could become red after the current session reaches the threshold.</string>
+    <string name="toast_message_test">The app could send a floating message after the current session reaches the threshold.</string>
+    <string name="animation">The icon could have some animations.</string>
+    <string name="play_sound">The app could play a sound after the current session reaches the threshold.</string>
+    <string name="play_vib">The app could play a vibration after the current session reaches the threshold.</string>
+    <string name="threshold">Here is a density plot of your phone usage session length last week. The mean length is x minutes, and the medium length is y minutes.</string>
+    <string name="review">Please review and confirm.</string>
 </resources>

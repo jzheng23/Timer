@@ -16,8 +16,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.jzheng.timer.R
 import com.jzheng.timer.data.TutorialPage
 import com.jzheng.timer.ui.theme.TimerTheme
 
@@ -43,13 +45,14 @@ fun TutorialPageTemplate(
                 Column {
                     Text(
                         text = page.title,
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = MaterialTheme.typography.headlineSmall,
                         modifier = Modifier.padding(bottom = 16.dp)
                     )
                     Text(
                         text = page.description,
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyLarge
                     )
+                    page.content()
                 }
 
                 Row(
@@ -78,9 +81,14 @@ fun TutorialPageTemplate(
 @Composable
 fun TutorialScreen(navController: NavController) {
     val tutorialPages = listOf(
-        TutorialPage("Welcome", "This is the first page of the tutorial."),
-        TutorialPage("Features", "Here are some key features of our app."),
-        TutorialPage("Get Started", "Let's get started with using the app!")
+        TutorialPage("More noticeable features", stringResource(R.string.intro_features)){},
+        TutorialPage("Color change", stringResource(R.string.color_change)){},
+        TutorialPage("Toast message", stringResource(R.string.toast_message_test)){},
+        TutorialPage("Animation", stringResource(R.string.animation)){},
+        TutorialPage("Sound", stringResource(R.string.play_sound) ){},
+        TutorialPage("Vibration", stringResource(R.string.play_vib)){},
+        TutorialPage("Threshold of session length", stringResource(R.string.threshold)){},
+        TutorialPage("Review", stringResource(R.string.review)){},
     )
 
     var currentPageIndex by remember { mutableIntStateOf(0) }
