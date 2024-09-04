@@ -11,5 +11,7 @@ fun Navigation() {
     NavHost(navController = navController, startDestination = "home") {
         composable("home") { HomeScreen(navController) }
         composable("tutorial") { TutorialScreen(navController) }
+        composable("debug") { DebugScreen(navController) }
     }
+
 }

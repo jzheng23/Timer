@@ -18,7 +18,7 @@ import com.jzheng.timer.tools.MyPermissionManager
 import com.jzheng.timer.tools.MyPreferenceManager
 import com.jzheng.timer.ui.OptionItem
 
-class HomeScreenViewModel(application: Application) : AndroidViewModel(application) {
+class DebugScreenViewModel(application: Application) : AndroidViewModel(application) {
     private val context = getApplication<Application>()
     private val notificationHelper = NotificationHelper(getApplication())
 
@@ -310,11 +310,11 @@ class HomeScreenViewModel(application: Application) : AndroidViewModel(applicati
 
 }
 
-class HomeScreenViewModelFactory(private val application: Application) : ViewModelProvider.Factory {
+class DebugScreenViewModelFactory(private val application: Application) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(HomeScreenViewModel::class.java)) {
+        if (modelClass.isAssignableFrom(DebugScreenViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return HomeScreenViewModel(application) as T
+            return DebugScreenViewModel(application) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }

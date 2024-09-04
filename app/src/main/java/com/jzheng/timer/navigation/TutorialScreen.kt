@@ -1,8 +1,6 @@
 package com.jzheng.timer.navigation
 
 import android.app.Application
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,7 +22,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.jzheng.timer.R
@@ -80,9 +77,9 @@ fun TutorialPageTemplate(
 
                     Button(
                         onClick = onNextClick,
-                        enabled = !isLastPage
+                        enabled = page.isNextEnabled
                     ) {
-                        Text("Next")
+                        Text(if (isLastPage) "Confirm" else "Next")
                     }
                 }
             }
@@ -92,84 +89,134 @@ fun TutorialPageTemplate(
 
 @Composable
 fun TutorialScreen(navController: NavController) {
-    val options = listOf(
-        "Only once at the threshold",
-        "Every minute after the threshold",
-        "Never/disabled"
-    )
+
     val tutorialScreenViewModel = viewModel<TutorialScreenViewModel>(
         factory = TutorialScreenViewModelFactory(LocalContext.current.applicationContext as Application)
     )
+    val options = tutorialScreenViewModel.options
     val tutorialPages = listOf(
-        TutorialPage("More noticeable features", stringResource(R.string.intro_features)) {},
-        TutorialPage("Color change", stringResource(R.string.color_change)) {
+        TutorialPage(
+            title = "More noticeable features",
+            description = stringResource(R.string.intro_features),
+            isNextEnabled = true
+        ) {},
+        TutorialPage(
+            title = "Color change",
+            description = stringResource(R.string.color_change),
+            isNextEnabled = tutorialScreenViewModel.isColorTested
+        ) {
             ButtonCard(
                 desc = "Change the icon to red",
-                onAuthClick = { /*TODO*/ },
+                onAuthClick = {
+                    tutorialScreenViewModel.testColor()
+                    tutorialScreenViewModel.isColorTested = true
+                },
                 buttonText = "Test"
             )
             SwitchCard(
                 desc = "Enable/disable the color change",
-                isChecked = true,
-                onCheckedChange = {}
+                isChecked = tutorialScreenViewModel.isColorEnabled,
+                onCheckedChange = {
+                    tutorialScreenViewModel.saveColorTheme(it)
+                }
             )
         },
-        TutorialPage("Toast message", stringResource(R.string.toast_message_test)) {
+        TutorialPage(
+            title = "Toast message",
+            description = stringResource(R.string.toast_message_test),
+            isNextEnabled = tutorialScreenViewModel.isMessageTested
+        ) {
             ButtonCard(
                 desc = "Show a toast message",
-                onAuthClick = { /*TODO*/ },
+                onAuthClick = {
+                    tutorialScreenViewModel.testMessage()
+                    tutorialScreenViewModel.isMessageTested = true
+                },
                 buttonText = "Test"
             )
             RadioButtonGroup(
                 desc = "When to show the toast message?",
                 options = options,
-                selectedOption = options[0]
-            ) {}
+                selectedOption = tutorialScreenViewModel.messageFrequency
+            ) {
+                tutorialScreenViewModel.saveMessageFrequency(it)
+            }
         },
-        TutorialPage("Animation", stringResource(R.string.animation)) {
+        TutorialPage(
+            title = "Animation",
+            description = stringResource(id = R.string.animation),
+            isNextEnabled = tutorialScreenViewModel.isAnimationTested
+        ) {
             ButtonCard(
                 desc = "Show an animation",
-                onAuthClick = { /*TODO*/ },
+                onAuthClick = {
+                    tutorialScreenViewModel.testAnimation()
+                    tutorialScreenViewModel.isAnimationTested = true
+                },
                 buttonText = "Test"
             )
             Text("Advanced animation settings")
             RadioButtonGroup(
                 desc = "When to show the animation?",
                 options = options,
-                selectedOption = options[0]
-            ) {}
+                selectedOption = tutorialScreenViewModel.animationFrequency
+            ) {
+                tutorialScreenViewModel.saveAnimationFrequency(it)
+            }
         },
-        TutorialPage("Sound", stringResource(R.string.play_sound)) {
+        TutorialPage(
+            title = "Sound",
+            description = stringResource(R.string.play_sound),
+            isNextEnabled = tutorialScreenViewModel.isSoundTested
+        ) {
             ButtonCard(
                 desc = "Play a sound",
-                onAuthClick = { /*TODO*/ },
+                onAuthClick = {
+                    tutorialScreenViewModel.testSound()
+                    tutorialScreenViewModel.isSoundTested = true
+                },
                 buttonText = "Test"
             )
             RadioButtonGroup(
                 desc = "When to play the sound?",
                 options = options,
-                selectedOption = options[0]
-            ) {}
+                selectedOption = tutorialScreenViewModel.soundFrequency
+            ) {
+                tutorialScreenViewModel.saveSoundFrequency(it)
+            }
         },
-        TutorialPage("Vibration", stringResource(R.string.play_vib)) {
+        TutorialPage(
+            title = "Vibration",
+            description = stringResource(R.string.play_vib),
+            isNextEnabled = tutorialScreenViewModel.isVibrationTested
+        ) {
             ButtonCard(
                 desc = "Play a vibration",
-                onAuthClick = { /*TODO*/ },
+                onAuthClick = {
+                    tutorialScreenViewModel.testVibration()
+                    tutorialScreenViewModel.isVibrationTested = true
+                },
                 buttonText = "Test"
             )
             RadioButtonGroup(
                 desc = "When to play the vibration?",
                 options = options,
-                selectedOption = options[0]
-            ) {}
+                selectedOption = tutorialScreenViewModel.vibrationFrequency
+            ) {
+                tutorialScreenViewModel.saveVibrationFrequency(it)
+            }
         },
-        TutorialPage("Threshold of session length", stringResource(R.string.threshold)) {
+        TutorialPage(
+            title = "Threshold of session length",
+            description = stringResource(R.string.threshold),
+            isNextEnabled = tutorialScreenViewModel.isThresholdSet
+        ) {
 
             Image(
                 painter = painterResource(id = R.drawable.duration_demo),
                 contentDescription = "Duration demo",
 
-            )
+                )
             SwitchCard(
                 desc = "Turn the threshold on/off",
                 onCheckedChange = { },
@@ -180,15 +227,17 @@ fun TutorialScreen(navController: NavController) {
                 label = "The threshold",
                 onValueChange = { tutorialScreenViewModel.thresholdInMinute = it },
                 onAuthClick = {
-                    tutorialScreenViewModel.saveThresholdInMinute(
-
-
-                    )
+                    tutorialScreenViewModel.saveThresholdInMinute()
+                    tutorialScreenViewModel.isThresholdSet = true
                 },
                 buttonText = "Save"
             )
         },
-        TutorialPage("Review", stringResource(R.string.review)) {},
+        TutorialPage(
+            title = "Review",
+            description = stringResource(R.string.review),
+            isNextEnabled = true
+        ) {},
     )
 
     var currentPageIndex by remember { mutableIntStateOf(0) }
