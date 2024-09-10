@@ -85,13 +85,15 @@ fun InputButtonCard(
 fun SwitchCard(
     desc: String,
     onCheckedChange: (Boolean) -> Unit,
-    isChecked: Boolean
+    isChecked: Boolean,
+    isEnabled: Boolean = true
 ) {
     InteractiveCard(desc = desc) {
         Switch(
             checked = isChecked,
             onCheckedChange = onCheckedChange,
-            modifier = Modifier.wrapContentHeight()
+            modifier = Modifier.wrapContentHeight(),
+            enabled = isEnabled
         )
     }
 }

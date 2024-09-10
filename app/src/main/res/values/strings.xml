@@ -13,6 +13,7 @@
     <string name="minute_of_color_change">minute_of_color_change</string>
     <string name="color_theme_AW">Always white/black</string>
     <string name="color_theme_WR">White/black to red</string>
+    <string name="color_theme_WY">White/black_to_yellow</string>
     <string name="color_theme_TW">Transparent to white/black</string>
     <string name="color_theme_TR">Transparent to red</string>
     <string name="circling_phases">circling_phases</string>
@@ -34,5 +35,6 @@
     <string name="sound_permission">Please unmute the phone for testing. Doing so will also allow other app to play notification sounds and vibrations. If you would not test the sound feature, you can also skip it (not recommended). </string>
     <string name="vibration_permission">Please enable vibrations for testing. Doing so will also allow other app to play vibrations. If you would not test the vibration feature, you can also skip it (not recommended).</string>
     <string name="table_desc">For example, approximately 20% of your sessions last longer than 5 minutes. If you set the threshold to 5 minutes, about one in five sessions will exceed this duration, at which point you will see those noticeable features. Similarly, if you set the threshold to 13 minutes, about one in ten sessions will surpass it, and you will see those noticeable features.</string>
+
 
 </resources>

@@ -37,6 +37,7 @@ class TutorialScreenViewModel(application: Application) : AndroidViewModel(appli
     var isThresholdSet by mutableStateOf(false)
 
     var isColorEnabled by mutableStateOf(true)
+    var isYellowEnabled by mutableStateOf(false)
     var messageFrequency by mutableStateOf(options[0])
     var animationFrequency by mutableStateOf(options[0])
     var soundFrequency by mutableStateOf(options[0])
@@ -59,13 +60,22 @@ class TutorialScreenViewModel(application: Application) : AndroidViewModel(appli
         notificationHelper.showNotification(99, true)
     }
 
-    fun saveColorTheme(isEnabled: Boolean) {
-        isColorEnabled = isEnabled
-        MyPreferenceManager.setString(
-            context,
-            context.getString(R.string.selected_color_theme),
-            if (isEnabled) context.getString(R.string.color_theme_WR) else context.getString(R.string.color_theme_AW)
-        )
+    fun saveColorTheme(themeIndex: Int) {
+        val themeKey = context.getString(R.string.selected_color_theme)
+        when (themeIndex) {
+            0 -> {
+                MyPreferenceManager.setString(context, themeKey, context.getString(R.string.color_theme_AW))
+            }
+            1 -> {
+                MyPreferenceManager.setString(context, themeKey, context.getString(R.string.color_theme_WR))
+            }
+            2 -> {
+                MyPreferenceManager.setString(context, themeKey, context.getString(R.string.color_theme_WY))
+            }
+            else -> {
+            }
+        }
+        notificationHelper.showNotification(99, true)
     }
 
     fun testAnimation() {

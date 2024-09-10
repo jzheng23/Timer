@@ -142,7 +142,7 @@ fun TutorialScreen(navController: NavController) {
             isNextEnabled = tutorialScreenViewModel.isColorTested
         ) {
             ButtonCard(
-                desc = "Change the icon to red",
+                desc = "Change the icon color",
                 onAuthClick = {
                     tutorialScreenViewModel.testColor()
                     tutorialScreenViewModel.isColorTested = true
@@ -150,18 +150,29 @@ fun TutorialScreen(navController: NavController) {
                 buttonText = "Test"
             )
             SwitchCard(
-                desc = "Use yellow instead of red (for color-blind)",
-                isChecked = tutorialScreenViewModel.isColorEnabled,
-                onCheckedChange = {
-                    tutorialScreenViewModel.saveColorTheme(it)
-                }
-            )
-            SwitchCard(
                 desc = "Enable/disable the color change",
                 isChecked = tutorialScreenViewModel.isColorEnabled,
                 onCheckedChange = {
-                    tutorialScreenViewModel.saveColorTheme(it)
+                    if (it) {
+                        tutorialScreenViewModel.saveColorTheme(1)
+                    } else {
+                        tutorialScreenViewModel.saveColorTheme(0)
+                    }
+                    tutorialScreenViewModel.isColorEnabled = it
                 }
+            )
+            SwitchCard(
+                desc = "Use yellow instead of red (for color-blind)",
+                isChecked = tutorialScreenViewModel.isYellowEnabled,
+                onCheckedChange = {
+                    if (it) {
+                        tutorialScreenViewModel.saveColorTheme(2)
+                    } else {
+                        tutorialScreenViewModel.saveColorTheme(1)
+                    }
+                    tutorialScreenViewModel.isYellowEnabled = it
+                },
+                isEnabled = tutorialScreenViewModel.isColorEnabled
             )
         },
         TutorialPage(
