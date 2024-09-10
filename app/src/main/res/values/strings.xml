@@ -24,12 +24,15 @@
     <string name="animation">The icon could have some animations after the current session reaches the threshold.</string>
     <string name="play_sound">The app could play a sound after the current session reaches the threshold.</string>
     <string name="play_vib">The app could play a vibration after the current session reaches the threshold.</string>
-    <string name="threshold">Here is a density plot of your phone usage session length last week. The mean length is 5 minutes, and the medium length is 5 minutes.</string>
+    <string name="threshold">The table outlines the percentiles of your phone usage session durations over the last two weeks. </string>
     <string name="review">Please review and confirm.</string>
     <string name="threshold_in_minute">threshold_in_minute</string>
     <string name="toast_setting">toast_setting</string>
     <string name="animation_setting">animation_setting</string>
     <string name="sound_setting">sound_setting</string>
     <string name="vibration_setting">vibration_setting</string>
+    <string name="sound_permission">Please unmute the phone for testing. Doing so will also allow other app to play notification sounds and vibrations. If you would not test the sound feature, you can also skip it (not recommended). </string>
+    <string name="vibration_permission">Please enable vibrations for testing. Doing so will also allow other app to play vibrations. If you would not test the vibration feature, you can also skip it (not recommended).</string>
+    <string name="table_desc">For example, approximately 20% of your sessions last longer than 5 minutes. If you set the threshold to 5 minutes, about one in five sessions will exceed this duration, at which point you will see those noticeable features. Similarly, if you set the threshold to 13 minutes, about one in ten sessions will surpass it, and you will see those noticeable features.</string>
 
 </resources>

@@ -1,13 +1,21 @@
 package com.jzheng.timer.navigation
 
 import android.app.Application
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -15,13 +23,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.jzheng.timer.R
@@ -47,6 +58,7 @@ fun TutorialPageTemplate(
         ) {
             Column(
                 modifier = Modifier
+                    .verticalScroll(rememberScrollState())
                     .fillMaxSize()
                     .padding(16.dp),
                 verticalArrangement = Arrangement.SpaceBetween
@@ -94,12 +106,36 @@ fun TutorialScreen(navController: NavController) {
         factory = TutorialScreenViewModelFactory(LocalContext.current.applicationContext as Application)
     )
     val options = tutorialScreenViewModel.options
+    var soundProfileText by remember { mutableStateOf("Unknown mode") }
     val tutorialPages = listOf(
         TutorialPage(
             title = "More noticeable features",
             description = stringResource(R.string.intro_features),
             isNextEnabled = true
         ) {},
+        TutorialPage(
+            title = "Threshold of session length",
+            description = stringResource(R.string.threshold),
+            isNextEnabled = tutorialScreenViewModel.isThresholdSet
+        ) {
+            TableContent()
+            Text(
+                text = stringResource(R.string.table_desc),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            InputButtonCard(
+                value = tutorialScreenViewModel.thresholdInMinute,
+                label = "The threshold",
+                onValueChange = { tutorialScreenViewModel.thresholdInMinute = it },
+                onAuthClick = {
+                    tutorialScreenViewModel.saveThresholdInMinute()
+                    tutorialScreenViewModel.isThresholdSet = true
+                },
+                buttonText = "Save"
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+        },
         TutorialPage(
             title = "Color change",
             description = stringResource(R.string.color_change),
@@ -112,6 +148,13 @@ fun TutorialScreen(navController: NavController) {
                     tutorialScreenViewModel.isColorTested = true
                 },
                 buttonText = "Test"
+            )
+            SwitchCard(
+                desc = "Use yellow instead of red (for color-blind)",
+                isChecked = tutorialScreenViewModel.isColorEnabled,
+                onCheckedChange = {
+                    tutorialScreenViewModel.saveColorTheme(it)
+                }
             )
             SwitchCard(
                 desc = "Enable/disable the color change",
@@ -169,14 +212,52 @@ fun TutorialScreen(navController: NavController) {
             description = stringResource(R.string.play_sound),
             isNextEnabled = tutorialScreenViewModel.isSoundTested
         ) {
+            var showDialog by remember { mutableStateOf(false) }
+            ButtonCard(
+                desc = soundProfileText,
+                onAuthClick = { soundProfileText = tutorialScreenViewModel.checkSoundProfile() },
+                buttonText = "Check"
+            )
             ButtonCard(
                 desc = "Play a sound",
                 onAuthClick = {
-                    tutorialScreenViewModel.testSound()
-                    tutorialScreenViewModel.isSoundTested = true
+                    if (tutorialScreenViewModel.checkRingerMode() == 2) {
+                        tutorialScreenViewModel.testSound()
+                        tutorialScreenViewModel.isSoundTested = true
+                    } else {
+                        showDialog = true
+                    }
                 },
                 buttonText = "Test"
             )
+            if (showDialog) {
+                AlertDialog(
+                    onDismissRequest = { showDialog = false },
+                    title = {
+                        Text("Phone is muted")
+                    },
+                    text = {
+                        Text(stringResource(R.string.sound_permission))
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = { showDialog = false }
+                        ) {
+                            Text("Confirm")
+                        }
+                    },
+                    dismissButton = {
+                        Button(
+                            onClick = {
+                                tutorialScreenViewModel.isSoundTested = true
+                                showDialog = false
+                            }
+                        ) {
+                            Text("Skip")
+                        }
+                    }
+                )
+            }
             RadioButtonGroup(
                 desc = "When to play the sound?",
                 options = options,
@@ -190,14 +271,47 @@ fun TutorialScreen(navController: NavController) {
             description = stringResource(R.string.play_vib),
             isNextEnabled = tutorialScreenViewModel.isVibrationTested
         ) {
+            var showDialog by remember { mutableStateOf(false) }
             ButtonCard(
                 desc = "Play a vibration",
                 onAuthClick = {
-                    tutorialScreenViewModel.testVibration()
-                    tutorialScreenViewModel.isVibrationTested = true
+                    if (tutorialScreenViewModel.checkRingerMode() != 0) {
+                        tutorialScreenViewModel.testVibration()
+                        tutorialScreenViewModel.isVibrationTested = true
+                    } else {
+                        showDialog = true
+                    }
                 },
                 buttonText = "Test"
             )
+            if (showDialog) {
+                AlertDialog(
+                    onDismissRequest = { showDialog = false },
+                    title = {
+                        Text("Vibration is disabled")
+                    },
+                    text = {
+                        Text(stringResource(R.string.vibration_permission))
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = { showDialog = false }
+                        ) {
+                            Text("Confirm")
+                        }
+                    },
+                    dismissButton = {
+                        Button(
+                            onClick = {
+                                tutorialScreenViewModel.isVibrationTested = true
+                                showDialog = false
+                            }
+                        ) {
+                            Text("Skip")
+                        }
+                    }
+                )
+            }
             RadioButtonGroup(
                 desc = "When to play the vibration?",
                 options = options,
@@ -205,33 +319,6 @@ fun TutorialScreen(navController: NavController) {
             ) {
                 tutorialScreenViewModel.saveVibrationFrequency(it)
             }
-        },
-        TutorialPage(
-            title = "Threshold of session length",
-            description = stringResource(R.string.threshold),
-            isNextEnabled = tutorialScreenViewModel.isThresholdSet
-        ) {
-
-            Image(
-                painter = painterResource(id = R.drawable.duration_demo),
-                contentDescription = "Duration demo",
-
-                )
-            SwitchCard(
-                desc = "Turn the threshold on/off",
-                onCheckedChange = { },
-                isChecked = true
-            )
-            InputButtonCard(
-                value = tutorialScreenViewModel.thresholdInMinute,
-                label = "The threshold",
-                onValueChange = { tutorialScreenViewModel.thresholdInMinute = it },
-                onAuthClick = {
-                    tutorialScreenViewModel.saveThresholdInMinute()
-                    tutorialScreenViewModel.isThresholdSet = true
-                },
-                buttonText = "Save"
-            )
         },
         TutorialPage(
             title = "Review",
@@ -254,4 +341,85 @@ fun TutorialScreen(navController: NavController) {
         isFirstPage = currentPageIndex == 0,
         isLastPage = currentPageIndex == tutorialPages.size - 1
     )
+}
+
+@Composable
+fun TableContent() {
+    // Sample data for the table
+    val tableData = listOf(
+        Pair("99", "0.5%"),
+        Pair("64", "1%"),
+        Pair("23", "5%"),
+        Pair("13", "10%"),
+        Pair("8", "15%"),
+        Pair("5", "20%"),
+        Pair("4", "25%"),
+        Pair("3", "30%"),
+        Pair("2", "40%"),
+        Pair("1", "50%")
+    )
+
+    // Column to display table rows
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(8.dp)
+    ) {
+        // Table header
+        TableRow(
+            header = true,
+            duration = "Duration (minute)",
+            percentage = "Percentage above the duration"
+        )
+        // Table rows
+        tableData.forEach { (duration, percentage) ->
+            TableRow(
+                header = false,
+                duration = duration,
+                percentage = percentage
+            )
+        }
+    }
+}
+
+@Composable
+fun TableRow(header: Boolean, duration: String, percentage: String) {
+    val borderColor = MaterialTheme.colorScheme.outline
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(BorderStroke(1.dp, borderColor)),
+        horizontalArrangement = Arrangement.SpaceEvenly
+    ) {
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .border(BorderStroke(1.dp, Color.Black))
+                .padding(2.dp)
+        ) {
+            Text(
+                text = duration,
+                style = if (header) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
+                fontSize = 14.sp,
+                modifier = Modifier
+                    .padding(horizontal = 8.dp)
+                    .align(Alignment.CenterEnd)
+            )
+        }
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .border(BorderStroke(1.dp, borderColor))
+                .padding(2.dp)
+        ) {
+            Text(
+                text = percentage,
+                style = if (header) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
+                fontSize = 14.sp,
+                modifier = Modifier
+                    .padding(horizontal = 8.dp)
+                    .align(Alignment.CenterEnd)
+            )
+        }
+    }
 }

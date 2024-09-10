@@ -1,5 +1,6 @@
 package com.jzheng.timer.tools
 
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
@@ -17,4 +18,5 @@ object MyPermissionManager {
     fun checkNotificationPermission(context: Context): Boolean {
         return NotificationManagerCompat.from(context).areNotificationsEnabled()
     }
+
 }

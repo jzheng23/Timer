@@ -1,15 +1,16 @@
 package com.jzheng.timer.navigation
 
 import android.app.Application
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.content.Context
+import android.media.AudioManager
 import android.media.RingtoneManager
+import android.os.Build
+import android.os.CombinedVibration
+import android.os.VibrationEffect
 import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.core.app.NotificationCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -21,6 +22,7 @@ class TutorialScreenViewModel(application: Application) : AndroidViewModel(appli
     private val context = getApplication<Application>()
     private val notificationHelper = NotificationHelper(getApplication())
 
+    private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     val options = listOf(
         "Only once at the threshold",
         "Every minute after the threshold",
@@ -111,6 +113,10 @@ class TutorialScreenViewModel(application: Application) : AndroidViewModel(appli
         )
     }
 
+    fun checkRingerMode(): Int {
+        return audioManager.ringerMode
+    }
+
     fun testSound() {
         val notificationSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
         val ringtone = RingtoneManager.getRingtone(context, notificationSound)
@@ -118,32 +124,18 @@ class TutorialScreenViewModel(application: Application) : AndroidViewModel(appli
     }
 
     fun testVibration() {
-        val channel = NotificationChannel(
-            "vibration test",
-            "Vib Channel",
-            NotificationManager.IMPORTANCE_DEFAULT
-        ).apply {
-            // Default vibration pattern
-            setShowBadge(false)
-            setSound(null, null)
-            vibrationPattern = longArrayOf(0, 100, 200, 300)
-            enableVibration(true)
-            enableLights(true)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val vibratorManager =
+                context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as android.os.VibratorManager
+            val effect = VibrationEffect.createWaveform(longArrayOf(0, 100, 200, 300), -1)
+            val combinedVibration = CombinedVibration.createParallel(effect)
+            vibratorManager.vibrate(combinedVibration)
+        } else {
+            val vibrator =
+                context.getSystemService(Context.VIBRATOR_SERVICE) as android.os.Vibrator
+            vibrator.vibrate(longArrayOf(0, 100, 200, 300), -1)
         }
-        val notificationManager =
-            context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        notificationManager.createNotificationChannel(channel)
-
-        val notification = NotificationCompat.Builder(context, "vibration test")
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setVibrate(longArrayOf(0, 100, 200, 300)) //
-            .setAutoCancel(true)
-            .build()
-
-        notificationManager.notify(2, notification)
     }
-
 
     fun saveThresholdInMinute() {
         val minutes = thresholdInMinute.toIntOrNull() ?: 0
@@ -152,6 +144,15 @@ class TutorialScreenViewModel(application: Application) : AndroidViewModel(appli
             context.getString(R.string.threshold_in_minute),
             minutes
         )
+    }
+
+    fun checkSoundProfile(): String {
+        return when (audioManager.ringerMode) {
+            AudioManager.RINGER_MODE_SILENT -> "Phone is in silent mode"
+            AudioManager.RINGER_MODE_VIBRATE -> "Phone is in vibrate mode"
+            AudioManager.RINGER_MODE_NORMAL -> "Phone is in normal mode"
+            else -> "Unknown mode"
+        }
     }
 
 }
