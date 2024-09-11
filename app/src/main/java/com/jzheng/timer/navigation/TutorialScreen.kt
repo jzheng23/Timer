@@ -16,14 +16,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -32,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -41,8 +39,8 @@ import com.jzheng.timer.data.TutorialPage
 import com.jzheng.timer.ui.ButtonCard
 import com.jzheng.timer.ui.InputCard
 import com.jzheng.timer.ui.RadioButtonGroup
+import com.jzheng.timer.ui.ReviewCard
 import com.jzheng.timer.ui.SwitchCard
-import com.jzheng.timer.ui.TitleText
 import com.jzheng.timer.ui.theme.TimerTheme
 
 @Composable
@@ -69,7 +67,8 @@ fun TutorialPageTemplate(
                     Text(
                         text = page.title,
                         style = MaterialTheme.typography.headlineSmall,
-                        modifier = Modifier.padding(bottom = 16.dp)
+                        modifier = Modifier.padding(bottom = 16.dp),
+                        textAlign = TextAlign.Center
                     )
                     Text(
                         text = page.description,
@@ -108,6 +107,26 @@ fun TutorialScreen(navController: NavController) {
         factory = TutorialScreenViewModelFactory(LocalContext.current.applicationContext as Application)
     )
     val options = tutorialScreenViewModel.options
+
+    @Composable
+    fun ToReviewPage(){
+        if (tutorialScreenViewModel.isVibrationTested) {
+            Column{
+                Spacer(modifier = Modifier.weight(1f))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    Button(
+                        onClick = { tutorialScreenViewModel.setPageIndex(7) },
+                    ) {
+                        Text("Back to review")
+                    }
+                }
+            }
+
+        }
+    }
     val tutorialPages = listOf(
         TutorialPage(
             title = "More noticeable features",
@@ -346,13 +365,17 @@ fun TutorialScreen(navController: NavController) {
                     tutorialScreenViewModel.saveVibrationFrequency(it)
                 }
             )
+//            ToReviewPage()
         },
         TutorialPage(
             title = "Review",
             description = stringResource(R.string.review),
             isNextEnabled = true
         ) {
-            ReviewCard("Threshold") {
+            ReviewCard(
+                title = "Threshold",
+                onAuthClick = { tutorialScreenViewModel.setPageIndex(1) }
+            ) {
                 InputCard(
                     desc = "Set your threshold",
                     value = tutorialScreenViewModel.thresholdInMinute,
@@ -363,7 +386,10 @@ fun TutorialScreen(navController: NavController) {
                     },
                 )
             }
-            ReviewCard("Color change") {
+            ReviewCard(
+                title = "Color change",
+                onAuthClick = {tutorialScreenViewModel.setPageIndex(2)}
+            ) {
                 SwitchCard(
                     desc = "Enable/disable the color change",
                     isChecked = tutorialScreenViewModel.isColorEnabled,
@@ -390,7 +416,10 @@ fun TutorialScreen(navController: NavController) {
                     isEnabled = tutorialScreenViewModel.isColorEnabled
                 )
             }
-            ReviewCard("Toast message") {
+            ReviewCard(
+                title = "Toast message",
+                onAuthClick = {tutorialScreenViewModel.setPageIndex(3)}
+            ) {
                 RadioButtonGroup(
                     desc = "When to show the toast message?",
                     options = options,
@@ -400,7 +429,10 @@ fun TutorialScreen(navController: NavController) {
                     }
                 )
             }
-            ReviewCard("Animation") {
+            ReviewCard(
+                title = "Animation",
+                onAuthClick = {tutorialScreenViewModel.setPageIndex(4)}
+            ) {
                 RadioButtonGroup(
                     desc = "When to show the animation?",
                     options = options,
@@ -419,7 +451,10 @@ fun TutorialScreen(navController: NavController) {
                     }
                 )
             }
-            ReviewCard("Sound") {
+            ReviewCard(
+                title = "Sound",
+                onAuthClick = {tutorialScreenViewModel.setPageIndex(5)}
+            ) {
                 RadioButtonGroup(
                     desc = "When to play the sound?",
                     options = options,
@@ -432,7 +467,10 @@ fun TutorialScreen(navController: NavController) {
                     }
                 )
             }
-            ReviewCard("Vibration") {
+            ReviewCard(
+                title = "Vibration",
+                onAuthClick = {tutorialScreenViewModel.setPageIndex(6)}
+            ) {
                 RadioButtonGroup(
                     desc = "When to play the vibration?",
                     options = options,
@@ -447,21 +485,23 @@ fun TutorialScreen(navController: NavController) {
             }
         },
     )
-
-    var currentPageIndex by remember { mutableIntStateOf(0) }
+    val currentPageIndex by tutorialScreenViewModel.currentPageIndex
 
     TutorialPageTemplate(
         page = tutorialPages[currentPageIndex],
         onPreviousClick = {
-            if (currentPageIndex > 0) currentPageIndex--
+            if (currentPageIndex > 0) tutorialScreenViewModel.setPageIndex(currentPageIndex - 1)
         },
         onNextClick = {
-            if (currentPageIndex < tutorialPages.size - 1) currentPageIndex++
+            if (currentPageIndex < tutorialPages.size - 1) tutorialScreenViewModel.setPageIndex(
+                currentPageIndex + 1
+            )
             else navController.navigate("home")
         },
         isFirstPage = currentPageIndex == 0,
         isLastPage = currentPageIndex == tutorialPages.size - 1
     )
+
 }
 
 @Composable
@@ -484,13 +524,13 @@ fun TableContent() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(8.dp)
+            .padding(vertical = 8.dp)
     ) {
         // Table header
         TableRow(
             header = true,
             duration = "Duration (minute)",
-            percentage = "Percentage above the duration"
+            percentage = "% above the duration"
         )
         // Table rows
         tableData.forEach { (duration, percentage) ->
@@ -546,23 +586,3 @@ fun TableRow(header: Boolean, duration: String, percentage: String) {
 }
 
 
-@Composable
-fun ReviewCard(
-    title: String,
-    content: @Composable () -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 3.dp),
-        elevation = CardDefaults.cardElevation(8.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
-        Column(
-            modifier = Modifier.padding(12.dp)
-        ) {
-            TitleText(title = title)
-            content()
-        }
-    }
-}

@@ -8,8 +8,11 @@ import android.os.Build
 import android.os.CombinedVibration
 import android.os.VibrationEffect
 import android.widget.Toast
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
@@ -28,6 +31,12 @@ class TutorialScreenViewModel(application: Application) : AndroidViewModel(appli
         "Every minute after the threshold",
         "Never/disabled"
     )
+
+    private val _currentPageIndex = mutableStateOf(0)
+    val currentPageIndex: State<Int> get() = _currentPageIndex
+    fun setPageIndex(index: Int) {
+        _currentPageIndex.value = index
+    }
 
     var isColorTested by mutableStateOf(false)
     var isAnimationTested by mutableStateOf(false)
