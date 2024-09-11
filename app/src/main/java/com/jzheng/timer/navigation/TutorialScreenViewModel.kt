@@ -34,7 +34,6 @@ class TutorialScreenViewModel(application: Application) : AndroidViewModel(appli
     var isMessageTested by mutableStateOf(false)
     var isSoundTested by mutableStateOf(false)
     var isVibrationTested by mutableStateOf(false)
-    var isThresholdSet by mutableStateOf(false)
 
     var isColorEnabled by mutableStateOf(true)
     var isYellowEnabled by mutableStateOf(false)
@@ -47,9 +46,19 @@ class TutorialScreenViewModel(application: Application) : AndroidViewModel(appli
         MyPreferenceManager.getInt(
             context,
             context.getString(R.string.threshold_in_minute),
-            12
+            5
         ).toString()
     )
+
+    private val _selectedAnimation = mutableStateOf(
+        MyPreferenceManager.getString(
+            context,
+            context.getString(R.string.selected_animation),
+            "Blinking"
+        )
+    )
+    val selectedAnimation: String
+        get() = _selectedAnimation.value
 
     fun testColor() {
         MyPreferenceManager.setString(
@@ -64,14 +73,29 @@ class TutorialScreenViewModel(application: Application) : AndroidViewModel(appli
         val themeKey = context.getString(R.string.selected_color_theme)
         when (themeIndex) {
             0 -> {
-                MyPreferenceManager.setString(context, themeKey, context.getString(R.string.color_theme_AW))
+                MyPreferenceManager.setString(
+                    context,
+                    themeKey,
+                    context.getString(R.string.color_theme_AW)
+                )
             }
+
             1 -> {
-                MyPreferenceManager.setString(context, themeKey, context.getString(R.string.color_theme_WR))
+                MyPreferenceManager.setString(
+                    context,
+                    themeKey,
+                    context.getString(R.string.color_theme_WR)
+                )
             }
+
             2 -> {
-                MyPreferenceManager.setString(context, themeKey, context.getString(R.string.color_theme_WY))
+                MyPreferenceManager.setString(
+                    context,
+                    themeKey,
+                    context.getString(R.string.color_theme_WY)
+                )
             }
+
             else -> {
             }
         }
@@ -79,11 +103,32 @@ class TutorialScreenViewModel(application: Application) : AndroidViewModel(appli
     }
 
     fun testAnimation() {
-        notificationHelper.showBlinkingAnimation(99, 3)
+        if (MyPreferenceManager.getString(
+                context,
+                context.getString(R.string.selected_animation)
+            ) == "Circling"
+        ) {
+            notificationHelper.showCirclingAnimation(99, 8)
+        } else {
+            notificationHelper.showBlinkingAnimation(99, 3)
+        }
+    }
+
+    fun saveSelectedAnimation(animation: String) {
+        _selectedAnimation.value = animation
+        MyPreferenceManager.setString(
+            context,
+            context.getString(R.string.selected_animation),
+            animation
+        )
     }
 
     fun testMessage() {
-        Toast.makeText(context, context.getString(R.string.toast_message), Toast.LENGTH_SHORT)
+        Toast.makeText(
+            context,
+            "Hey, you have been using your phone for $thresholdInMinute minutes!",
+            Toast.LENGTH_SHORT
+        )
             .show()
     }
 

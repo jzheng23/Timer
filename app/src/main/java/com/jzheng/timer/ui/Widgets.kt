@@ -48,6 +48,35 @@ fun ButtonCard(
 }
 
 @Composable
+fun InputCard(
+    desc: String,
+    value: String,
+    label: String,
+    onValueChange: (String) -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = myModifier
+    ) {
+        Text(
+            text = desc,
+            fontSize = 14.sp,
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        TextField(
+            value = value,
+            onValueChange = onValueChange,
+            label = { Text(label) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+        )
+    }
+}
+
+@Composable
 fun InputButtonCard(
     value: String,
     label: String,
@@ -59,6 +88,7 @@ fun InputButtonCard(
         verticalAlignment = Alignment.CenterVertically,
         modifier = myModifier
     ) {
+
         TextField(
             value = value,
             onValueChange = onValueChange,
@@ -104,7 +134,8 @@ fun RadioButtonGroup(
     desc: String,
     options: List<String>,
     selectedOption: String,
-    onOptionSelected: (String) -> Unit
+    onOptionSelected: (String) -> Unit,
+    isEnabled: Boolean = true
 ) {
     Column(
         modifier = myModifier
@@ -125,7 +156,8 @@ fun RadioButtonGroup(
             ) {
                 RadioButton(
                     selected = (option == selectedOption),
-                    onClick = null // null because we're handling the click on the entire row
+                    onClick = null, // null because we're handling the click on the entire row
+                    enabled = isEnabled
                 )
                 Text(
                     text = option,

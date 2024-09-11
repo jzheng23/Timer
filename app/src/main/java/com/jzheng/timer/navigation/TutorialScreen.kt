@@ -12,11 +12,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -38,9 +39,10 @@ import androidx.navigation.NavController
 import com.jzheng.timer.R
 import com.jzheng.timer.data.TutorialPage
 import com.jzheng.timer.ui.ButtonCard
-import com.jzheng.timer.ui.InputButtonCard
+import com.jzheng.timer.ui.InputCard
 import com.jzheng.timer.ui.RadioButtonGroup
 import com.jzheng.timer.ui.SwitchCard
+import com.jzheng.timer.ui.TitleText
 import com.jzheng.timer.ui.theme.TimerTheme
 
 @Composable
@@ -106,7 +108,6 @@ fun TutorialScreen(navController: NavController) {
         factory = TutorialScreenViewModelFactory(LocalContext.current.applicationContext as Application)
     )
     val options = tutorialScreenViewModel.options
-    var soundProfileText by remember { mutableStateOf("Unknown mode") }
     val tutorialPages = listOf(
         TutorialPage(
             title = "More noticeable features",
@@ -116,7 +117,7 @@ fun TutorialScreen(navController: NavController) {
         TutorialPage(
             title = "Threshold of session length",
             description = stringResource(R.string.threshold),
-            isNextEnabled = tutorialScreenViewModel.isThresholdSet
+            isNextEnabled = true
         ) {
             TableContent()
             Text(
@@ -124,15 +125,14 @@ fun TutorialScreen(navController: NavController) {
                 style = MaterialTheme.typography.bodyLarge,
             )
             Spacer(modifier = Modifier.height(10.dp))
-            InputButtonCard(
+            InputCard(
+                desc = "Set your threshold",
                 value = tutorialScreenViewModel.thresholdInMinute,
                 label = "The threshold",
-                onValueChange = { tutorialScreenViewModel.thresholdInMinute = it },
-                onAuthClick = {
+                onValueChange = {
+                    tutorialScreenViewModel.thresholdInMinute = it
                     tutorialScreenViewModel.saveThresholdInMinute()
-                    tutorialScreenViewModel.isThresholdSet = true
                 },
-                buttonText = "Save"
             )
             Spacer(modifier = Modifier.height(10.dp))
         },
@@ -191,10 +191,11 @@ fun TutorialScreen(navController: NavController) {
             RadioButtonGroup(
                 desc = "When to show the toast message?",
                 options = options,
-                selectedOption = tutorialScreenViewModel.messageFrequency
-            ) {
-                tutorialScreenViewModel.saveMessageFrequency(it)
-            }
+                selectedOption = tutorialScreenViewModel.messageFrequency,
+                onOptionSelected = {
+                    tutorialScreenViewModel.saveMessageFrequency(it)
+                }
+            )
         },
         TutorialPage(
             title = "Animation",
@@ -202,21 +203,30 @@ fun TutorialScreen(navController: NavController) {
             isNextEnabled = tutorialScreenViewModel.isAnimationTested
         ) {
             ButtonCard(
-                desc = "Show an animation",
+                desc = "Play an animation",
                 onAuthClick = {
                     tutorialScreenViewModel.testAnimation()
                     tutorialScreenViewModel.isAnimationTested = true
                 },
                 buttonText = "Test"
             )
-            Text("Advanced animation settings")
             RadioButtonGroup(
                 desc = "When to show the animation?",
                 options = options,
-                selectedOption = tutorialScreenViewModel.animationFrequency
-            ) {
-                tutorialScreenViewModel.saveAnimationFrequency(it)
-            }
+                selectedOption = tutorialScreenViewModel.animationFrequency,
+                onOptionSelected = {
+                    tutorialScreenViewModel.saveAnimationFrequency(it)
+                }
+            )
+            RadioButtonGroup(
+                desc = "Which animation to show?",
+                options = listOf("Blinking", "Circling"),
+                selectedOption = tutorialScreenViewModel.selectedAnimation,
+                isEnabled = (tutorialScreenViewModel.animationFrequency != "Never/disabled"),
+                onOptionSelected = {
+                    tutorialScreenViewModel.saveSelectedAnimation(it)
+                }
+            )
         },
         TutorialPage(
             title = "Sound",
@@ -224,11 +234,6 @@ fun TutorialScreen(navController: NavController) {
             isNextEnabled = tutorialScreenViewModel.isSoundTested
         ) {
             var showDialog by remember { mutableStateOf(false) }
-            ButtonCard(
-                desc = soundProfileText,
-                onAuthClick = { soundProfileText = tutorialScreenViewModel.checkSoundProfile() },
-                buttonText = "Check"
-            )
             ButtonCard(
                 desc = "Play a sound",
                 onAuthClick = {
@@ -261,6 +266,8 @@ fun TutorialScreen(navController: NavController) {
                         Button(
                             onClick = {
                                 tutorialScreenViewModel.isSoundTested = true
+                                tutorialScreenViewModel.saveSoundFrequency(options[2])
+
                                 showDialog = false
                             }
                         ) {
@@ -272,10 +279,14 @@ fun TutorialScreen(navController: NavController) {
             RadioButtonGroup(
                 desc = "When to play the sound?",
                 options = options,
-                selectedOption = tutorialScreenViewModel.soundFrequency
-            ) {
-                tutorialScreenViewModel.saveSoundFrequency(it)
-            }
+                selectedOption = if (tutorialScreenViewModel.checkRingerMode() == 2) {
+                    tutorialScreenViewModel.soundFrequency
+                } else options[2],
+                isEnabled = (tutorialScreenViewModel.checkRingerMode() == 2),
+                onOptionSelected = {
+                    tutorialScreenViewModel.saveSoundFrequency(it)
+                }
+            )
         },
         TutorialPage(
             title = "Vibration",
@@ -315,6 +326,7 @@ fun TutorialScreen(navController: NavController) {
                         Button(
                             onClick = {
                                 tutorialScreenViewModel.isVibrationTested = true
+                                tutorialScreenViewModel.saveVibrationFrequency(options[2])
                                 showDialog = false
                             }
                         ) {
@@ -326,16 +338,114 @@ fun TutorialScreen(navController: NavController) {
             RadioButtonGroup(
                 desc = "When to play the vibration?",
                 options = options,
-                selectedOption = tutorialScreenViewModel.vibrationFrequency
-            ) {
-                tutorialScreenViewModel.saveVibrationFrequency(it)
-            }
+                selectedOption = if (tutorialScreenViewModel.checkRingerMode() != 0) {
+                    tutorialScreenViewModel.vibrationFrequency
+                } else options[2],
+                isEnabled = (tutorialScreenViewModel.checkRingerMode() != 0),
+                onOptionSelected = {
+                    tutorialScreenViewModel.saveVibrationFrequency(it)
+                }
+            )
         },
         TutorialPage(
             title = "Review",
             description = stringResource(R.string.review),
             isNextEnabled = true
-        ) {},
+        ) {
+            ReviewCard("Threshold") {
+                InputCard(
+                    desc = "Set your threshold",
+                    value = tutorialScreenViewModel.thresholdInMinute,
+                    label = "The threshold",
+                    onValueChange = {
+                        tutorialScreenViewModel.thresholdInMinute = it
+                        tutorialScreenViewModel.saveThresholdInMinute()
+                    },
+                )
+            }
+            ReviewCard("Color change") {
+                SwitchCard(
+                    desc = "Enable/disable the color change",
+                    isChecked = tutorialScreenViewModel.isColorEnabled,
+                    onCheckedChange = {
+                        if (it) {
+                            tutorialScreenViewModel.saveColorTheme(1)
+                        } else {
+                            tutorialScreenViewModel.saveColorTheme(0)
+                        }
+                        tutorialScreenViewModel.isColorEnabled = it
+                    }
+                )
+                SwitchCard(
+                    desc = "Use yellow instead of red (for color-blind)",
+                    isChecked = tutorialScreenViewModel.isYellowEnabled,
+                    onCheckedChange = {
+                        if (it) {
+                            tutorialScreenViewModel.saveColorTheme(2)
+                        } else {
+                            tutorialScreenViewModel.saveColorTheme(1)
+                        }
+                        tutorialScreenViewModel.isYellowEnabled = it
+                    },
+                    isEnabled = tutorialScreenViewModel.isColorEnabled
+                )
+            }
+            ReviewCard("Toast message") {
+                RadioButtonGroup(
+                    desc = "When to show the toast message?",
+                    options = options,
+                    selectedOption = tutorialScreenViewModel.messageFrequency,
+                    onOptionSelected = {
+                        tutorialScreenViewModel.saveMessageFrequency(it)
+                    }
+                )
+            }
+            ReviewCard("Animation") {
+                RadioButtonGroup(
+                    desc = "When to show the animation?",
+                    options = options,
+                    selectedOption = tutorialScreenViewModel.animationFrequency,
+                    onOptionSelected = {
+                        tutorialScreenViewModel.saveAnimationFrequency(it)
+                    }
+                )
+                RadioButtonGroup(
+                    desc = "Which animation to show?",
+                    options = listOf("Blinking", "Circling"),
+                    selectedOption = tutorialScreenViewModel.selectedAnimation,
+                    isEnabled = (tutorialScreenViewModel.animationFrequency != "Never/disabled"),
+                    onOptionSelected = {
+                        tutorialScreenViewModel.saveSelectedAnimation(it)
+                    }
+                )
+            }
+            ReviewCard("Sound") {
+                RadioButtonGroup(
+                    desc = "When to play the sound?",
+                    options = options,
+                    selectedOption = if (tutorialScreenViewModel.checkRingerMode() == 2) {
+                        tutorialScreenViewModel.soundFrequency
+                    } else options[2],
+                    isEnabled = (tutorialScreenViewModel.checkRingerMode() == 2),
+                    onOptionSelected = {
+                        tutorialScreenViewModel.saveSoundFrequency(it)
+                    }
+                )
+            }
+            ReviewCard("Vibration") {
+                RadioButtonGroup(
+                    desc = "When to play the vibration?",
+                    options = options,
+                    selectedOption = if (tutorialScreenViewModel.checkRingerMode() != 0) {
+                        tutorialScreenViewModel.vibrationFrequency
+                    } else options[2],
+                    isEnabled = (tutorialScreenViewModel.checkRingerMode() != 0),
+                    onOptionSelected = {
+                        tutorialScreenViewModel.saveVibrationFrequency(it)
+                    }
+                )
+            }
+        },
     )
 
     var currentPageIndex by remember { mutableIntStateOf(0) }
@@ -431,6 +541,28 @@ fun TableRow(header: Boolean, duration: String, percentage: String) {
                     .padding(horizontal = 8.dp)
                     .align(Alignment.CenterEnd)
             )
+        }
+    }
+}
+
+
+@Composable
+fun ReviewCard(
+    title: String,
+    content: @Composable () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 3.dp),
+        elevation = CardDefaults.cardElevation(8.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp)
+        ) {
+            TitleText(title = title)
+            content()
         }
     }
 }
