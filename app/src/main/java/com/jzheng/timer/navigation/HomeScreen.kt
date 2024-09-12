@@ -61,6 +61,12 @@ fun HomeScreen(
                         onAuthClick = { navController.navigate("debug") },
                         buttonText = "Open"
                     )
+
+                    ButtonCard(
+                        desc = "Open the review page",
+                        onAuthClick = { navController.navigate("review") },
+                        buttonText = "Open"
+                    )
                 }
             }
         }
