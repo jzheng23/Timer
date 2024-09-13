@@ -52,7 +52,7 @@ fun HomeScreen(
                 ) {
                     ButtonCard(
                         desc = "Open the tutorial page",
-                        onAuthClick = { navController.navigate("tutorial") },
+                        onAuthClick = { navController.navigate("intro") },
                         buttonText = "Open"
                     )
 

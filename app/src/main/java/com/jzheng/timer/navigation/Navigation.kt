@@ -23,51 +23,43 @@ fun Navigation() {
         // Tutorial pages
         composable("intro") {
             IntroPage(
-                viewModel = sharedViewModel,
-                onPreviousClick = { navController.navigateUp() },
-                onNextClick = { navController.navigate("threshold") }
+                navController
             )
         }
         composable("threshold") {
             ThresholdPage(
                 viewModel = sharedViewModel,
-                onPreviousClick = { navController.navigate("intro") },
-                onNextClick = { navController.navigate("color_change") }
+                navController
             )
         }
         composable("color_change") {
             ColorChangePage(
                 viewModel = sharedViewModel,
-                onPreviousClick = { navController.navigate("threshold") },
-                onNextClick = { navController.navigate("message") }
+                navController
             )
         }
         composable("message") {
             MessagePage(
                 viewModel = sharedViewModel,
-                onPreviousClick = { navController.navigate("color_change") },
-                onNextClick = { navController.navigate("animation") }
+                navController
             )
         }
         composable("animation") {
             AnimationPage(
                 viewModel = sharedViewModel,
-                onPreviousClick = { navController.navigate("message") },
-                onNextClick = { navController.navigate("sound") }
+                navController
             )
         }
         composable("sound") {
             SoundPage(
                 viewModel = sharedViewModel,
-                onPreviousClick = { navController.navigate("animation") },
-                onNextClick = { navController.navigate("vibration") }
+                navController
             )
         }
         composable("vibration") {
             VibrationPage(
                 viewModel = sharedViewModel,
-                onPreviousClick = { navController.navigate("sound") },
-                onNextClick = { navController.navigate("review") }
+                navController
             )
         }
     }

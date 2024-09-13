@@ -33,8 +33,6 @@ import com.jzheng.timer.ui.ButtonCard
 import com.jzheng.timer.ui.InputCard
 import com.jzheng.timer.ui.RadioButtonGroup
 import com.jzheng.timer.ui.SwitchCard
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 
 class SharedViewModel(application: Application) : AndroidViewModel(application) {
     private val context = getApplication<Application>()
@@ -53,12 +51,13 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         _currentPageIndex.intValue = index
     }
 
-    private var _isColorTested = MutableStateFlow(false)
-    private val isColorTested: StateFlow<Boolean> = _isColorTested
-    private var isAnimationTested by mutableStateOf(false)
-    private var isMessageTested by mutableStateOf(false)
-    private var isSoundTested by mutableStateOf(false)
-    private var isVibrationTested by mutableStateOf(false)
+
+    var isColorTested by mutableStateOf(false)
+    var isAnimationTested by mutableStateOf(false)
+    var isMessageTested by mutableStateOf(false)
+    var isSoundTested by mutableStateOf(false)
+    var isVibrationTested by mutableStateOf(false)
+    var isAllTested by mutableStateOf(false)
 
     var isColorEnabled by mutableStateOf(true)
     var isYellowEnabled by mutableStateOf(false)
@@ -85,7 +84,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     val selectedAnimation: String
         get() = _selectedAnimation.value
 
-    private fun testColor() {
+    fun testColor() {
         MyPreferenceManager.setString(
             context,
             context.getString(R.string.selected_color_theme),
@@ -266,13 +265,13 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         TutorialPage(
             title = "Color change",
             description = context.getString(R.string.color_change),
-            isNextEnabled = isColorTested.value
+            isNextEnabled = isColorTested
         ) {
             ButtonCard(
                 desc = "Change the icon color",
                 onAuthClick = {
                     testColor()
-                    _isColorTested.value = true
+                    isColorTested = true
                 },
                 buttonText = "Test"
             )
