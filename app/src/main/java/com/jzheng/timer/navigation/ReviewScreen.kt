@@ -32,7 +32,7 @@ import com.jzheng.timer.ui.theme.TimerTheme
 fun ReviewScreen(navController: NavController) {
 
     val sharedViewModel = viewModel<SharedViewModel>(
-        factory = TutorialScreenViewModelFactory(LocalContext.current.applicationContext as Application)
+        factory = SharedViewModelFactory(LocalContext.current.applicationContext as Application)
     )
     val options = sharedViewModel.options
 

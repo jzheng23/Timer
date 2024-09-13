@@ -7,7 +7,6 @@ import android.media.RingtoneManager
 import android.os.Build
 import android.os.CombinedVibration
 import android.os.VibrationEffect
-import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -479,7 +478,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     )
 }
 
-class TutorialScreenViewModelFactory(private val application: Application) :
+class SharedViewModelFactory(private val application: Application) :
     ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(SharedViewModel::class.java)) {
