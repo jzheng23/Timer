@@ -29,13 +29,13 @@ import com.jzheng.timer.ui.SwitchCard
 import com.jzheng.timer.ui.theme.TimerTheme
 
 @Composable
-fun ReviewScreen(navController: NavController) {
+fun ReviewScreen(
+    sharedViewModel: SharedViewModel,
+    navController: NavController
+) {
 
-    val sharedViewModel = viewModel<SharedViewModel>(
-        factory = SharedViewModelFactory(LocalContext.current.applicationContext as Application)
-    )
     val options = sharedViewModel.options
-
+    sharedViewModel.isAllTested = true
     TimerTheme {
         Surface(
             modifier = Modifier
@@ -61,12 +61,12 @@ fun ReviewScreen(navController: NavController) {
                     )
                     ReviewCard(
                         title = "Threshold",
-                        onAuthClick = { navController.navigate("tutorialPage/1") }
+                        onAuthClick = { navController.navigate("threshold") }
                     ) {
                         InputCard(
                             desc = "Set your threshold",
                             value = sharedViewModel.thresholdInMinute,
-                            label = "The threshold",
+                            label = "The threshold (in minutes)",
                             onValueChange = {
                                 sharedViewModel.thresholdInMinute = it
                                 sharedViewModel.saveThresholdInMinute()
@@ -75,7 +75,7 @@ fun ReviewScreen(navController: NavController) {
                     }
                     ReviewCard(
                         title = "Color change",
-                        onAuthClick = {navController.navigate("tutorialPage/2")}
+                        onAuthClick = {navController.navigate("color_change")}
                     ) {
                         SwitchCard(
                             desc = "Enable/disable the color change",
@@ -105,7 +105,7 @@ fun ReviewScreen(navController: NavController) {
                     }
                     ReviewCard(
                         title = "Toast message",
-                        onAuthClick = {navController.navigate("tutorialPage/3")}
+                        onAuthClick = {navController.navigate("message")}
                     ) {
                         RadioButtonGroup(
                             desc = "When to show the toast message?",
@@ -118,7 +118,7 @@ fun ReviewScreen(navController: NavController) {
                     }
                     ReviewCard(
                         title = "Animation",
-                        onAuthClick = {navController.navigate("tutorialPage/4")}
+                        onAuthClick = {navController.navigate("animation")}
                     ) {
                         RadioButtonGroup(
                             desc = "When to show the animation?",
@@ -140,7 +140,7 @@ fun ReviewScreen(navController: NavController) {
                     }
                     ReviewCard(
                         title = "Sound",
-                        onAuthClick = {navController.navigate("tutorialPage/5")}
+                        onAuthClick = {navController.navigate("sound")}
                     ) {
                         RadioButtonGroup(
                             desc = "When to play the sound?",
@@ -156,7 +156,7 @@ fun ReviewScreen(navController: NavController) {
                     }
                     ReviewCard(
                         title = "Vibration",
-                        onAuthClick = {navController.navigate("tutorialPage/6")}
+                        onAuthClick = {navController.navigate("vibration")}
                     ) {
                         RadioButtonGroup(
                             desc = "When to play the vibration?",

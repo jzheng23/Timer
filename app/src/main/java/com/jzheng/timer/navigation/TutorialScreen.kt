@@ -14,11 +14,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,6 +37,7 @@ import androidx.navigation.NavController
 import com.jzheng.timer.R
 import com.jzheng.timer.ui.ButtonCard
 import com.jzheng.timer.ui.InputCard
+import com.jzheng.timer.ui.RadioButtonGroup
 import com.jzheng.timer.ui.SwitchCard
 import com.jzheng.timer.ui.theme.TimerTheme
 
@@ -44,12 +50,13 @@ fun TutorialPageTemplate(
     onNextClick: () -> Unit,
     isFirstPage: Boolean,
     navController: NavController,
+    sharedViewModel: SharedViewModel,
     content: @Composable () -> Unit,
 ) {
-    val context = LocalContext.current
-    val sharedViewModel: SharedViewModel = viewModel(
-        factory = SharedViewModelFactory(context.applicationContext as Application)
-    )
+//    val context = LocalContext.current
+//    val sharedViewModel: SharedViewModel = viewModel(
+//        factory = SharedViewModelFactory(context.applicationContext as Application)
+//    )
     TimerTheme {
         Surface(
             modifier = Modifier
@@ -76,7 +83,7 @@ fun TutorialPageTemplate(
                     content()
                 }
 
-                if (!sharedViewModel.isVibrationTested) {
+                if (!sharedViewModel.isAllTested) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
@@ -101,7 +108,7 @@ fun TutorialPageTemplate(
                         onClick = { navController.navigate("review") },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Home")
+                        Text("Back to review")
                     }
                 }
             }
@@ -122,6 +129,7 @@ fun IntroPage(
         onNextClick = { navController.navigate("threshold") },
         isFirstPage = true,
         navController = navController,
+        sharedViewModel = viewModel(),
         content = {},
     )
 }
@@ -139,6 +147,7 @@ fun ThresholdPage(
         onNextClick = {navController.navigate("color_change")},
         isFirstPage = false,
         navController = navController,
+        sharedViewModel = viewModel,
         content = {
             TableContent()
             Text(
@@ -149,7 +158,7 @@ fun ThresholdPage(
             InputCard(
                 desc = "Set your threshold",
                 value = viewModel.thresholdInMinute,
-                label = "The threshold",
+                label = "The threshold (in minutes)",
                 onValueChange = {
                     viewModel.thresholdInMinute = it
                     viewModel.saveThresholdInMinute()
@@ -172,6 +181,7 @@ fun ColorChangePage(
         onPreviousClick = {navController.navigate("threshold")},
         onNextClick = {navController.navigate("message")},
         isFirstPage = false,
+        sharedViewModel = viewModel,
         navController = navController
     ) {
         ButtonCard(
@@ -223,9 +233,25 @@ fun MessagePage(
         onPreviousClick = {navController.navigate("color_change")},
         onNextClick = {navController.navigate("animation")},
         isFirstPage = false,
+        sharedViewModel = viewModel,
         navController = navController
     ) {
-        // ... existing content ...
+        ButtonCard(
+            desc = "Show a toast message",
+            onAuthClick = {
+                viewModel.testMessage()
+                viewModel.isMessageTested = true
+            },
+            buttonText = "Test"
+        )
+        RadioButtonGroup(
+            desc = "When to show the toast message?",
+            options = viewModel.options,
+            selectedOption = viewModel.messageFrequency,
+            onOptionSelected = {
+                viewModel.saveMessageFrequency(it)
+            }
+        )
     }
 }
 
@@ -242,9 +268,34 @@ fun AnimationPage(
         onPreviousClick = {navController.navigate("message")},
         onNextClick = {navController.navigate("sound")},
         isFirstPage = false,
+        sharedViewModel = viewModel,
         navController = navController,
     ) {
-        // ... existing content ...
+        ButtonCard(
+            desc = "Play an animation",
+            onAuthClick = {
+                viewModel.testAnimation()
+                viewModel.isAnimationTested = true
+            },
+            buttonText = "Test"
+        )
+        RadioButtonGroup(
+            desc = "When to show the animation?",
+            options = viewModel.options,
+            selectedOption = viewModel.animationFrequency,
+            onOptionSelected = {
+                viewModel.saveAnimationFrequency(it)
+            }
+        )
+        RadioButtonGroup(
+            desc = "Which animation to show?",
+            options = listOf("Blinking", "Circling"),
+            selectedOption = viewModel.selectedAnimation,
+            isEnabled = (viewModel.animationFrequency != "Never/disabled"),
+            onOptionSelected = {
+                viewModel.saveSelectedAnimation(it)
+            }
+        )
     }
 }
 
@@ -260,9 +311,63 @@ fun SoundPage(
         onPreviousClick = {navController.navigate("animation")},
         onNextClick = {navController.navigate("vibration")},
         isFirstPage = false,
+        sharedViewModel = viewModel,
         navController = navController
     ) {
-        // ... existing content ...
+        var showDialog by remember { mutableStateOf(false) }
+        ButtonCard(
+            desc = "Play a sound",
+            onAuthClick = {
+                if (viewModel.checkRingerMode() == 2) {
+                    viewModel.testSound()
+                    viewModel.isSoundTested = true
+                } else {
+                    showDialog = true
+                }
+            },
+            buttonText = "Test"
+        )
+        if (showDialog) {
+            AlertDialog(
+                onDismissRequest = { showDialog = false },
+                title = {
+                    Text("Phone is muted")
+                },
+                text = {
+                    Text(stringResource(R.string.sound_permission))
+                },
+                confirmButton = {
+                    Button(
+                        onClick = { showDialog = false }
+                    ) {
+                        Text("Confirm")
+                    }
+                },
+                dismissButton = {
+                    Button(
+                        onClick = {
+                            viewModel.isSoundTested = true
+                            viewModel.saveSoundFrequency(viewModel.options[2])
+
+                            showDialog = false
+                        }
+                    ) {
+                        Text("Skip")
+                    }
+                }
+            )
+        }
+        RadioButtonGroup(
+            desc = "When to play the sound?",
+            options = viewModel.options,
+            selectedOption = if (viewModel.checkRingerMode() == 2) {
+                viewModel.soundFrequency
+            } else viewModel.options[2],
+            isEnabled = (viewModel.checkRingerMode() == 2),
+            onOptionSelected = {
+                viewModel.saveSoundFrequency(it)
+            }
+        )
     }
 }
 
@@ -275,15 +380,65 @@ fun VibrationPage(
         title = "Vibration",
         description = stringResource(R.string.play_vib),
         isNextEnabled = viewModel.isVibrationTested,
-        onPreviousClick = {navController.navigate("sound")},
-        onNextClick = {
-            viewModel.isAllTested = true
-            navController.navigate("review")
-                      },
+        onPreviousClick = { navController.navigate("sound")},
+        onNextClick = { navController.navigate("review") },
         isFirstPage = false,
+        sharedViewModel = viewModel,
         navController = navController
     ) {
-        // ... existing content ...
+        var showDialog by remember { mutableStateOf(false) }
+        ButtonCard(
+            desc = "Play a vibration",
+            onAuthClick = {
+                if (viewModel.checkRingerMode() != 0) {
+                    viewModel.testVibration()
+                    viewModel.isVibrationTested = true
+                } else {
+                    showDialog = true
+                }
+            },
+            buttonText = "Test"
+        )
+        if (showDialog) {
+            AlertDialog(
+                onDismissRequest = { showDialog = false },
+                title = {
+                    Text("Vibration is disabled")
+                },
+                text = {
+                    Text(stringResource(R.string.vibration_permission))
+                },
+                confirmButton = {
+                    Button(
+                        onClick = { showDialog = false }
+                    ) {
+                        Text("Confirm")
+                    }
+                },
+                dismissButton = {
+                    Button(
+                        onClick = {
+                            viewModel.isVibrationTested = true
+                            viewModel.saveVibrationFrequency(viewModel.options[2])
+                            showDialog = false
+                        }
+                    ) {
+                        Text("Skip")
+                    }
+                }
+            )
+        }
+        RadioButtonGroup(
+            desc = "When to play the vibration?",
+            options = viewModel.options,
+            selectedOption = if (viewModel.checkRingerMode() != 0) {
+                viewModel.vibrationFrequency
+            } else viewModel.options[2],
+            isEnabled = (viewModel.checkRingerMode() != 0),
+            onOptionSelected = {
+                viewModel.saveVibrationFrequency(it)
+            }
+        )
     }
 }
 

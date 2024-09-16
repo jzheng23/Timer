@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+
 @Composable
 fun Navigation() {
     val context = LocalContext.current
@@ -18,7 +19,12 @@ fun Navigation() {
     NavHost(navController = navController, startDestination = "home") {
         composable("home") { HomeScreen(navController) }
         composable("debug") { DebugScreen(navController) }
-        composable("review") { ReviewScreen(navController) }
+        composable("review") {
+            ReviewScreen(
+                sharedViewModel = sharedViewModel,
+                navController
+            )
+        }
 
         // Tutorial pages
         composable("intro") {
