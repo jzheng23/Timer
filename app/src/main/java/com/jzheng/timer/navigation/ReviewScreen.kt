@@ -1,9 +1,7 @@
 package com.jzheng.timer.navigation
 
-import android.app.Application
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,11 +13,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.jzheng.timer.R
 import com.jzheng.timer.ui.InputCard
@@ -56,12 +52,14 @@ fun ReviewScreen(
                         textAlign = TextAlign.Center
                     )
                     Text(
-                        text = stringResource(R.string.review) ,
+                        text = if (sharedViewModel.isConfirmed) stringResource(id = R.string.review_2) else stringResource(
+                            R.string.review
+                        ),
                         style = MaterialTheme.typography.bodyLarge
                     )
                     ReviewCard(
                         title = "Threshold",
-                        onAuthClick = { navController.navigate("threshold") }
+                        onAuthClick = { navController.navigate("threshold_4") }
                     ) {
                         InputCard(
                             desc = "Set your threshold",
@@ -75,7 +73,7 @@ fun ReviewScreen(
                     }
                     ReviewCard(
                         title = "Color change",
-                        onAuthClick = {navController.navigate("color_change")}
+                        onAuthClick = { navController.navigate("color_change") }
                     ) {
                         SwitchCard(
                             desc = "Enable/disable the color change",
@@ -105,7 +103,7 @@ fun ReviewScreen(
                     }
                     ReviewCard(
                         title = "Toast message",
-                        onAuthClick = {navController.navigate("message")}
+                        onAuthClick = { navController.navigate("message") }
                     ) {
                         RadioButtonGroup(
                             desc = "When to show the toast message?",
@@ -118,7 +116,7 @@ fun ReviewScreen(
                     }
                     ReviewCard(
                         title = "Animation",
-                        onAuthClick = {navController.navigate("animation")}
+                        onAuthClick = { navController.navigate("animation") }
                     ) {
                         RadioButtonGroup(
                             desc = "When to show the animation?",
@@ -140,7 +138,7 @@ fun ReviewScreen(
                     }
                     ReviewCard(
                         title = "Sound",
-                        onAuthClick = {navController.navigate("sound")}
+                        onAuthClick = { navController.navigate("sound") }
                     ) {
                         RadioButtonGroup(
                             desc = "When to play the sound?",
@@ -156,7 +154,7 @@ fun ReviewScreen(
                     }
                     ReviewCard(
                         title = "Vibration",
-                        onAuthClick = {navController.navigate("vibration")}
+                        onAuthClick = { navController.navigate("vibration") }
                     ) {
                         RadioButtonGroup(
                             desc = "When to play the vibration?",
@@ -172,15 +170,14 @@ fun ReviewScreen(
                     }
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
+                Button(
+                    onClick = {
+                        sharedViewModel.isConfirmed = true
+                        navController.navigate("home")
+                    },
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Button(
-                        onClick = { navController.navigate("home")}
-                    ) {
-                        Text("Confirm" )
-                    }
+                    Text("Confirm")
                 }
             }
         }

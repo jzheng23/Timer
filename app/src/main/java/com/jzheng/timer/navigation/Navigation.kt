@@ -19,6 +19,12 @@ fun Navigation() {
     NavHost(navController = navController, startDestination = "home") {
         composable("home") { HomeScreen(navController) }
         composable("debug") { DebugScreen(navController) }
+        composable("content") {
+            ContentScreen(
+                viewModel = sharedViewModel,
+                navController
+            )
+        }
         composable("review") {
             ReviewScreen(
                 sharedViewModel = sharedViewModel,
@@ -34,6 +40,24 @@ fun Navigation() {
         }
         composable("threshold") {
             ThresholdPage(
+                viewModel = sharedViewModel,
+                navController
+            )
+        }
+        composable("threshold_2") {
+            ThresholdPage2(
+                viewModel = sharedViewModel,
+                navController
+            )
+        }
+        composable("threshold_3") {
+            ThresholdPage3(
+                viewModel = sharedViewModel,
+                navController
+            )
+        }
+        composable("threshold_4") {
+            ThresholdPage4(
                 viewModel = sharedViewModel,
                 navController
             )

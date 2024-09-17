@@ -2,6 +2,8 @@ package com.jzheng.timer.navigation
 
 import android.app.Application
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +14,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -27,7 +31,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -48,15 +54,11 @@ fun TutorialPageTemplate(
     isNextEnabled: Boolean,
     onPreviousClick: () -> Unit,
     onNextClick: () -> Unit,
-    isFirstPage: Boolean,
+    isFirstPage: Boolean = false,
     navController: NavController,
     sharedViewModel: SharedViewModel,
     content: @Composable () -> Unit,
 ) {
-//    val context = LocalContext.current
-//    val sharedViewModel: SharedViewModel = viewModel(
-//        factory = SharedViewModelFactory(context.applicationContext as Application)
-//    )
     TimerTheme {
         Surface(
             modifier = Modifier
@@ -122,7 +124,7 @@ fun IntroPage(
     navController: NavController
 ) {
     TutorialPageTemplate(
-        title = "More noticeable features",
+        title = "Threshold-based features",
         description = stringResource(R.string.intro_features),
         isNextEnabled = true,
         onPreviousClick = { navController.navigateUp() },
@@ -144,14 +146,88 @@ fun ThresholdPage(
         description = stringResource(R.string.threshold),
         isNextEnabled = true,
         onPreviousClick = {navController.navigate("intro")},
-        onNextClick = {navController.navigate("color_change")},
-        isFirstPage = false,
+        onNextClick = {navController.navigate("threshold_2")},
         navController = navController,
         sharedViewModel = viewModel,
         content = {
             TableContent()
             Text(
                 text = stringResource(R.string.table_desc),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+        }
+    )
+}
+
+
+@Composable
+fun ThresholdPage2(
+    viewModel: SharedViewModel,
+    navController: NavController
+) {
+    TutorialPageTemplate(
+        title = "Threshold of session length",
+        description = stringResource(R.string.threshold),
+        isNextEnabled = true,
+        onPreviousClick = {navController.navigate("threshold")},
+        onNextClick = {navController.navigate("threshold_3")},
+        navController = navController,
+        sharedViewModel = viewModel,
+        content = {
+            TableContent( highlightRow = 5 )
+            Text(
+                text = stringResource(R.string.table_desc_2),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+        }
+    )
+}
+
+
+@Composable
+fun ThresholdPage3(
+    viewModel: SharedViewModel,
+    navController: NavController
+) {
+    TutorialPageTemplate(
+        title = "Threshold of session length",
+        description = stringResource(R.string.threshold),
+        isNextEnabled = true,
+        onPreviousClick = {navController.navigate("threshold_2")},
+        onNextClick = {navController.navigate("threshold_4")},
+        navController = navController,
+        sharedViewModel = viewModel,
+        content = {
+            TableContent( highlightRow = 3 )
+            Text(
+                text = stringResource(R.string.table_desc_3),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+        }
+    )
+}
+
+
+@Composable
+fun ThresholdPage4(
+    viewModel: SharedViewModel,
+    navController: NavController
+) {
+    TutorialPageTemplate(
+        title = "Threshold of session length",
+        description = stringResource(R.string.threshold),
+        isNextEnabled = true,
+        onPreviousClick = {navController.navigate("threshold_3")},
+        onNextClick = {navController.navigate("content")},
+        navController = navController,
+        sharedViewModel = viewModel,
+        content = {
+            TableContent()
+            Text(
+                text = stringResource(R.string.table_desc_4),
                 style = MaterialTheme.typography.bodyLarge,
             )
             Spacer(modifier = Modifier.height(10.dp))
@@ -170,6 +246,45 @@ fun ThresholdPage(
 }
 
 @Composable
+fun ContentScreen(
+    viewModel: SharedViewModel,
+    navController: NavController
+) {
+    TutorialPageTemplate(
+        title = "Noticeable features",
+        description = "You have set the threshold to ${viewModel.thresholdInMinute} minutes. When the session duration surpasses ${viewModel.thresholdInMinute} minutes, you will see the following features.",
+        isNextEnabled = true,
+        onPreviousClick = { navController.navigate("threshold_4") },
+        onNextClick = { navController.navigate("color_change") },
+        navController = navController,
+        sharedViewModel = viewModel(),
+        content = {
+            Spacer(modifier = Modifier.height(4.dp))
+            ArtIconWithText(
+                painter = painterResource(id = R.drawable.art),
+                text = "Color change"
+            )
+            ArtIconWithText(
+                painter = painterResource(id = R.drawable.chat),
+                text = "Toast message"
+            )
+            ArtIconWithText(
+                painter = painterResource(id = R.drawable.animate),
+                text = "Animation"
+            )
+            ArtIconWithText(
+                painter = painterResource(id = R.drawable.volume),
+                text = "Sound"
+            )
+            ArtIconWithText(
+                painter = painterResource(id = R.drawable.vibrate),
+                text = "Vibration"
+            )
+        },
+    )
+}
+
+@Composable
 fun ColorChangePage(
     viewModel: SharedViewModel,
     navController: NavController
@@ -178,9 +293,8 @@ fun ColorChangePage(
         title = "Color change",
         description = stringResource(R.string.color_change),
         isNextEnabled = viewModel.isColorTested,
-        onPreviousClick = {navController.navigate("threshold")},
+        onPreviousClick = {navController.navigate("content")},
         onNextClick = {navController.navigate("message")},
-        isFirstPage = false,
         sharedViewModel = viewModel,
         navController = navController
     ) {
@@ -232,7 +346,6 @@ fun MessagePage(
 
         onPreviousClick = {navController.navigate("color_change")},
         onNextClick = {navController.navigate("animation")},
-        isFirstPage = false,
         sharedViewModel = viewModel,
         navController = navController
     ) {
@@ -267,7 +380,6 @@ fun AnimationPage(
 
         onPreviousClick = {navController.navigate("message")},
         onNextClick = {navController.navigate("sound")},
-        isFirstPage = false,
         sharedViewModel = viewModel,
         navController = navController,
     ) {
@@ -310,7 +422,6 @@ fun SoundPage(
         isNextEnabled = viewModel.isSoundTested,
         onPreviousClick = {navController.navigate("animation")},
         onNextClick = {navController.navigate("vibration")},
-        isFirstPage = false,
         sharedViewModel = viewModel,
         navController = navController
     ) {
@@ -382,7 +493,6 @@ fun VibrationPage(
         isNextEnabled = viewModel.isVibrationTested,
         onPreviousClick = { navController.navigate("sound")},
         onNextClick = { navController.navigate("review") },
-        isFirstPage = false,
         sharedViewModel = viewModel,
         navController = navController
     ) {
@@ -444,7 +554,9 @@ fun VibrationPage(
 
 
 @Composable
-fun TableContent() {
+fun TableContent(
+    highlightRow: Int? = null
+) {
     // Sample data for the table
     val tableData = listOf(
         Pair("99", "0.5%"),
@@ -472,23 +584,35 @@ fun TableContent() {
             percentage = "% above the duration"
         )
         // Table rows
-        tableData.forEach { (duration, percentage) ->
+        tableData.forEachIndexed { index,(duration, percentage) ->
             TableRow(
                 header = false,
                 duration = duration,
-                percentage = percentage
+                percentage = percentage,
+                isHighlighted = index == highlightRow
             )
         }
     }
 }
 
 @Composable
-fun TableRow(header: Boolean, duration: String, percentage: String) {
+fun TableRow(
+    header: Boolean,
+    duration: String,
+    percentage: String,
+    isHighlighted: Boolean = false
+) {
     val borderColor = MaterialTheme.colorScheme.outline
+    val backgroundColor = if (isHighlighted) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surface
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .border(BorderStroke(1.dp, borderColor)),
+            .border(BorderStroke(1.dp, borderColor))
+            .background(backgroundColor),
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
         Box(
@@ -521,5 +645,26 @@ fun TableRow(header: Boolean, duration: String, percentage: String) {
                     .align(Alignment.CenterEnd)
             )
         }
+    }
+}
+
+
+@Composable
+fun ArtIconWithText(
+    painter: Painter,
+    text: String
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(vertical = 8.dp)
+    ) {
+        Image(
+            painter = painter,
+            contentDescription = "Art icon",
+            modifier = Modifier.size(24.dp),
+            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(MaterialTheme.colorScheme.onBackground)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(text = text)
     }
 }

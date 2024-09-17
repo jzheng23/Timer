@@ -27,7 +27,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.jzheng.timer.NotificationHelper
 import com.jzheng.timer.R
-import com.jzheng.timer.data.TutorialPage
 import com.jzheng.timer.tools.MyPreferenceManager
 import com.jzheng.timer.ui.ButtonCard
 import com.jzheng.timer.ui.InputCard
@@ -35,6 +34,7 @@ import com.jzheng.timer.ui.RadioButtonGroup
 import com.jzheng.timer.ui.SwitchCard
 
 class SharedViewModel(application: Application) : AndroidViewModel(application) {
+
     private val context = getApplication<Application>()
     private val notificationHelper = NotificationHelper(getApplication())
 
@@ -58,6 +58,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     var isSoundTested by mutableStateOf(false)
     var isVibrationTested by mutableStateOf(false)
     var isAllTested by mutableStateOf(false)
+    var isConfirmed by mutableStateOf(false)
 
     var isColorEnabled by mutableStateOf(true)
     var isYellowEnabled by mutableStateOf(false)
