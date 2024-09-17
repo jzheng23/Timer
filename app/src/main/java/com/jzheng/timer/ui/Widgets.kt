@@ -184,7 +184,7 @@ fun TitleText(
         text = title,
         fontFamily = MaterialTheme.typography.titleLarge.fontFamily,
         fontSize = 20.sp,
-        modifier = Modifier.padding(vertical = defaultPadding)
+        modifier = Modifier.padding(vertical = defaultPadding/2)
     )
 }
 
@@ -306,13 +306,13 @@ fun ReviewCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 3.dp),
+            .padding(vertical = defaultPadding/2),
         elevation = CardDefaults.cardElevation(8.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Column(
             horizontalAlignment = Alignment.Start,
-            modifier = Modifier.padding(12.dp)
+            modifier = Modifier.padding(horizontal = defaultPadding, vertical = defaultPadding/2)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,

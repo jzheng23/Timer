@@ -35,11 +35,12 @@
     <string name="vibration_setting">vibration_setting</string>
     <string name="sound_permission">Please unmute the phone for testing. Doing so will also allow other app to play notification sounds and vibrations. If you would not test the sound feature, you can also skip it (not recommended). </string>
     <string name="vibration_permission">Please enable vibrations for testing. Doing so will also allow other app to play vibrations. If you would not test the vibration feature, you can also skip it (not recommended).</string>
-    <string name="table_desc">Let\'s see some examples.</string>
+    <string name="table_desc">Let\'s see some examples about how to set the threshold.</string>
     <string name="table_desc_2">For example, approximately 20% of your sessions last longer than 5 minutes. If you set the threshold to 5 minutes, about one in five sessions will exceed this duration, at which point you will see those noticeable features.</string>
     <string name="table_desc_3">Similarly, approximately 10% of your sessions last longer than 13 minutes. if you set the threshold to 13 minutes, about one in ten sessions will surpass it, and you will see those noticeable features.</string>
     <string name="table_desc_4">Now, please set your own threshold.</string>
     <string name="tutorial_confirm">This tutorial will take about 5 to 10 minutes. You will experience several attention signals (i.e., color change, toast message, animation, sound, and vibration). Please find some place quiet before starting the tutorial. Are you ready?</string>
+    <string name="url_privacy_policy">https://sites.google.com/umd.edu/awarefocus/privacy-policy</string>
 
 
 </resources>

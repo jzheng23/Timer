@@ -9,6 +9,7 @@ import android.os.CombinedVibration
 import android.os.VibrationEffect
 import android.widget.Toast
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
@@ -45,6 +46,9 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     var animationFrequency by mutableStateOf(options[0])
     var soundFrequency by mutableStateOf(options[0])
     var vibrationFrequency by mutableStateOf(options[0])
+
+    var weekCount by mutableIntStateOf(2)
+    var dayCount by mutableIntStateOf(7)
 
     var thresholdInMinute by mutableStateOf(
         MyPreferenceManager.getInt(
@@ -214,6 +218,12 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun mockAddDay(){
+        if (weekCount < 3) {
+            weekCount = 3
+            dayCount = 1
+        }
+    }
 }
 
 class SharedViewModelFactory(private val application: Application) :

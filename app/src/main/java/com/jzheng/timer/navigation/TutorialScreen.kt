@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -43,6 +44,7 @@ import com.jzheng.timer.ui.ButtonCard
 import com.jzheng.timer.ui.InputCard
 import com.jzheng.timer.ui.RadioButtonGroup
 import com.jzheng.timer.ui.SwitchCard
+import com.jzheng.timer.ui.defaultPadding
 import com.jzheng.timer.ui.theme.TimerTheme
 
 @Composable
@@ -52,7 +54,6 @@ fun TutorialPageTemplate(
     isNextEnabled: Boolean,
     onPreviousClick: () -> Unit,
     onNextClick: () -> Unit,
-    isFirstPage: Boolean = false,
     navController: NavController,
     sharedViewModel: SharedViewModel,
     content: @Composable () -> Unit,
@@ -67,14 +68,18 @@ fun TutorialPageTemplate(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
                     .fillMaxSize()
-                    .padding(16.dp),
+                    .padding(defaultPadding*2),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                Column {
+                Column (
+                    modifier = Modifier
+                        .fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                     Text(
                         text = title,
                         style = MaterialTheme.typography.headlineSmall,
-                        modifier = Modifier.padding(bottom = 16.dp),
+                        modifier = Modifier.padding(bottom = defaultPadding*2),
                         textAlign = TextAlign.Center
                     )
                     Text(
@@ -91,7 +96,6 @@ fun TutorialPageTemplate(
                     ) {
                         Button(
                             onClick = onPreviousClick,
-                            enabled = !isFirstPage
                         ) {
                             Text("Previous")
                         }
@@ -126,9 +130,8 @@ fun IntroPage(
         title = "Threshold-based features",
         description = stringResource(R.string.intro_features),
         isNextEnabled = true,
-        onPreviousClick = { navController.navigateUp() },
+        onPreviousClick = { navController.navigate("home") },
         onNextClick = { navController.navigate("threshold") },
-        isFirstPage = true,
         navController = navController,
         sharedViewModel = viewModel(),
         content = {},
@@ -258,27 +261,34 @@ fun ContentScreen(
         navController = navController,
         sharedViewModel = viewModel(),
         content = {
-            Spacer(modifier = Modifier.height(4.dp))
-            ArtIconWithText(
-                painter = painterResource(id = R.drawable.art),
-                text = "Color change"
-            )
-            ArtIconWithText(
-                painter = painterResource(id = R.drawable.chat),
-                text = "Toast message"
-            )
-            ArtIconWithText(
-                painter = painterResource(id = R.drawable.animate),
-                text = "Animation"
-            )
-            ArtIconWithText(
-                painter = painterResource(id = R.drawable.volume),
-                text = "Sound"
-            )
-            ArtIconWithText(
-                painter = painterResource(id = R.drawable.vibrate),
-                text = "Vibration"
-            )
+            Column (
+                modifier = Modifier
+                    .fillMaxSize(),
+                horizontalAlignment = Alignment.Start
+            ) {
+                Spacer(modifier = Modifier.height(4.dp))
+                ArtIconWithText(
+                    painter = painterResource(id = R.drawable.art),
+                    text = "Color change"
+                )
+                ArtIconWithText(
+                    painter = painterResource(id = R.drawable.chat),
+                    text = "Toast message"
+                )
+                ArtIconWithText(
+                    painter = painterResource(id = R.drawable.animate),
+                    text = "Animation"
+                )
+                ArtIconWithText(
+                    painter = painterResource(id = R.drawable.volume),
+                    text = "Sound"
+                )
+                ArtIconWithText(
+                    painter = painterResource(id = R.drawable.vibrate),
+                    text = "Vibration"
+                )
+            }
+
         },
     )
 }
@@ -580,7 +590,7 @@ fun TableRow(
 ) {
     val borderColor = MaterialTheme.colorScheme.outline
     val backgroundColor = if (isHighlighted) {
-        MaterialTheme.colorScheme.primaryContainer
+        MaterialTheme.colorScheme.primary
     } else {
         MaterialTheme.colorScheme.surface
     }
@@ -601,6 +611,7 @@ fun TableRow(
                 text = duration,
                 style = if (header) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
                 fontSize = 14.sp,
+                color = if (isHighlighted) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier
                     .padding(horizontal = 8.dp)
                     .align(Alignment.CenterEnd)
@@ -616,6 +627,7 @@ fun TableRow(
                 text = percentage,
                 style = if (header) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
                 fontSize = 14.sp,
+                color = if (isHighlighted) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier
                     .padding(horizontal = 8.dp)
                     .align(Alignment.CenterEnd)

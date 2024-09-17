@@ -186,7 +186,7 @@ class NotificationHelper(private val context: Context) {
                 }
 
                 context.getString(R.string.color_theme_WY) -> {
-                    calculateColor(numberIcon, Color.Transparent, Color.Yellow)
+                    calculateColor(numberIcon, Color.Transparent, Color(0xFFFFA500)  )
                 }
 
                 else -> {

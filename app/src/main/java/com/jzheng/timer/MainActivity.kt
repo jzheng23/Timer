@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import com.jzheng.timer.navigation.Navigation
 import com.jzheng.timer.receiver.ScreenStateReceiver
+import com.jzheng.timer.ui.theme.TimerTheme
 
 class MainActivity : ComponentActivity() {
 
@@ -15,7 +16,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            Navigation()
+            TimerTheme {
+                Navigation()
+            }
         }
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_ON)
