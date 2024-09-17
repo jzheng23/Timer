@@ -8,30 +8,15 @@ import android.os.Build
 import android.os.CombinedVibration
 import android.os.VibrationEffect
 import android.widget.Toast
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.jzheng.timer.NotificationHelper
 import com.jzheng.timer.R
 import com.jzheng.timer.tools.MyPreferenceManager
-import com.jzheng.timer.ui.ButtonCard
-import com.jzheng.timer.ui.InputCard
-import com.jzheng.timer.ui.RadioButtonGroup
-import com.jzheng.timer.ui.SwitchCard
 
 class SharedViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -44,12 +29,6 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         "Every minute after the threshold",
         "Never/disabled"
     )
-
-    private val _currentPageIndex = mutableIntStateOf(0)
-    val currentPageIndex: State<Int> get() = _currentPageIndex
-    fun setPageIndex(index: Int) {
-        _currentPageIndex.intValue = index
-    }
 
 
     var isColorTested by mutableStateOf(false)

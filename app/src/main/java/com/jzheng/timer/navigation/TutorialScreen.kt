@@ -1,6 +1,5 @@
 package com.jzheng.timer.navigation
 
-import android.app.Application
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -32,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -62,6 +60,7 @@ fun TutorialPageTemplate(
     TimerTheme {
         Surface(
             modifier = Modifier
+                .background(MaterialTheme.colorScheme.background)
                 .fillMaxSize(),
         ) {
             Column(
@@ -145,8 +144,8 @@ fun ThresholdPage(
         title = "Threshold of session length",
         description = stringResource(R.string.threshold),
         isNextEnabled = true,
-        onPreviousClick = {navController.navigate("intro")},
-        onNextClick = {navController.navigate("threshold_2")},
+        onPreviousClick = { navController.navigate("intro") },
+        onNextClick = { navController.navigate("threshold_2") },
         navController = navController,
         sharedViewModel = viewModel,
         content = {
@@ -170,12 +169,12 @@ fun ThresholdPage2(
         title = "Threshold of session length",
         description = stringResource(R.string.threshold),
         isNextEnabled = true,
-        onPreviousClick = {navController.navigate("threshold")},
-        onNextClick = {navController.navigate("threshold_3")},
+        onPreviousClick = { navController.navigate("threshold") },
+        onNextClick = { navController.navigate("threshold_3") },
         navController = navController,
         sharedViewModel = viewModel,
         content = {
-            TableContent( highlightRow = 5 )
+            TableContent(highlightRow = 5)
             Text(
                 text = stringResource(R.string.table_desc_2),
                 style = MaterialTheme.typography.bodyLarge,
@@ -195,12 +194,12 @@ fun ThresholdPage3(
         title = "Threshold of session length",
         description = stringResource(R.string.threshold),
         isNextEnabled = true,
-        onPreviousClick = {navController.navigate("threshold_2")},
-        onNextClick = {navController.navigate("threshold_4")},
+        onPreviousClick = { navController.navigate("threshold_2") },
+        onNextClick = { navController.navigate("threshold_4") },
         navController = navController,
         sharedViewModel = viewModel,
         content = {
-            TableContent( highlightRow = 3 )
+            TableContent(highlightRow = 3)
             Text(
                 text = stringResource(R.string.table_desc_3),
                 style = MaterialTheme.typography.bodyLarge,
@@ -220,8 +219,8 @@ fun ThresholdPage4(
         title = "Threshold of session length",
         description = stringResource(R.string.threshold),
         isNextEnabled = true,
-        onPreviousClick = {navController.navigate("threshold_3")},
-        onNextClick = {navController.navigate("content")},
+        onPreviousClick = { navController.navigate("threshold_3") },
+        onNextClick = { navController.navigate("content") },
         navController = navController,
         sharedViewModel = viewModel,
         content = {
@@ -293,8 +292,8 @@ fun ColorChangePage(
         title = "Color change",
         description = stringResource(R.string.color_change),
         isNextEnabled = viewModel.isColorTested,
-        onPreviousClick = {navController.navigate("content")},
-        onNextClick = {navController.navigate("message")},
+        onPreviousClick = { navController.navigate("content") },
+        onNextClick = { navController.navigate("message") },
         sharedViewModel = viewModel,
         navController = navController
     ) {
@@ -344,8 +343,8 @@ fun MessagePage(
         description = stringResource(R.string.toast_message_test),
         isNextEnabled = viewModel.isMessageTested,
 
-        onPreviousClick = {navController.navigate("color_change")},
-        onNextClick = {navController.navigate("animation")},
+        onPreviousClick = { navController.navigate("color_change") },
+        onNextClick = { navController.navigate("animation") },
         sharedViewModel = viewModel,
         navController = navController
     ) {
@@ -378,8 +377,8 @@ fun AnimationPage(
         description = stringResource(R.string.animation),
         isNextEnabled = viewModel.isAnimationTested,
 
-        onPreviousClick = {navController.navigate("message")},
-        onNextClick = {navController.navigate("sound")},
+        onPreviousClick = { navController.navigate("message") },
+        onNextClick = { navController.navigate("sound") },
         sharedViewModel = viewModel,
         navController = navController,
     ) {
@@ -420,8 +419,8 @@ fun SoundPage(
         title = "Sound",
         description = stringResource(R.string.play_sound),
         isNextEnabled = viewModel.isSoundTested,
-        onPreviousClick = {navController.navigate("animation")},
-        onNextClick = {navController.navigate("vibration")},
+        onPreviousClick = { navController.navigate("animation") },
+        onNextClick = { navController.navigate("vibration") },
         sharedViewModel = viewModel,
         navController = navController
     ) {
@@ -445,7 +444,7 @@ fun SoundPage(
                     Text("Phone is muted")
                 },
                 text = {
-                    Text(stringResource(R.string.sound_permission))
+                    Text("The current ringer mode is ${viewModel.checkSoundProfile()}. " + stringResource(R.string.sound_permission))
                 },
                 confirmButton = {
                     Button(
@@ -454,18 +453,6 @@ fun SoundPage(
                         Text("Confirm")
                     }
                 },
-                dismissButton = {
-                    Button(
-                        onClick = {
-                            viewModel.isSoundTested = true
-                            viewModel.saveSoundFrequency(viewModel.options[2])
-
-                            showDialog = false
-                        }
-                    ) {
-                        Text("Skip")
-                    }
-                }
             )
         }
         RadioButtonGroup(
@@ -491,7 +478,7 @@ fun VibrationPage(
         title = "Vibration",
         description = stringResource(R.string.play_vib),
         isNextEnabled = viewModel.isVibrationTested,
-        onPreviousClick = { navController.navigate("sound")},
+        onPreviousClick = { navController.navigate("sound") },
         onNextClick = { navController.navigate("review") },
         sharedViewModel = viewModel,
         navController = navController
@@ -516,7 +503,7 @@ fun VibrationPage(
                     Text("Vibration is disabled")
                 },
                 text = {
-                    Text(stringResource(R.string.vibration_permission))
+                    Text("The current ringer mode is ${viewModel.checkSoundProfile()}. " + stringResource(R.string.vibration_permission))
                 },
                 confirmButton = {
                     Button(
@@ -525,17 +512,6 @@ fun VibrationPage(
                         Text("Confirm")
                     }
                 },
-                dismissButton = {
-                    Button(
-                        onClick = {
-                            viewModel.isVibrationTested = true
-                            viewModel.saveVibrationFrequency(viewModel.options[2])
-                            showDialog = false
-                        }
-                    ) {
-                        Text("Skip")
-                    }
-                }
             )
         }
         RadioButtonGroup(
@@ -584,7 +560,7 @@ fun TableContent(
             percentage = "% above the duration"
         )
         // Table rows
-        tableData.forEachIndexed { index,(duration, percentage) ->
+        tableData.forEachIndexed { index, (duration, percentage) ->
             TableRow(
                 header = false,
                 duration = duration,
@@ -656,7 +632,7 @@ fun ArtIconWithText(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(vertical = 8.dp)
+        modifier = Modifier.padding(8.dp)
     ) {
         Image(
             painter = painter,

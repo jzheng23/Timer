@@ -52,6 +52,36 @@ fun HomeScreen(
                     .fillMaxSize()
                     .padding(paddingValues),
             ) {
+                if (showDialog) {
+                    AlertDialog(
+                        onDismissRequest = { showDialog = false },
+                        title = {
+                            Text("About the tutorial")
+                        },
+                        text = {
+                            Text(stringResource(R.string.tutorial_confirm))
+                        },
+                        confirmButton = {
+                            Button(
+                                onClick = {
+                                    showDialog = false
+                                    navController.navigate("intro")
+                                }
+                            ) {
+                                Text("I'm ready")
+                            }
+                        },
+                        dismissButton = {
+                            Button(
+                                onClick = {
+                                    showDialog = false
+                                }
+                            ) {
+                                Text("Not yet")
+                            }
+                        }
+                    )
+                }
                 Column(
                     verticalArrangement = Arrangement.Top,
                     horizontalAlignment = Alignment.Start,
@@ -60,36 +90,7 @@ fun HomeScreen(
                         .fillMaxSize()
                         .padding(defaultPadding * 2)
                 ) {
-                    if (showDialog) {
-                        AlertDialog(
-                            onDismissRequest = { showDialog = false },
-                            title = {
-                                Text("About the tutorial")
-                            },
-                            text = {
-                                Text(stringResource(R.string.tutorial_confirm))
-                            },
-                            confirmButton = {
-                                Button(
-                                    onClick = {
-                                        showDialog = false
-                                        navController.navigate("intro")
-                                    }
-                                ) {
-                                    Text("I'm ready")
-                                }
-                            },
-                            dismissButton = {
-                                Button(
-                                    onClick = {
-                                        showDialog = false
-                                    }
-                                ) {
-                                    Text("Not yet")
-                                }
-                            }
-                        )
-                    }
+
                     ButtonCard(
                         desc = "Open the tutorial page",
                         onAuthClick = { showDialog = true },
