@@ -312,7 +312,7 @@ fun ReviewCard(
     ) {
         Column(
             horizontalAlignment = Alignment.Start,
-            modifier = Modifier.padding(horizontal = defaultPadding, vertical = defaultPadding/2)
+            modifier = Modifier.padding(horizontal = defaultPadding * 1.5f, vertical = defaultPadding/2)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,

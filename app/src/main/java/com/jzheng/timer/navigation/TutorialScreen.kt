@@ -1,5 +1,7 @@
 package com.jzheng.timer.navigation
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -32,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -127,7 +130,7 @@ fun IntroPage(
     navController: NavController
 ) {
     TutorialPageTemplate(
-        title = "Threshold-based features",
+        title = "Threshold-based signals",
         description = stringResource(R.string.intro_features),
         isNextEnabled = true,
         onPreviousClick = { navController.navigate("home") },
@@ -253,8 +256,8 @@ fun ContentScreen(
     navController: NavController
 ) {
     TutorialPageTemplate(
-        title = "Noticeable features",
-        description = "You have set the threshold to ${viewModel.thresholdInMinute} minutes. When the session duration surpasses ${viewModel.thresholdInMinute} minutes, you will see the following features.",
+        title = "Attention signals",
+        description = "You have set the threshold to ${viewModel.thresholdInMinute} minutes. When the session duration surpasses ${viewModel.thresholdInMinute} minutes, you will see the following signals.",
         isNextEnabled = true,
         onPreviousClick = { navController.navigate("threshold_4") },
         onNextClick = { navController.navigate("color_change") },
@@ -454,7 +457,7 @@ fun SoundPage(
                     Text("Phone is muted")
                 },
                 text = {
-                    Text("The current ringer mode is ${viewModel.checkSoundProfile()}. " + stringResource(R.string.sound_permission))
+                    Text("${viewModel.checkSoundProfile()}. " + stringResource(R.string.sound_permission))
                 },
                 confirmButton = {
                     Button(
@@ -463,6 +466,15 @@ fun SoundPage(
                         Text("Confirm")
                     }
                 },
+                dismissButton = {
+                    Button(
+                        onClick = {
+                            viewModel.openVideo()
+                        }
+                    ) {
+                        Text("Show me how")
+                    }
+                }
             )
         }
         RadioButtonGroup(
@@ -513,7 +525,7 @@ fun VibrationPage(
                     Text("Vibration is disabled")
                 },
                 text = {
-                    Text("The current ringer mode is ${viewModel.checkSoundProfile()}. " + stringResource(R.string.vibration_permission))
+                    Text("${viewModel.checkSoundProfile()}. " + stringResource(R.string.vibration_permission))
                 },
                 confirmButton = {
                     Button(
@@ -522,6 +534,15 @@ fun VibrationPage(
                         Text("Confirm")
                     }
                 },
+                dismissButton = {
+                    Button(
+                        onClick = {
+                            viewModel.openVideo()
+                        }
+                    ) {
+                        Text("Show me how")
+                    }
+                }
             )
         }
         RadioButtonGroup(

@@ -2,8 +2,10 @@ package com.jzheng.timer.navigation
 
 import android.app.Application
 import android.content.Context
+import android.content.Intent
 import android.media.AudioManager
 import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Build
 import android.os.CombinedVibration
 import android.os.VibrationEffect
@@ -12,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -222,6 +225,16 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         if (weekCount < 3) {
             weekCount = 3
             dayCount = 1
+        }
+    }
+
+    fun openVideo() {
+        val url = context.getString(R.string.url_privacy_policy)
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            context.startActivity(intent)
+        } catch (e: Exception) {
+            // Handle the exception when no Activity can handle the Intent
         }
     }
 }
