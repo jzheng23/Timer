@@ -229,7 +229,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun openVideo() {
-        val url = context.getString(R.string.url_privacy_policy)
+        val url = context.getString(R.string.url_ringer_mode)
         try {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
             context.startActivity(intent)

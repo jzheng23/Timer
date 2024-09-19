@@ -1,5 +1,6 @@
 package com.jzheng.timer.navigation
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
@@ -71,7 +72,7 @@ fun TutorialPageTemplate(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
                     .fillMaxSize()
-                    .padding(defaultPadding*2),
+                    .padding(defaultPadding * 2),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 Column (
@@ -438,6 +439,8 @@ fun SoundPage(
         navController = navController
     ) {
         var showDialog by remember { mutableStateOf(false) }
+
+        val context = LocalContext.current
         ButtonCard(
             desc = "Play a sound",
             onAuthClick = {
@@ -461,18 +464,17 @@ fun SoundPage(
                 },
                 confirmButton = {
                     Button(
-                        onClick = { showDialog = false }
+                        onClick = {
+                            viewModel.openVideo()
+                            showDialog = false }
                     ) {
                         Text("Confirm")
                     }
                 },
                 dismissButton = {
-                    Button(
-                        onClick = {
-                            viewModel.openVideo()
-                        }
-                    ) {
+                    Button(onClick = { openMode(context) }) {
                         Text("Show me how")
+
                     }
                 }
             )
@@ -491,6 +493,19 @@ fun SoundPage(
     }
 }
 
+
+fun openMode(
+    context: Context
+){
+    val url = context.getString(R.string.url_ringer_mode)
+    try {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+        context.startActivity(intent)
+    } catch (e: Exception) {
+        // Handle the exception when no Activity can handle the Intent
+    }
+}
+
 @Composable
 fun VibrationPage(
     viewModel: SharedViewModel,
@@ -505,6 +520,7 @@ fun VibrationPage(
         sharedViewModel = viewModel,
         navController = navController
     ) {
+        val context = LocalContext.current
         var showDialog by remember { mutableStateOf(false) }
         ButtonCard(
             desc = "Play a vibration",
@@ -529,18 +545,17 @@ fun VibrationPage(
                 },
                 confirmButton = {
                     Button(
-                        onClick = { showDialog = false }
+                        onClick = {
+                            viewModel.openVideo()
+                            showDialog = false }
                     ) {
                         Text("Confirm")
                     }
                 },
                 dismissButton = {
-                    Button(
-                        onClick = {
-                            viewModel.openVideo()
-                        }
-                    ) {
+                    Button(onClick = { openMode(context) }) {
                         Text("Show me how")
+
                     }
                 }
             )
