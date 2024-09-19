@@ -95,7 +95,7 @@ fun HomeScreen(
                     .padding(defaultPadding * 2),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                Column (
+                Column(
                     modifier = Modifier
                         .fillMaxSize(),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -103,7 +103,7 @@ fun HomeScreen(
                     Text(
                         text = "Timer",
                         style = MaterialTheme.typography.headlineSmall,
-                        modifier = Modifier.padding(bottom = defaultPadding*2),
+                        modifier = Modifier.padding(bottom = defaultPadding * 2),
                         textAlign = TextAlign.Center
                     )
                     Card(
@@ -170,7 +170,7 @@ fun HomeScreen(
                     if (!viewModel.isConfirmed) {
                         Spacer(modifier = Modifier.height(defaultPadding))
                         Text(
-                            text = "You have completed Week 2. Please open the tutorial to continue." ,
+                            text = "You have completed Week 2. Please open the tutorial to continue.",
                             style = MaterialTheme.typography.bodyLarge
                         )
                         Spacer(modifier = Modifier.height(defaultPadding))

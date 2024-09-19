@@ -22,7 +22,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -75,7 +74,7 @@ fun TutorialPageTemplate(
                     .padding(defaultPadding * 2),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                Column (
+                Column(
                     modifier = Modifier
                         .fillMaxSize(),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -83,7 +82,7 @@ fun TutorialPageTemplate(
                     Text(
                         text = title,
                         style = MaterialTheme.typography.headlineSmall,
-                        modifier = Modifier.padding(bottom = defaultPadding*2),
+                        modifier = Modifier.padding(bottom = defaultPadding * 2),
                         textAlign = TextAlign.Center
                     )
                     Text(
@@ -265,7 +264,7 @@ fun ContentScreen(
         navController = navController,
         sharedViewModel = viewModel(),
         content = {
-            Column (
+            Column(
                 modifier = Modifier
                     .fillMaxSize(),
                 horizontalAlignment = Alignment.Start
@@ -466,7 +465,8 @@ fun SoundPage(
                     Button(
                         onClick = {
                             viewModel.openVideo()
-                            showDialog = false }
+                            showDialog = false
+                        }
                     ) {
                         Text("Confirm")
                     }
@@ -496,7 +496,7 @@ fun SoundPage(
 
 fun openMode(
     context: Context
-){
+) {
     val url = context.getString(R.string.url_ringer_mode)
     try {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
@@ -547,7 +547,8 @@ fun VibrationPage(
                     Button(
                         onClick = {
                             viewModel.openVideo()
-                            showDialog = false }
+                            showDialog = false
+                        }
                     ) {
                         Text("Confirm")
                     }

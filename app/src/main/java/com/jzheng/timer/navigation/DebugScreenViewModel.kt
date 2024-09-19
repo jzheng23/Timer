@@ -218,6 +218,7 @@ class DebugScreenViewModel(application: Application) : AndroidViewModel(applicat
         showNotification()
         showToast("Icon corner radius is set to $radius%.")
     }
+
     fun showToastMessage() {
         val minute = messageAtMinute.toIntOrNull() ?: 0
         MyPreferenceManager.setInt(
@@ -310,7 +311,8 @@ class DebugScreenViewModel(application: Application) : AndroidViewModel(applicat
 
 }
 
-class DebugScreenViewModelFactory(private val application: Application) : ViewModelProvider.Factory {
+class DebugScreenViewModelFactory(private val application: Application) :
+    ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(DebugScreenViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")

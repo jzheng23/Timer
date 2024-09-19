@@ -32,7 +32,7 @@ import com.jzheng.timer.ui.theme.TimerTheme
 @Composable
 fun DebugScreen(
     navController: NavHostController
-){
+) {
     TimerTheme {
         val systemUiController = rememberSystemUiController()
         val context = LocalContext.current
