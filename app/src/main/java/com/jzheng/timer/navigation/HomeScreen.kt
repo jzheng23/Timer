@@ -6,8 +6,10 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.util.Log
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,12 +17,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -32,6 +40,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -106,75 +116,30 @@ fun HomeScreen(
                         modifier = Modifier.padding(bottom = defaultPadding * 2),
                         textAlign = TextAlign.Center
                     )
-                    Card(
+
+                    Column(
+                        horizontalAlignment = Alignment.Start,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = defaultPadding / 2),
+                            .padding(vertical = defaultPadding)
+
                     ) {
-                        Column(
-                            horizontalAlignment = Alignment.Start,
+
+                        WeekRow(text = "Week 1", checkedItems = listOf(true, true, true, true, true, true, true))
+                        WeekRow(text = "Week 2", checkedItems = listOf(true, true, true, true, true, true, true))
+                        Button(
+                            onClick = { showDialog = true },
+                            enabled = !viewModel.isConfirmed,
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = defaultPadding * 2, vertical = defaultPadding)
-
+                                .fillMaxWidth(),
                         ) {
-                            Text(
-                                text = "Progress",
-                                style = MaterialTheme.typography.titleLarge
-                            )
-                            Row(
-                                verticalAlignment = Alignment.Bottom
-                            ) {
-                                val weekCount = viewModel.weekCount
-                                Text(
-                                    text = "Week: ",
-                                    style = MaterialTheme.typography.bodyLarge
-                                )
-                                Spacer(modifier = Modifier.width(defaultPadding))
-                                Text(
-                                    text = weekCount.toString(),
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Spacer(modifier = Modifier.width(defaultPadding / 2))
-                                Text(
-                                    text = "/3",
-                                    style = MaterialTheme.typography.bodyLarge
-                                )
-                            }
-                            Row(
-                                verticalAlignment = Alignment.Bottom
-                            ) {
-                                val dayCount = viewModel.dayCount
-                                Text(
-                                    text = "Day: ",
-                                    style = MaterialTheme.typography.bodyLarge
-                                )
-                                Spacer(modifier = Modifier.width(defaultPadding))
-                                Text(
-                                    text = dayCount.toString(),
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Spacer(modifier = Modifier.width(defaultPadding / 2))
-                                Text(
-                                    text = "/7",
-                                    style = MaterialTheme.typography.bodyLarge
-                                )
-                            }
-
-
+                            Text(text = "Tutorial")
                         }
+                        WeekRow(text = "Week 3", checkedItems = listOf(false, false, false, false, false, false, false))
 
                     }
-                    if (!viewModel.isConfirmed) {
-                        Spacer(modifier = Modifier.height(defaultPadding))
-                        Text(
-                            text = "You have completed Week 2. Please open the tutorial to continue.",
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                        Spacer(modifier = Modifier.height(defaultPadding))
-                    }
+
+
                     if (viewModel.isConfirmed) {
                         Button(
                             onClick = { navController.navigate("review") },
@@ -182,18 +147,14 @@ fun HomeScreen(
                         ) {
                             Text(text = "Settings")
                         }
-                    } else {
-                        Button(
-                            onClick = { showDialog = true },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(text = "Tutorial")
-                        }
                     }
 
-//                    Button(onClick = { navController.navigate("debug") }) {
-//                        Text(text = "Debug")
-//                    }
+                    Button(
+                        onClick = { navController.navigate("debug") },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(text = "Debug")
+                    }
 
                 }
 
@@ -230,7 +191,7 @@ fun LogoAndContact() {
             val versionName = getVersionName(context)
             Text(
                 text = stringResource(id = R.string.app_name) + " " + versionName,
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
             )
             Row {
                 Text("By", style = MaterialTheme.typography.bodyMedium)
@@ -289,3 +250,62 @@ fun getVersionName(context: Context): String {
         "Not Found"
     }
 }
+
+@Composable
+fun CircleWithCheck(isChecked: Boolean) {
+    Box(
+        modifier = Modifier
+            .size(32.dp) // Circle size
+            .clip(CircleShape) // Make the shape circular
+            .background(
+                if (isChecked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface), // Background color
+        contentAlignment = Alignment.Center
+    ) {
+        if (isChecked) {
+            Icon(
+                imageVector = Icons.Default.Check,
+                contentDescription = "Checked",
+                tint = Color.Black
+            )
+        }
+    }
+}
+
+
+@Composable
+fun WeekRow(
+    text: String,
+    checkedItems: List<Boolean>
+) {
+    Card (
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = defaultPadding)
+    ) {
+        Column (
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = defaultPadding)
+        ) {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyLarge
+            )
+            LazyRow(
+                horizontalArrangement = Arrangement.SpaceEvenly, // Space between circles
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp)
+            ) {
+                items(checkedItems.size) { index ->
+                    CircleWithCheck(isChecked = checkedItems[index])
+                }
+            }
+        }
+    }
+
+
+}
+
+
