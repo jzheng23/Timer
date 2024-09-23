@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -24,7 +23,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Done
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -40,13 +40,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -60,6 +60,7 @@ fun HomeScreen(
     navController: NavHostController,
     viewModel: SharedViewModel
 ) {
+    val isTester = false
     var showDialog by remember { mutableStateOf(false) }
     Scaffold { paddingValues ->
         Surface(
@@ -125,17 +126,33 @@ fun HomeScreen(
 
                     ) {
 
-                        WeekRow(text = "Week 1", checkedItems = listOf(true, true, true, true, true, true, true))
-                        WeekRow(text = "Week 2", checkedItems = listOf(true, true, true, true, true, true, true))
+                        WeekRow(
+                            text = "Week 1",
+                            checkedItems = listOf(2, 2, 2, 2, 2, 2, 2)
+                        )
+                        WeekRow(
+                            text = "Week 2",
+                            checkedItems = listOf(2, 2, 2, 2, 2, 2, 2)
+                        )
+//                        Button(
+//                            onClick = { showDialog = true },
+//                            enabled = true,
+//                            modifier = Modifier
+//                                .fillMaxWidth(),
+//                        ) {
+//                            Text(text = "Tutorial")
+//                        }
+                        WeekRow(
+                            text = "Week 3",
+                            isActive = true,
+                            checkedItems = listOf(1, 0, 0, 0, 0, 0, 0)
+                        )
                         Button(
-                            onClick = { showDialog = true },
-                            enabled = !viewModel.isConfirmed,
-                            modifier = Modifier
-                                .fillMaxWidth(),
+                            onClick = { navController.navigate("review") },
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(text = "Tutorial")
+                            Text("Settings")
                         }
-                        WeekRow(text = "Week 3", checkedItems = listOf(false, false, false, false, false, false, false))
 
                     }
 
@@ -149,12 +166,15 @@ fun HomeScreen(
                         }
                     }
 
-                    Button(
-                        onClick = { navController.navigate("debug") },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(text = "Debug")
+                    if (isTester) {
+                        Button(
+                            onClick = { navController.navigate("debug") },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(text = "Debug")
+                        }
                     }
+
 
                 }
 
@@ -252,20 +272,27 @@ fun getVersionName(context: Context): String {
 }
 
 @Composable
-fun CircleWithCheck(isChecked: Boolean) {
+fun CircleWithCheck(status: Int) {
     Box(
         modifier = Modifier
             .size(32.dp) // Circle size
-            .clip(CircleShape) // Make the shape circular
-            .background(
-                if (isChecked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface), // Background color
+            .clip(CircleShape)
+            .alpha((status + 1).toFloat() / 3f)// Make the shape circular
+            .background(MaterialTheme.colorScheme.primary),
         contentAlignment = Alignment.Center
     ) {
-        if (isChecked) {
+        if (status == 2) {
             Icon(
-                imageVector = Icons.Default.Check,
-                contentDescription = "Checked",
-                tint = Color.Black
+                imageVector = Icons.Default.Done,
+                contentDescription = "Completed",
+                tint = MaterialTheme.colorScheme.onPrimary
+            )
+        } else if (status == 1) {
+            Icon(
+                imageVector = Icons.Default.MoreVert,
+                contentDescription = "Ongoing",
+                tint = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.rotate(90f)
             )
         }
     }
@@ -275,14 +302,16 @@ fun CircleWithCheck(isChecked: Boolean) {
 @Composable
 fun WeekRow(
     text: String,
-    checkedItems: List<Boolean>
+    isActive: Boolean = true,
+    checkedItems: List<Int>
 ) {
-    Card (
+    Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = defaultPadding)
+            .alpha(if (isActive) 1f else 0.4f)
     ) {
-        Column (
+        Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
@@ -290,7 +319,7 @@ fun WeekRow(
         ) {
             Text(
                 text = text,
-                style = MaterialTheme.typography.bodyLarge
+                style = MaterialTheme.typography.titleMedium,
             )
             LazyRow(
                 horizontalArrangement = Arrangement.SpaceEvenly, // Space between circles
@@ -299,7 +328,7 @@ fun WeekRow(
                     .padding(8.dp)
             ) {
                 items(checkedItems.size) { index ->
-                    CircleWithCheck(isChecked = checkedItems[index])
+                    CircleWithCheck(status = checkedItems[index])
                 }
             }
         }
@@ -307,5 +336,4 @@ fun WeekRow(
 
 
 }
-
 
