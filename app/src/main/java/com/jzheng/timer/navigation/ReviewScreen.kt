@@ -176,7 +176,7 @@ fun ReviewScreen(
                 Button(
                     onClick = {
                         sharedViewModel.isConfirmed = true
-                        sharedViewModel.mockAddDay()
+                        sharedViewModel.dayCount++
                         navController.navigate("home")
                     },
                     modifier = Modifier.fillMaxWidth()

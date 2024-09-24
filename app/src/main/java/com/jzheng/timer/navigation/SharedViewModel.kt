@@ -49,8 +49,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     var soundFrequency by mutableStateOf(options[0])
     var vibrationFrequency by mutableStateOf(options[0])
 
-    var weekCount by mutableIntStateOf(2)
-    var dayCount by mutableIntStateOf(7)
+    var dayCount by mutableIntStateOf(14)
 
     var thresholdInMinute by mutableStateOf(
         MyPreferenceManager.getInt(
@@ -217,13 +216,6 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
             AudioManager.RINGER_MODE_VIBRATE -> "Phone is in vibrate mode"
             AudioManager.RINGER_MODE_NORMAL -> "Phone is in normal mode"
             else -> "Unknown mode"
-        }
-    }
-
-    fun mockAddDay() {
-        if (weekCount < 3) {
-            weekCount = 3
-            dayCount = 1
         }
     }
 

@@ -128,31 +128,42 @@ fun HomeScreen(
 
                         WeekRow(
                             text = "Week 1",
-                            checkedItems = listOf(2, 2, 2, 2, 2, 2, 2)
+                            checkedItems = generateWeekData(viewModel.dayCount, 0)
                         )
                         WeekRow(
                             text = "Week 2",
-                            checkedItems = listOf(2, 2, 2, 2, 2, 2, 2)
+                            isActive = viewModel.dayCount > 7,
+                            checkedItems = generateWeekData(viewModel.dayCount, 1)
                         )
-//                        Button(
-//                            onClick = { showDialog = true },
-//                            enabled = true,
-//                            modifier = Modifier
-//                                .fillMaxWidth(),
-//                        ) {
-//                            Text(text = "Tutorial")
-//                        }
+                        if (!viewModel.isConfirmed) {
+                            Button(
+                                onClick = { showDialog = true },
+                                enabled = viewModel.dayCount > 14,
+                                modifier = Modifier
+                                    .fillMaxWidth(),
+                            ) {
+                                Text(text = "Transition Tutorial")
+                            }
+                        }
                         WeekRow(
                             text = "Week 3",
-                            isActive = true,
-                            checkedItems = listOf(1, 0, 0, 0, 0, 0, 0)
+                            isActive = (viewModel.dayCount > 14) && (viewModel.isConfirmed),
+                            checkedItems = if (viewModel.isConfirmed) generateWeekData(viewModel.dayCount, 2) else listOf(0, 0, 0, 0, 0, 0, 0)
                         )
                         Button(
-                            onClick = { navController.navigate("review") },
+                            onClick = { viewModel.dayCount++ },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Settings")
+                            Text("Day++")
                         }
+                        Button(
+                            onClick = { viewModel.dayCount = 1 },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Reset Day")
+                        }
+
+
 
                     }
 
@@ -166,7 +177,7 @@ fun HomeScreen(
                         }
                     }
 
-                    if (isTester) {
+                    if (true) {
                         Button(
                             onClick = { navController.navigate("debug") },
                             modifier = Modifier.fillMaxWidth()
@@ -335,5 +346,20 @@ fun WeekRow(
     }
 
 
+}
+
+fun generateWeekData(dayCount: Int, weekOffset: Int): List<Int> {
+    val daysInWeek = 7
+    val currentWeekStart = weekOffset * daysInWeek + 1
+//    val currentWeekEnd = currentWeekStart + daysInWeek - 1
+
+    return List(daysInWeek) { dayIndex ->
+        val dayOfWeek = currentWeekStart + dayIndex
+        when {
+            dayOfWeek < dayCount -> 2  // Completed
+            dayOfWeek == dayCount -> 1 // Ongoing
+            else -> 0 // Not started
+        }
+    }
 }
 
