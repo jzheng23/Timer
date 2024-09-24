@@ -167,94 +167,25 @@ fun createIcon(): Bitmap {
     val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
 
-    val backgroundColor = Color.Transparent
-    val textColor = Color.White
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    paint.color = Color.White.toArgb()
+    paint.style = Paint.Style.STROKE
+    paint.strokeWidth = size * 0.05f
 
-    val backgroundPaint = Paint().apply {
-        isAntiAlias = true
-        color = backgroundColor.toArgb()
-        style = Paint.Style.FILL
-    }
-
-    val framePaint = Paint().apply {
-        isAntiAlias = true
-        color = textColor.toArgb()
-        style = Paint.Style.STROKE // Set to STROKE to draw only the outline
-        strokeWidth = size * 0.05f // Adjust the thickness of the circle
-    }
-
-    val radius = size * 0.45f
-    val circleX = size / 2f
-    val circleY = size / 2f
-
-    canvas.drawCircle(circleX, circleY, radius, backgroundPaint)
-
-
-    val path = Path()
+    // Draw rounded rectangle
     val rect = RectF(size * 0.05f, size * 0.05f, size * 0.95f, size * 0.95f)
     val cornerRadius = size * 0.3f
-//        path.addRoundRect(rect, cornerRadius, cornerRadius, Path.Direction.CW)
+    canvas.drawRoundRect(rect, cornerRadius, cornerRadius, paint)
 
-    path.moveTo(rect.centerX(), rect.top)
-// Add the right half of the top edge and the right-top corner
-    path.arcTo(
-        RectF(
-            rect.right - cornerRadius * 2,
-            rect.top,
-            rect.right,
-            rect.top + cornerRadius * 2
-        ), 270f, 90f
-    )
-// Add the right edge and bottom-right corner
-    path.arcTo(
-        RectF(
-            rect.right - cornerRadius * 2,
-            rect.bottom - cornerRadius * 2,
-            rect.right,
-            rect.bottom
-        ), 0f, 90f
-    )
-// Add the bottom edge and bottom-left corner
-    path.arcTo(
-        RectF(
-            rect.left,
-            rect.bottom - cornerRadius * 2,
-            rect.left + cornerRadius * 2,
-            rect.bottom
-        ), 90f, 90f
-    )
-// Add the left edge and top-left corner
-    path.arcTo(
-        RectF(
-            rect.left,
-            rect.top,
-            rect.left + cornerRadius * 2,
-            rect.top + cornerRadius * 2
-        ), 180f, 90f
-    )
-// Close the path by adding the left half of the top edge
-    path.lineTo(rect.centerX(), rect.top)
+    // Draw text
+    paint.style = Paint.Style.FILL
+    paint.textSize = size * 0.65f
+    paint.textAlign = Paint.Align.CENTER
+    paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
 
-    val pathMeasure = PathMeasure(path, false)
-    val pathLength = pathMeasure.length
-
-    val partialPath = Path()
-    pathMeasure.getSegment(0f, pathLength, partialPath, true)
-
-    canvas.drawPath(partialPath, framePaint)
-
-    val textPaint = Paint().apply {
-        isAntiAlias = true
-        color = textColor.toArgb()
-        textSize = size * 0.65f
-        textAlign = Paint.Align.CENTER
-        typeface =
-            Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD) // Make the text bold
-    }
     val textX = size / 2f
-    val textY = (size / 2f) - ((textPaint.descent() + textPaint.ascent()) / 2f)
-
-    canvas.drawText(99.toString(), textX, textY, textPaint)
+    val textY = size / 2f - (paint.descent() + paint.ascent()) / 2
+    canvas.drawText("99", textX, textY, paint)
 
     return bitmap
 }
