@@ -17,6 +17,7 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -60,6 +61,24 @@ class NotificationHelper(private val context: Context) {
     }
 
     fun showNotification(minutes: Int, colorMode: Boolean = false) {
+
+        val colorTheme = MyPreferenceManager.getString(
+            context,
+            context.getString(R.string.selected_color_theme),
+            context.getString(R.string.color_theme_AW)
+        )
+
+        Log.d("colorTheme", "colorTheme: $colorTheme")
+
+        val icon = if (colorTheme == "Rainbow") {
+            createRainbowIcon()
+        } else {
+            createIcon(
+                iconInt = minutes,
+                colorMode = colorMode
+            )
+        }
+
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(
                 createIcon(
@@ -137,13 +156,15 @@ class NotificationHelper(private val context: Context) {
         animationStage: Int,
         phases: Int
     ) {
+
+
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(
                 createIcon(
-                    minutes,
-                    animationStage,
-                    phases,
-                    true
+                    iconInt = minutes,
+                    animationStage = animationStage,
+                    totalAnimationStages = phases,
+                    colorMode = true
                 )
             )
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
@@ -188,7 +209,7 @@ class NotificationHelper(private val context: Context) {
                 }
 
                 context.getString(R.string.color_theme_WY) -> {
-                    calculateColor(numberIcon, Color.Transparent, Color(0xFFFFA500)  )
+                    calculateColor(numberIcon, Color.Transparent, Color(0xFFFFA500))
                 }
 
                 else -> {
@@ -304,6 +325,19 @@ class NotificationHelper(private val context: Context) {
         startColor: Color,
         endColor: Color = Color.Red,
     ): Color {
+        val thresholdInMinute =
+            MyPreferenceManager.getInt(context, context.getString(R.string.threshold_in_minute), 5)
+        val iconColor =  Color.Red
+        val iconColor2 = if (number < thresholdInMinute) startColor else endColor
+        Log.d("iconColor", "iconColor: $iconColor")
+        return iconColor
+    }
+
+    private fun calculateColor2(
+        number: Int,
+        startColor: Color,
+        endColor: Color = Color.Red,
+    ): Color {
         if (startColor == endColor) return startColor
         val upperLimit =
             MyPreferenceManager.getInt(context, context.getString(R.string.minute_of_color_change))
@@ -346,3 +380,46 @@ fun showMessage(context: Context, minutes: Int = 30) {
     ).show()
 }
 
+
+fun createRainbowIcon(): IconCompat {
+    val size = 192
+    val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    paint.style = Paint.Style.STROKE
+    paint.strokeWidth = size * 0.05f
+
+    // Create rainbow gradient
+    val colors = intArrayOf(
+        Color.Red.toArgb(),
+        Color(0xFFFF7F00).toArgb(), // Orange
+        Color.Yellow.toArgb(),
+        Color.Green.toArgb(),
+        Color.Blue.toArgb(),
+        Color(0xFF8B00FF).toArgb()  // Violet
+    )
+    val positions = floatArrayOf(0f, 0.2f, 0.4f, 0.6f, 0.8f, 1f)
+    val gradient = LinearGradient(
+        0f, 0f, size.toFloat(), size.toFloat(),
+        colors, positions, Shader.TileMode.CLAMP
+    )
+    paint.shader = gradient
+
+    // Draw rounded rectangle
+    val rect = RectF(size * 0.05f, size * 0.05f, size * 0.95f, size * 0.95f)
+    val cornerRadius = size * 0.3f
+    canvas.drawRoundRect(rect, cornerRadius, cornerRadius, paint)
+
+    // Draw text
+    paint.style = Paint.Style.FILL
+    paint.textSize = size * 0.65f
+    paint.textAlign = Paint.Align.CENTER
+    paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+
+    val textX = size / 2f
+    val textY = size / 2f - (paint.descent() + paint.ascent()) / 2
+    canvas.drawText("99", textX, textY, paint)
+
+    return IconCompat.createWithBitmap(bitmap)
+}

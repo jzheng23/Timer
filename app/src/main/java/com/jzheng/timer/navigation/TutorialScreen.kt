@@ -4,8 +4,10 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
@@ -47,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.graphics.drawable.IconCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.jzheng.timer.R
@@ -209,7 +212,7 @@ fun ThresholdPage(
         description = stringResource(R.string.threshold),
         isNextEnabled = true,
         onPreviousClick = { navController.navigate("intro") },
-        onNextClick = { navController.navigate("threshold_2") },
+        onNextClick = { navController.navigate("color_change") },
         navController = navController,
         sharedViewModel = viewModel,
         content = {
@@ -398,6 +401,19 @@ fun ColorChangePage(
                     viewModel.saveColorTheme(1)
                 }
                 viewModel.isYellowEnabled = it
+            },
+            isEnabled = viewModel.isColorEnabled
+        )
+        SwitchCard(
+            desc = "Use rainbow colors (for LGBTQ+)",
+            isChecked = viewModel.isRainbowEnabled && viewModel.isColorEnabled,
+            onCheckedChange = {
+                if (it) {
+                    viewModel.saveColorTheme(3)
+                } else {
+                    viewModel.saveColorTheme(1)
+                }
+                viewModel.isRainbowEnabled = it
             },
             isEnabled = viewModel.isColorEnabled
         )

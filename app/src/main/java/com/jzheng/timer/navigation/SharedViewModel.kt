@@ -44,6 +44,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
 
     var isColorEnabled by mutableStateOf(true)
     var isYellowEnabled by mutableStateOf(false)
+    var isRainbowEnabled by mutableStateOf(false)
     var messageFrequency by mutableStateOf(options[0])
     var animationFrequency by mutableStateOf(options[0])
     var soundFrequency by mutableStateOf(options[0])
@@ -102,6 +103,14 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
                     context,
                     themeKey,
                     context.getString(R.string.color_theme_WY)
+                )
+            }
+
+            3 -> {
+                MyPreferenceManager.setString(
+                    context,
+                    themeKey,
+                    "Rainbow"
                 )
             }
 
