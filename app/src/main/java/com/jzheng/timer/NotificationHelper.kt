@@ -8,10 +8,12 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathMeasure
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.os.Handler
 import android.os.Looper
@@ -228,7 +230,7 @@ class NotificationHelper(private val context: Context) {
         val path = Path()
         val rect = RectF(size * 0.05f, size * 0.05f, size * 0.95f, size * 0.95f)
         val cornerRadius = size * MyPreferenceManager
-            .getInt(context, context.getString(R.string.icon_corner_radius), 10) / 200f
+            .getInt(context, context.getString(R.string.icon_corner_radius), 60) / 200f
 //        path.addRoundRect(rect, cornerRadius, cornerRadius, Path.Direction.CW)
 
         path.moveTo(rect.centerX(), rect.top)
@@ -343,3 +345,4 @@ fun showMessage(context: Context, minutes: Int = 30) {
         Toast.LENGTH_LONG
     ).show()
 }
+

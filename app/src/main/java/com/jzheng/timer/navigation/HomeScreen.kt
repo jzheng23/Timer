@@ -150,20 +150,6 @@ fun HomeScreen(
                             isActive = (viewModel.dayCount > 14) && (viewModel.isConfirmed),
                             checkedItems = if (viewModel.isConfirmed) generateWeekData(viewModel.dayCount, 2) else listOf(0, 0, 0, 0, 0, 0, 0)
                         )
-                        Button(
-                            onClick = { viewModel.dayCount++ },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text("Day++")
-                        }
-                        Button(
-                            onClick = { viewModel.dayCount = 1 },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text("Reset Day")
-                        }
-
-
 
                     }
 
@@ -184,6 +170,18 @@ fun HomeScreen(
                         ) {
                             Text(text = "Debug")
                         }
+                    }
+                    Button(
+                        onClick = { viewModel.dayCount++ },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Day++")
+                    }
+                    Button(
+                        onClick = { viewModel.dayCount = 1 },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Reset Day")
                     }
 
 

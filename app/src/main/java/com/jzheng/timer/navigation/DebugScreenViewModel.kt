@@ -61,7 +61,7 @@ class DebugScreenViewModel(application: Application) : AndroidViewModel(applicat
         MyPreferenceManager.getInt(
             context,
             context.getString(R.string.icon_corner_radius),
-            15
+            60
         ).toString()
     )
 

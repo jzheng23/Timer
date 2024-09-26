@@ -5,8 +5,6 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.PathMeasure
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.net.Uri
@@ -147,15 +145,26 @@ fun IntroPage(
         navController = navController,
         sharedViewModel = viewModel(),
         content = {
+            Spacer(modifier = Modifier.height(8.dp))
             Image(
                 bitmap = createIcon().asImageBitmap(),
                 contentDescription = "Art icon",
                 modifier = Modifier.size(24.dp),
                 colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(MaterialTheme.colorScheme.onBackground)
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.height(defaultPadding*2))
             Text(
                 text = stringResource(R.string.intro_features_2),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Spacer(modifier = Modifier.height(defaultPadding*2))
+            Text(
+                text = stringResource(R.string.intro_features_3),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Spacer(modifier = Modifier.height(defaultPadding*2))
+            Text(
+                text = stringResource(R.string.intro_features_4),
                 style = MaterialTheme.typography.bodyLarge,
             )
         },
@@ -381,7 +390,7 @@ fun ColorChangePage(
         )
         SwitchCard(
             desc = "Use yellow instead of red (for color-blind)",
-            isChecked = viewModel.isYellowEnabled,
+            isChecked = viewModel.isYellowEnabled && viewModel.isColorEnabled,
             onCheckedChange = {
                 if (it) {
                     viewModel.saveColorTheme(2)
