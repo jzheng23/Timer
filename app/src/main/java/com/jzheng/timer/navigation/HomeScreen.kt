@@ -145,7 +145,7 @@ fun HomeScreen(
                                     Text(text = "Survey 1")
                                 }
                                 Button(
-                                    onClick = { viewModel.isTutorial1Completed = true },
+                                    onClick = { navController.navigate("tutorial1") },
                                     enabled = viewModel.isSurvey1Completed,
                                     modifier = Modifier
                                         .weight(1f)
@@ -167,7 +167,7 @@ fun HomeScreen(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Button(
-                                    onClick = { viewModel.isSurvey2Completed = true },
+                                    onClick = { navController.navigate("survey2") },
                                     enabled = viewModel.dayCount > 14 && !viewModel.isSurvey2Completed,
                                     modifier = Modifier
                                         .weight(1f)
@@ -197,9 +197,8 @@ fun HomeScreen(
                         if (!viewModel.isSurvey3Completed) {
                             Button(
                                 onClick = {
-                                    viewModel.isSurvey3Completed = true
-                                    navController.navigate("finish")
-                                          },
+                                    navController.navigate("survey3")
+                                },
                                 enabled = viewModel.dayCount > 21,
                                 modifier = Modifier
                                     .fillMaxWidth(),
@@ -248,7 +247,14 @@ fun HomeScreen(
                                     Text("Day++")
                                 }
                                 Button(
-                                    onClick = { viewModel.dayCount = 1 },
+                                    onClick = {
+                                        viewModel.dayCount = 1
+                                        viewModel.isSurvey1Completed = false
+                                        viewModel.isSurvey2Completed = false
+                                        viewModel.isSurvey3Completed = false
+                                        viewModel.isTutorial1Completed = false
+                                        viewModel.isConfirmed = false
+                                    },
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text("Reset Day")
@@ -412,7 +418,12 @@ fun WeekRow(
                     .padding(8.dp)
             ) {
                 items(checkedItems.size) { index ->
-                    CircleWithCheck(status = checkedItems[index])
+                    if (isActive) {
+                        CircleWithCheck(status = checkedItems[index])
+                    } else {
+                        CircleWithCheck(status = 0)
+                    }
+
                 }
             }
         }

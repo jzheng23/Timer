@@ -109,6 +109,24 @@ fun Navigation() {
                 navController = navController
             )
         }
+        fadeComposable("survey2") {
+            SurveyScreen2(
+                viewModel = sharedViewModel,
+                navController = navController
+            )
+        }
+        fadeComposable("survey3") {
+            SurveyScreen3(
+                viewModel = sharedViewModel,
+                navController = navController
+            )
+        }
+        fadeComposable("tutorial1") {
+            TutorialScreen1(
+                viewModel = sharedViewModel,
+                navController = navController
+            )
+        }
         fadeComposable("finish") {
             FinishScreen(
             )
