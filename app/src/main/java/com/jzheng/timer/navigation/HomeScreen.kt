@@ -60,7 +60,7 @@ fun HomeScreen(
     navController: NavHostController,
     viewModel: SharedViewModel
 ) {
-    val isTester = false
+//    val isTester = false
     var showDialog by remember { mutableStateOf(false) }
     Scaffold { paddingValues ->
         Surface(

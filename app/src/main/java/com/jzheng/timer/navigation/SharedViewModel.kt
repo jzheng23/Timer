@@ -200,6 +200,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         ringtone.play()
     }
 
+    @Suppress("DEPRECATION")
     fun testVibration() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val vibratorManager =
