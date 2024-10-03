@@ -41,6 +41,10 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     var isVibrationTested by mutableStateOf(false)
     var isAllTested by mutableStateOf(false)
     var isConfirmed by mutableStateOf(false)
+    var isTutorial1Completed by mutableStateOf(false)
+    var isSurvey1Completed by mutableStateOf(false)
+    var isSurvey2Completed by mutableStateOf(false)
+    var isSurvey3Completed by mutableStateOf(false)
 
     var isColorEnabled by mutableStateOf(true)
     var isYellowEnabled by mutableStateOf(false)
@@ -50,7 +54,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     var soundFrequency by mutableStateOf(options[0])
     var vibrationFrequency by mutableStateOf(options[0])
 
-    var dayCount by mutableIntStateOf(14)
+    var dayCount by mutableIntStateOf(1)
 
     var thresholdInMinute by mutableStateOf(
         MyPreferenceManager.getInt(
@@ -110,7 +114,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
                 MyPreferenceManager.setString(
                     context,
                     themeKey,
-                    "Rainbow"
+                    context.getString(R.string.rainbow)
                 )
             }
 

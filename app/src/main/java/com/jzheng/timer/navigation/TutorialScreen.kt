@@ -4,10 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RectF
-import android.graphics.Shader
 import android.graphics.Typeface
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
@@ -49,7 +47,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.graphics.drawable.IconCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.jzheng.timer.R
@@ -155,17 +152,17 @@ fun IntroPage(
                 modifier = Modifier.size(24.dp),
                 colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(MaterialTheme.colorScheme.onBackground)
             )
-            Spacer(modifier = Modifier.height(defaultPadding*2))
+            Spacer(modifier = Modifier.height(defaultPadding * 2))
             Text(
                 text = stringResource(R.string.intro_features_2),
                 style = MaterialTheme.typography.bodyLarge,
             )
-            Spacer(modifier = Modifier.height(defaultPadding*2))
+            Spacer(modifier = Modifier.height(defaultPadding * 2))
             Text(
                 text = stringResource(R.string.intro_features_3),
                 style = MaterialTheme.typography.bodyLarge,
             )
-            Spacer(modifier = Modifier.height(defaultPadding*2))
+            Spacer(modifier = Modifier.height(defaultPadding * 2))
             Text(
                 text = stringResource(R.string.intro_features_4),
                 style = MaterialTheme.typography.bodyLarge,
@@ -212,7 +209,7 @@ fun ThresholdPage(
         description = stringResource(R.string.threshold),
         isNextEnabled = true,
         onPreviousClick = { navController.navigate("intro") },
-        onNextClick = { navController.navigate("color_change") },
+        onNextClick = { navController.navigate("threshold_2") },
         navController = navController,
         sharedViewModel = viewModel,
         content = {
@@ -387,6 +384,8 @@ fun ColorChangePage(
                     viewModel.saveColorTheme(1)
                 } else {
                     viewModel.saveColorTheme(0)
+                    viewModel.isYellowEnabled = false
+                    viewModel.isRainbowEnabled = false
                 }
                 viewModel.isColorEnabled = it
             }
@@ -397,6 +396,7 @@ fun ColorChangePage(
             onCheckedChange = {
                 if (it) {
                     viewModel.saveColorTheme(2)
+                    viewModel.isRainbowEnabled = false
                 } else {
                     viewModel.saveColorTheme(1)
                 }
@@ -404,19 +404,20 @@ fun ColorChangePage(
             },
             isEnabled = viewModel.isColorEnabled
         )
-        SwitchCard(
-            desc = "Use rainbow colors (for LGBTQ+)",
-            isChecked = viewModel.isRainbowEnabled && viewModel.isColorEnabled,
-            onCheckedChange = {
-                if (it) {
-                    viewModel.saveColorTheme(3)
-                } else {
-                    viewModel.saveColorTheme(1)
-                }
-                viewModel.isRainbowEnabled = it
-            },
-            isEnabled = viewModel.isColorEnabled
-        )
+//        SwitchCard(
+//            desc = "Use rainbow colors (for LGBTQ+)",
+//            isChecked = viewModel.isRainbowEnabled && viewModel.isColorEnabled,
+//            onCheckedChange = {
+//                if (it) {
+//                    viewModel.saveColorTheme(3)
+//                    viewModel.isYellowEnabled = false
+//                } else {
+//                    viewModel.saveColorTheme(1)
+//                }
+//                viewModel.isRainbowEnabled = it
+//            },
+//            isEnabled = viewModel.isColorEnabled
+//        )
     }
 }
 

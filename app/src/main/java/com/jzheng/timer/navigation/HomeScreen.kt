@@ -130,27 +130,83 @@ fun HomeScreen(
                             text = "Week 1",
                             checkedItems = generateWeekData(viewModel.dayCount, 0)
                         )
+                        if (!viewModel.isTutorial1Completed) {
+                            Row(
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Button(
+                                    onClick = { navController.navigate("survey1") },
+                                    enabled = viewModel.dayCount > 7 && !viewModel.isSurvey1Completed,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .padding(end = 4.dp)
+                                ) {
+                                    Text(text = "Survey 1")
+                                }
+                                Button(
+                                    onClick = { viewModel.isTutorial1Completed = true },
+                                    enabled = viewModel.isSurvey1Completed,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .padding(start = 4.dp)
+                                ) {
+                                    Text(text = "Transition Tutorial 1")
+                                }
+                            }
+                        }
+
                         WeekRow(
                             text = "Week 2",
-                            isActive = viewModel.dayCount > 7,
+                            isActive = (viewModel.dayCount > 7) && (viewModel.isTutorial1Completed),
                             checkedItems = generateWeekData(viewModel.dayCount, 1)
                         )
                         if (!viewModel.isConfirmed) {
-                            Button(
-                                onClick = { showDialog = true },
-                                enabled = viewModel.dayCount > 14,
-                                modifier = Modifier
-                                    .fillMaxWidth(),
+                            Row(
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text(text = "Transition Tutorial")
+                                Button(
+                                    onClick = { viewModel.isSurvey2Completed = true },
+                                    enabled = viewModel.dayCount > 14 && !viewModel.isSurvey2Completed,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .padding(end = 4.dp),
+                                ) {
+                                    Text(text = "Survey 2")
+                                }
+                                Button(
+                                    onClick = { showDialog = true },
+                                    enabled = viewModel.isSurvey2Completed,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .padding(start = 4.dp),
+                                ) {
+                                    Text(text = "Transition Tutorial 2")
+                                }
                             }
                         }
                         WeekRow(
                             text = "Week 3",
                             isActive = (viewModel.dayCount > 14) && (viewModel.isConfirmed),
-                            checkedItems = if (viewModel.isConfirmed) generateWeekData(viewModel.dayCount, 2) else listOf(0, 0, 0, 0, 0, 0, 0)
+                            checkedItems = if (viewModel.isConfirmed) generateWeekData(
+                                viewModel.dayCount,
+                                2
+                            ) else listOf(0, 0, 0, 0, 0, 0, 0)
                         )
-
+                        if (!viewModel.isSurvey3Completed) {
+                            Button(
+                                onClick = {
+                                    viewModel.isSurvey3Completed = true
+                                    navController.navigate("finish")
+                                          },
+                                enabled = viewModel.dayCount > 21,
+                                modifier = Modifier
+                                    .fillMaxWidth(),
+                            ) {
+                                Text(text = "Survey 3")
+                            }
+                        }
                     }
 
 
@@ -164,24 +220,43 @@ fun HomeScreen(
                     }
 
                     if (true) {
-                        Button(
-                            onClick = { navController.navigate("debug") },
-                            modifier = Modifier.fillMaxWidth()
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = defaultPadding)
                         ) {
-                            Text(text = "Debug")
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(defaultPadding)
+                            ) {
+                                Text(
+                                    text = "Debug (only visible to testers)",
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                                Button(
+                                    onClick = { navController.navigate("debug") },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(text = "Debug")
+                                }
+                                Button(
+                                    onClick = { viewModel.dayCount++ },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text("Day++")
+                                }
+                                Button(
+                                    onClick = { viewModel.dayCount = 1 },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text("Reset Day")
+                                }
+                            }
+
                         }
-                    }
-                    Button(
-                        onClick = { viewModel.dayCount++ },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Day++")
-                    }
-                    Button(
-                        onClick = { viewModel.dayCount = 1 },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Reset Day")
+
                     }
 
 

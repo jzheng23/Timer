@@ -70,7 +70,7 @@ class NotificationHelper(private val context: Context) {
 
         Log.d("colorTheme", "colorTheme: $colorTheme")
 
-        val icon = if (colorTheme == "Rainbow") {
+        val icon = if (colorTheme == context.getString(R.string.rainbow)) {
             createRainbowIcon()
         } else {
             createIcon(
@@ -81,10 +81,7 @@ class NotificationHelper(private val context: Context) {
 
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(
-                createIcon(
-                    iconInt = minutes,
-                    colorMode = colorMode
-                )
+                icon
             )
             .setContentTitle("Time Passed")
             .setContentText("Minutes since unlocked: $minutes")
@@ -209,7 +206,7 @@ class NotificationHelper(private val context: Context) {
                 }
 
                 context.getString(R.string.color_theme_WY) -> {
-                    calculateColor(numberIcon, Color.Transparent, Color(0xFFFFA500))
+                    calculateColor(numberIcon, Color.White, Color(0xFFFFA500))
                 }
 
                 else -> {
@@ -327,38 +324,10 @@ class NotificationHelper(private val context: Context) {
     ): Color {
         val thresholdInMinute =
             MyPreferenceManager.getInt(context, context.getString(R.string.threshold_in_minute), 5)
-        val iconColor =  Color.Red
-        val iconColor2 = if (number < thresholdInMinute) startColor else endColor
+        val iconColor = if (number < thresholdInMinute) startColor else endColor
         Log.d("iconColor", "iconColor: $iconColor")
         return iconColor
     }
-
-    private fun calculateColor2(
-        number: Int,
-        startColor: Color,
-        endColor: Color = Color.Red,
-    ): Color {
-        if (startColor == endColor) return startColor
-        val upperLimit =
-            MyPreferenceManager.getInt(context, context.getString(R.string.minute_of_color_change))
-        // Ensure number is clamped between 0 and 30
-        val clampedNumber = number.coerceIn(0, upperLimit)
-
-        // Calculate the interpolation ratio based on the clamped number
-        val ratio = clampedNumber / upperLimit.toFloat()
-
-        // Blend the colors based on the interpolation ratio
-        return blendColors(startColor, endColor, ratio)
-    }
-
-    private fun blendColors(color1: Color, color2: Color, ratio: Float): Color {
-        val r = (color1.red * (1 - ratio) + color2.red * ratio).coerceIn(0f, 1f)
-        val g = (color1.green * (1 - ratio) + color2.green * ratio).coerceIn(0f, 1f)
-        val b = (color1.blue * (1 - ratio) + color2.blue * ratio).coerceIn(0f, 1f)
-        val a = (color1.alpha * (1 - ratio) + color2.alpha * ratio).coerceIn(0f, 1f)
-        return Color(r, g, b, a)
-    }
-
 
 }
 
@@ -396,8 +365,8 @@ fun createRainbowIcon(): IconCompat {
         Color(0xFFFF7F00).toArgb(), // Orange
         Color.Yellow.toArgb(),
         Color.Green.toArgb(),
-        Color.Blue.toArgb(),
-        Color(0xFF8B00FF).toArgb()  // Violet
+        Color(0xFFA6C0FF).toArgb(),
+        Color(0xFFC0A6FF).toArgb()  // Violet
     )
     val positions = floatArrayOf(0f, 0.2f, 0.4f, 0.6f, 0.8f, 1f)
     val gradient = LinearGradient(

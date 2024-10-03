@@ -45,6 +45,7 @@
     <string name="tutorial_confirm">This tutorial will take up to 10 minutes. You will experience several attention signals (i.e., color change, toast message, animation, sound, and vibration). Please find some place quiet before starting the tutorial. Are you ready?</string>
     <string name="url_privacy_policy">https://sites.google.com/umd.edu/awarefocus/privacy-policy</string>
     <string name="url_ringer_mode">https://www.youtube.com/watch?v=o9kYi-yYmmM</string>
+    <string name="rainbow">Rainbow</string>
 
 
 </resources>
