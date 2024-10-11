@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "572076436009",
+    "firebase_url": "https://timer-42ad2-default-rtdb.firebaseio.com",
+    "project_id": "timer-42ad2",
+    "storage_bucket": "timer-42ad2.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:572076436009:android:05edb10d4706c810850a38",
+        "android_client_info": {
+          "package_name": "com.jzheng.timer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC-DLbpUxNSFEoioGm_u89wwQYOePyNsso"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

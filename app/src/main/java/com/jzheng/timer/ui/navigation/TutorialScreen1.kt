@@ -1,4 +1,4 @@
-package com.jzheng.timer.navigation
+package com.jzheng.timer.ui.navigation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,16 +14,19 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.navigation.NavHostController
+import com.jzheng.timer.tools.MyPermissionManager
 import com.jzheng.timer.ui.defaultPadding
 import com.jzheng.timer.ui.theme.TimerTheme
 
 @Composable
-fun SurveyScreen1(
+fun TutorialScreen1(
     navController: NavHostController,
     viewModel: SharedViewModel
 ) {
+    val context = LocalContext.current
     TimerTheme {
         Scaffold { paddingValues ->
             Surface(
@@ -36,16 +39,23 @@ fun SurveyScreen1(
                     verticalArrangement = Arrangement.Center,
                 ){
                     Text(
-                        text = "Survey 1",
+                        text = "Tutorial 1",
                         style = MaterialTheme.typography.headlineMedium,
                         textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(defaultPadding))
+                    if (!viewModel.isNotificationEnabled) {
+                        Button(onClick = {
+                            MyPermissionManager.grantNotificationPermission(context)
+                        }) {
+                            Text("Notification Permission")
+                        }
+                    }
                     Button(onClick = {
-                        viewModel.isSurvey1Completed = true
+                        viewModel.isTutorial1Completed = true
                         navController.navigate("home")
                     }) {
-                        Text(text = "Submit")
+                        Text(text = "Complete")
                     }
                 }
 

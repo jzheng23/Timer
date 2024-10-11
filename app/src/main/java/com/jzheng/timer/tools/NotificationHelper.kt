@@ -1,4 +1,4 @@
-package com.jzheng.timer
+package com.jzheng.timer.tools
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -23,8 +23,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat
 import androidx.core.graphics.drawable.IconCompat
+import com.jzheng.timer.R
 import com.jzheng.timer.service.TimerService
-import com.jzheng.timer.tools.MyPreferenceManager
 
 class NotificationHelper(private val context: Context) {
     private val notificationManager =

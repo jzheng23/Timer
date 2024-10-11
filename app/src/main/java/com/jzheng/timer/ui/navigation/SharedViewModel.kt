@@ -1,4 +1,4 @@
-package com.jzheng.timer.navigation
+package com.jzheng.timer.ui.navigation
 
 import android.app.Application
 import android.content.Context
@@ -17,8 +17,9 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import com.jzheng.timer.NotificationHelper
+import com.jzheng.timer.tools.NotificationHelper
 import com.jzheng.timer.R
+import com.jzheng.timer.tools.MyPermissionManager
 import com.jzheng.timer.tools.MyPreferenceManager
 
 class SharedViewModel(application: Application) : AndroidViewModel(application) {
@@ -32,6 +33,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         "Every minute after the threshold",
         "Never/disabled"
     )
+
 
 
     var isColorTested by mutableStateOf(false)
@@ -53,6 +55,8 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     var animationFrequency by mutableStateOf(options[0])
     var soundFrequency by mutableStateOf(options[0])
     var vibrationFrequency by mutableStateOf(options[0])
+
+    var isNotificationEnabled by mutableStateOf(MyPermissionManager.checkNotificationPermission(context))
 
     var dayCount by mutableIntStateOf(1)
 

@@ -1,4 +1,4 @@
-package com.jzheng.timer.navigation
+package com.jzheng.timer.ui.navigation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

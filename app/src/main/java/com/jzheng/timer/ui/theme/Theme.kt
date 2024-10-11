@@ -1,12 +1,9 @@
 package com.jzheng.timer.ui.theme
 
 import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -99,7 +96,7 @@ fun TimerTheme(
     val view = LocalView.current
     val systemUiController = rememberSystemUiController()
     val context = LocalContext.current
-    val useDarkIcons = !com.jzheng.timer.isSystemInDarkTheme(context)
+    val useDarkIcons = !com.jzheng.timer.tools.isSystemInDarkTheme(context)
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window

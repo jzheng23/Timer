@@ -1,4 +1,4 @@
-package com.jzheng.timer.navigation
+package com.jzheng.timer.ui.navigation
 
 import android.app.Application
 import androidx.compose.animation.AnimatedContentScope
@@ -129,6 +129,11 @@ fun Navigation() {
         }
         fadeComposable("finish") {
             FinishScreen(
+            )
+        }
+        fadeComposable("login") {
+            LoginScreen(
+                navController = navController
             )
         }
     }

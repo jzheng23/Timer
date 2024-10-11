@@ -1,4 +1,4 @@
-package com.jzheng.timer.navigation
+package com.jzheng.timer.ui.navigation
 
 import android.app.Application
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
-import com.jzheng.timer.isSystemInDarkTheme
+import com.jzheng.timer.tools.isSystemInDarkTheme
 import com.jzheng.timer.ui.ButtonCard
 import com.jzheng.timer.ui.ComplexRadioGroup
 import com.jzheng.timer.ui.InputButtonCard

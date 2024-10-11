@@ -1,4 +1,4 @@
-package com.jzheng.timer.navigation
+package com.jzheng.timer.ui.navigation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -14,12 +15,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.NavHostController
 import com.jzheng.timer.ui.defaultPadding
 import com.jzheng.timer.ui.theme.TimerTheme
 
 @Composable
-fun FinishScreen() {
+fun SurveyScreen3(
+    navController: NavHostController,
+    viewModel: SharedViewModel
+) {
     TimerTheme {
         Scaffold { paddingValues ->
             Surface(
@@ -32,26 +36,21 @@ fun FinishScreen() {
                     verticalArrangement = Arrangement.Center,
                 ){
                     Text(
-                        text = "Congratulations!",
+                        text = "Survey 3",
                         style = MaterialTheme.typography.headlineMedium,
                         textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(defaultPadding))
-                    Text(
-                        text = "You've completed the study!",
-                        style = MaterialTheme.typography.headlineMedium,
-                        textAlign = TextAlign.Center
-                    )
+                    Button(onClick = {
+                        viewModel.isSurvey3Completed = true
+                        navController.navigate("finish")
+                    }) {
+                        Text(text = "Submit")
+                    }
                 }
 
             }
         }
 
     }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun FinishScreenPreview() {
-    FinishScreen()
 }

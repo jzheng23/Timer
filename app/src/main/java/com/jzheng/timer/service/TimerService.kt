@@ -5,9 +5,9 @@ import android.content.Intent
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
-import com.jzheng.timer.NotificationHelper
+import com.jzheng.timer.tools.NotificationHelper
 import com.jzheng.timer.R
-import com.jzheng.timer.showMessage
+import com.jzheng.timer.tools.showMessage
 import com.jzheng.timer.tools.MyPreferenceManager
 
 class TimerService : Service() {

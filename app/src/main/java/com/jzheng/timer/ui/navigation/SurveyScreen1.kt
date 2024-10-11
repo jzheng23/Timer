@@ -1,4 +1,4 @@
-package com.jzheng.timer.navigation
+package com.jzheng.timer.ui.navigation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,7 +20,7 @@ import com.jzheng.timer.ui.defaultPadding
 import com.jzheng.timer.ui.theme.TimerTheme
 
 @Composable
-fun SurveyScreen3(
+fun SurveyScreen1(
     navController: NavHostController,
     viewModel: SharedViewModel
 ) {
@@ -36,14 +36,14 @@ fun SurveyScreen3(
                     verticalArrangement = Arrangement.Center,
                 ){
                     Text(
-                        text = "Survey 3",
+                        text = "Survey 1",
                         style = MaterialTheme.typography.headlineMedium,
                         textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(defaultPadding))
                     Button(onClick = {
-                        viewModel.isSurvey3Completed = true
-                        navController.navigate("finish")
+                        viewModel.isSurvey1Completed = true
+                        navController.navigate("home")
                     }) {
                         Text(text = "Submit")
                     }

@@ -1,5 +1,6 @@
-package com.jzheng.timer.navigation
+package com.jzheng.timer.ui.navigation
 
+import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -28,6 +29,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -35,6 +37,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -50,6 +53,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.jzheng.timer.R
 import com.jzheng.timer.ui.defaultPadding
@@ -62,6 +66,18 @@ fun HomeScreen(
 ) {
 //    val isTester = false
     var showDialog by remember { mutableStateOf(false) }
+
+    val context2 = LocalContext.current.applicationContext as Application
+    val sharedPrefsViewModel: SharedPrefsViewModel = viewModel(
+        factory = SharedPrefsViewModelFactory(context2)
+    )
+
+    val userId by sharedPrefsViewModel.userId.observeAsState("")
+    val userAlias by sharedPrefsViewModel.userAlias.observeAsState("")
+    val isTester by sharedPrefsViewModel.isTester.observeAsState(false)
+    Log.d("userId home", "UID is $userId, and tester? $isTester")
+    if (userId == "") navController.navigate("login")
+
     Scaffold { paddingValues ->
         Surface(
             modifier = Modifier
@@ -399,7 +415,9 @@ fun WeekRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = defaultPadding)
-            .alpha(if (isActive) 1f else 0.4f)
+            .alpha(if (isActive) 1f else 0.4f),
+
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
