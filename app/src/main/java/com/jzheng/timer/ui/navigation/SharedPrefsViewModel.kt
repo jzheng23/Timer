@@ -8,17 +8,17 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.jzheng.timer.tools.MyPermissionManager
 
 class SharedPrefsViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val context = getApplication<Application>()
     private val sharedPreferences =
         application.getSharedPreferences("MySharedPrefs", Context.MODE_PRIVATE)
 
     // LiveData for UID
     private val _userId = MutableLiveData<String>()
     val userId: LiveData<String> = _userId
-
-    private val _userAlias = MutableLiveData<String>()
-    val userAlias: LiveData<String> = _userAlias
 
     // LiveData for isTester
     private val _isTester = MutableLiveData<Boolean>()
@@ -32,14 +32,22 @@ class SharedPrefsViewModel(application: Application) : AndroidViewModel(applicat
     private val _isDataCollecting = MutableLiveData<Boolean>()
     val isDataCollecting: LiveData<Boolean> = _isDataCollecting
 
+    private val _isNotificationEnabled = MutableLiveData<Boolean>()
+    val isNotificationEnabled: LiveData<Boolean> = _isNotificationEnabled
+
     private val preferenceChangeListener =
         SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             when (key) {
                 "UID" -> _userId.value = sharedPreferences.getString("UID", "")
-                "user_alias" -> _userAlias.value = sharedPreferences.getString("user_alias", "")
                 "is_tester" -> _isTester.value = sharedPreferences.getBoolean("is_tester", false)
                 "tutorial_finished" -> _isTutorialFinished.value =
                     sharedPreferences.getBoolean("tutorial_finished", false)
+
+                "notification_enabled" -> _isNotificationEnabled.value =
+                    sharedPreferences.getBoolean(
+                        "notification_enabled",
+                        false
+                    )
 
                 "collecting_data" -> _isDataCollecting.value =
                     sharedPreferences.getBoolean("collecting_data", false)
@@ -49,10 +57,10 @@ class SharedPrefsViewModel(application: Application) : AndroidViewModel(applicat
     init {
         // Initialize LiveData with current preferences values
         _userId.value = sharedPreferences.getString("UID", "")
-        _userAlias.value = sharedPreferences.getString("user_alias", "")
         _isTester.value = sharedPreferences.getBoolean("is_tester", false)
         _isTutorialFinished.value = sharedPreferences.getBoolean("tutorial_finished", false)
         _isDataCollecting.value = sharedPreferences.getBoolean("collecting_data", false)
+        _isNotificationEnabled.value = sharedPreferences.getBoolean("notification_enabled", MyPermissionManager.checkNotificationPermission(context))
 
         // Register the listener for changes
         sharedPreferences.registerOnSharedPreferenceChangeListener(preferenceChangeListener)

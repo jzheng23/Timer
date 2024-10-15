@@ -73,7 +73,6 @@ fun HomeScreen(
     )
 
     val userId by sharedPrefsViewModel.userId.observeAsState("")
-    val userAlias by sharedPrefsViewModel.userAlias.observeAsState("")
     val isTester by sharedPrefsViewModel.isTester.observeAsState(false)
     Log.d("userId home", "UID is $userId, and tester? $isTester")
     if (userId == "") navController.navigate("login")
@@ -125,11 +124,25 @@ fun HomeScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxSize(),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    horizontalAlignment = Alignment.Start
                 ) {
                     Text(
-                        text = "Timer",
+                        text = "Day " + viewModel.dayCountInWeek.toString(),
                         style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.padding(bottom = defaultPadding * 2),
+                        textAlign = TextAlign.Center
+                    )
+
+                    Text(
+                        text = "Week " + viewModel.weekCount.toString(),
+                        style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.padding(bottom = defaultPadding * 2),
+                        textAlign = TextAlign.Center
+                    )
+
+                    Text(
+                        text = viewModel.instructionText,
+                        style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.padding(bottom = defaultPadding * 2),
                         textAlign = TextAlign.Center
                     )
@@ -152,7 +165,10 @@ fun HomeScreen(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Button(
-                                    onClick = { navController.navigate("survey1") },
+                                    onClick = {
+                                        viewModel.isSurvey1Completed = true
+                                        navController.navigate("survey1")
+                                              },
                                     enabled = viewModel.dayCount > 7 && !viewModel.isSurvey1Completed,
                                     modifier = Modifier
                                         .weight(1f)
@@ -234,7 +250,7 @@ fun HomeScreen(
                         }
                     }
 
-                    if (true) {
+                    if (isTester) {
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -257,7 +273,7 @@ fun HomeScreen(
                                     Text(text = "Debug")
                                 }
                                 Button(
-                                    onClick = { viewModel.dayCount++ },
+                                    onClick = { if (viewModel.dayCount < 21) viewModel.dayCount++ },
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text("Day++")
@@ -464,4 +480,3 @@ fun generateWeekData(dayCount: Int, weekOffset: Int): List<Int> {
         }
     }
 }
-

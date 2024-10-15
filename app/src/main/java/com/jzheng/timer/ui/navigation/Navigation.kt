@@ -133,7 +133,8 @@ fun Navigation() {
         }
         fadeComposable("login") {
             LoginScreen(
-                navController = navController
+                navController = navController,
+                viewModel = sharedViewModel
             )
         }
     }

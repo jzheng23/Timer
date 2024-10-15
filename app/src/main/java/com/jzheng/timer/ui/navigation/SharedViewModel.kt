@@ -9,7 +9,9 @@ import android.net.Uri
 import android.os.Build
 import android.os.CombinedVibration
 import android.os.VibrationEffect
+import android.util.Log
 import android.widget.Toast
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -33,8 +35,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         "Every minute after the threshold",
         "Never/disabled"
     )
-
-
+    var survey1ConfirmCode by mutableStateOf("")
 
     var isColorTested by mutableStateOf(false)
     var isAnimationTested by mutableStateOf(false)
@@ -56,9 +57,30 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     var soundFrequency by mutableStateOf(options[0])
     var vibrationFrequency by mutableStateOf(options[0])
 
-    var isNotificationEnabled by mutableStateOf(MyPermissionManager.checkNotificationPermission(context))
-
     var dayCount by mutableIntStateOf(1)
+
+    val weekCount by derivedStateOf {
+        calculateWeek(dayCount)
+    }
+
+    val dayCountInWeek by derivedStateOf {
+        calculateDay(dayCount)
+    }
+
+    val instructionText by derivedStateOf {
+        val newText = when {
+            dayCount > 21 -> "Please complete Survey 3."
+            dayCount <= 21 && isConfirmed -> "Everything is set."
+            isSurvey2Completed -> "Please complete Tutorial 2."
+            dayCount > 14 -> "Please complete Survey 2."
+            dayCount <= 14 && isTutorial1Completed -> "Everything is set."
+            isSurvey1Completed -> "Please complete Tutorial 1."
+            dayCount > 7 -> "Please complete Survey 1."
+            else -> "Everything is set."
+        }
+        Log.d("InstructionText", "instructionText updated: $newText")
+        newText
+    }
 
     var thresholdInMinute by mutableStateOf(
         MyPreferenceManager.getInt(
@@ -85,6 +107,10 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
             context.getString(R.string.color_theme_WR),
         )
         notificationHelper.showNotification(99, true)
+    }
+
+    fun showStaticNotification() {
+        notificationHelper.showStaticNotification()
     }
 
     fun saveColorTheme(themeIndex: Int) {
@@ -245,6 +271,21 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         } catch (e: Exception) {
             // Handle the exception when no Activity can handle the Intent
         }
+    }
+
+
+    private fun calculateWeek(input: Int): Int {
+        return when (input) {
+            in 1..7 -> 1
+            in 8..14 -> 2
+            in 15..21 -> 3
+            else -> throw IllegalArgumentException("Input must be between 1 and 21")
+        }
+    }
+
+    private fun calculateDay(number: Int): Int {
+        val residual = number % 7
+        return if (residual == 0) 7 else residual
     }
 }
 

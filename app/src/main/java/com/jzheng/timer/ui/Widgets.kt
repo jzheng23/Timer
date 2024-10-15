@@ -26,6 +26,10 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -33,6 +37,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.CoroutineContext
 
 val defaultPadding = 6.dp
 val myModifier = Modifier.padding(horizontal = 0.dp, vertical = 0.dp)
@@ -385,4 +394,22 @@ fun ArrowCard(
             Spacer(modifier = Modifier.height(12.dp))
         }
     }
+}
+
+@Composable
+fun <T> usePollState(
+    context: CoroutineContext = Dispatchers.Default,
+    interval: Long = 1000L,
+    getter: () -> T,
+): MutableState<T> {
+    val mutableState = remember { mutableStateOf(getter()) }
+    LaunchedEffect(Unit) {
+        withContext(context) {
+            while (isActive) {
+                delay(interval)
+                mutableState.value = getter()
+            }
+        }
+    }
+    return mutableState
 }

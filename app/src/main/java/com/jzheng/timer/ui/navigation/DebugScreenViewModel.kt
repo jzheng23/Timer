@@ -234,7 +234,7 @@ class DebugScreenViewModel(application: Application) : AndroidViewModel(applicat
             val number = iconNumber.toIntOrNull() ?: 0
             notificationHelper.showNotification(number, true)
         } else {
-            MyPermissionManager.grantNotificationPermission(context)
+            MyPermissionManager.requestNotificationPermission(context)
         }
     }
 

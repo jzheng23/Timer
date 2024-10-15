@@ -32,15 +32,24 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.navigation.NavController
+import com.jzheng.timer.tools.MyPermissionManager
+import com.jzheng.timer.tools.NotificationHelper
 import com.jzheng.timer.ui.ArrowCard
 import com.jzheng.timer.ui.defaultPadding
+import com.jzheng.timer.ui.usePollState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(
-    navController: NavController
+    navController: NavController,
+    viewModel: SharedViewModel
 ) {
     var showDialog by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val notificationAllowed by usePollState {
+        MyPermissionManager.checkNotificationPermission(context)
+    }
+
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -62,13 +71,23 @@ fun LoginScreen(
                     verticalArrangement = Arrangement.Top,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    ArrowCard(
-                        title = "Login",
-                        desc = "Please login with the assigned user ID",
-                        onAuthClick = {
-                            showDialog = true
-                        }
-                    )
+                    if (!notificationAllowed) {
+                        ArrowCard(
+                            title = "Permission",
+                            desc = "Please grant notification permission to Timer",
+                            onAuthClick = {
+                                MyPermissionManager.requestNotificationPermission(context)
+                            }
+                        )
+                    } else {
+                        ArrowCard(
+                            title = "Login",
+                            desc = "Please login with the assigned user ID",
+                            onAuthClick = {
+                                showDialog = true
+                            }
+                        )
+                    }
                 }
                 if (showDialog) {
                     Dialog(
@@ -87,15 +106,10 @@ fun LoginScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 var userIdInput by remember { mutableStateOf("") }
-                                var userAliasInput by remember {
-                                    mutableStateOf("")
-                                }
-                                val context = LocalContext.current
                                 OutlinedTextField(
                                     value = userIdInput,
                                     onValueChange = {
                                         userIdInput = it
-//            MyPreferenceManager.setString(context, "UID", it)
                                     },
                                     label = { Text("User ID") },
                                     singleLine = true,
@@ -106,26 +120,14 @@ fun LoginScreen(
                                         contentDescription = "User ID"
                                     }
                                 )
-                                OutlinedTextField(
-                                    value = userAliasInput,
-                                    onValueChange = { userAliasInput = it },
-                                    label = { Text("Alias (optional)") },
-                                    singleLine = true,
-                                    keyboardOptions = KeyboardOptions(
-                                        imeAction = ImeAction.Done
-                                    ),
-                                    modifier = Modifier.semantics {
-                                        contentDescription = "Alias"
-                                    }
-                                )
                                 Button(
                                     onClick = {
                                         saveUserId(
                                             userIdInput,
-                                            userAliasInput,
                                             context
                                         )
                                         showDialog = false
+                                        viewModel.showStaticNotification()
                                         navController.navigate("home")
                                     },
                                     enabled = (userIdInput != ""),
@@ -147,7 +149,6 @@ fun LoginScreen(
 
 fun saveUserId(
     userId: String,
-    userAlias: String,
     context: Context
 ) {
     val userIdIsValidate: Boolean = validateUid(userId)
@@ -156,7 +157,6 @@ fun saveUserId(
         context.getSharedPreferences("MySharedPrefs", Context.MODE_PRIVATE)
     val editor = sharedPreferences.edit()
     editor.putString("UID", userId)
-        .putString("user_alias", userAlias)
         .putBoolean("UID_valid", userIdIsValidate)
         .putBoolean("is_tester", isTester)
         .apply()
