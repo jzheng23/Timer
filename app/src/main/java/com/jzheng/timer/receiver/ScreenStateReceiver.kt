@@ -14,6 +14,8 @@ class ScreenStateReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
         if (context == null || intent == null) return
         val serviceIntent = Intent(context, TimerService::class.java)
+        val userId = MyPreferenceManager.getString(context, "UID", "")
+        val uidValid = MyPreferenceManager.getBoolean(context, "UID_valid", false)
 
         val isScreenOn = when (intent.action) {
             Intent.ACTION_SCREEN_ON -> {
@@ -30,17 +32,31 @@ class ScreenStateReceiver : BroadcastReceiver() {
         context.startService(serviceIntent)
 
         // Save screen state to Firebase
-        saveScreenStateToFirebase(isScreenOn)
+        if (uidValid) {
+            ScreenEventTracker.saveScreenStateToFirebase(isScreenOn, userId)
+        }
+
     }
 
-    private fun saveScreenStateToFirebase(isScreenOn: Boolean) {
-        val database = FirebaseDatabase.getInstance()
-        val screenEventsRef = database.getReference("screen_events")
+}
 
-        val screenEvent = HashMap<String, Any>()
-        screenEvent["timestamp"] = ServerValue.TIMESTAMP
-        screenEvent["isScreenOn"] = isScreenOn
+object ScreenEventTracker {
+    private val database = FirebaseDatabase.getInstance()
+    private val screenEventsRef = database.getReference("screen_events")
+    private var lastScreenOnTime: Long? = null
 
-        screenEventsRef.push().setValue(screenEvent)
+    fun saveScreenStateToFirebase(isScreenOn: Boolean, userId: String) {
+        val currentTime = System.currentTimeMillis()
+
+        if (isScreenOn) {
+            lastScreenOnTime = currentTime
+        } else if (lastScreenOnTime != null) {
+            val screenEvent = HashMap<String, Any>()
+            screenEvent["startTime"] = lastScreenOnTime!!
+            screenEvent["endTime"] = currentTime
+
+            screenEventsRef.child(userId).push().setValue(screenEvent)
+            lastScreenOnTime = null
+        }
     }
 }
