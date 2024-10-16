@@ -44,6 +44,7 @@ object ScreenEventTracker {
     private val database = FirebaseDatabase.getInstance()
     private val screenEventsRef = database.getReference("screen_events")
     private var lastScreenOnTime: Long? = null
+    private val eventCountMap = mutableMapOf<String, Int>()
 
     fun saveScreenStateToFirebase(isScreenOn: Boolean, userId: String) {
         val currentTime = System.currentTimeMillis()
@@ -55,7 +56,12 @@ object ScreenEventTracker {
             screenEvent["startTime"] = lastScreenOnTime!!
             screenEvent["endTime"] = currentTime
 
-            screenEventsRef.child(userId).push().setValue(screenEvent)
+            // Get the current count for this user and increment it
+            val eventCount = eventCountMap.getOrDefault(userId, 0) + 1
+            eventCountMap[userId] = eventCount
+
+            // Use the event count as the key
+            screenEventsRef.child(userId).child(eventCount.toString()).setValue(screenEvent)
             lastScreenOnTime = null
         }
     }
