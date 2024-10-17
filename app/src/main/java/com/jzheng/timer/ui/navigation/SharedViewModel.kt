@@ -21,7 +21,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.jzheng.timer.tools.NotificationHelper
 import com.jzheng.timer.R
-import com.jzheng.timer.tools.MyPermissionManager
 import com.jzheng.timer.tools.MyPreferenceManager
 
 class SharedViewModel(application: Application) : AndroidViewModel(application) {
@@ -36,6 +35,8 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         "Never/disabled"
     )
     var survey1ConfirmCode by mutableStateOf("")
+    var survey1ConfirmCode2 by mutableStateOf("")
+    var survey1ConfirmCode3 by mutableStateOf("")
 
     var isColorTested by mutableStateOf(false)
     var isAnimationTested by mutableStateOf(false)
@@ -48,14 +49,6 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     var isSurvey1Completed by mutableStateOf(false)
     var isSurvey2Completed by mutableStateOf(false)
     var isSurvey3Completed by mutableStateOf(false)
-
-    var isColorEnabled by mutableStateOf(true)
-    var isYellowEnabled by mutableStateOf(false)
-    var isRainbowEnabled by mutableStateOf(false)
-    var messageFrequency by mutableStateOf(options[0])
-    var animationFrequency by mutableStateOf(options[0])
-    var soundFrequency by mutableStateOf(options[0])
-    var vibrationFrequency by mutableStateOf(options[0])
 
     var dayCount by mutableIntStateOf(1)
 
@@ -81,6 +74,13 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         Log.d("InstructionText", "instructionText updated: $newText")
         newText
     }
+
+    var isColorEnabled by mutableStateOf(true)
+    var isYellowEnabled by mutableStateOf(false)
+    var messageFrequency by mutableStateOf(options[0])
+    var animationFrequency by mutableStateOf(options[0])
+    var soundFrequency by mutableStateOf(options[0])
+    var vibrationFrequency by mutableStateOf(options[0])
 
     var thresholdInMinute by mutableStateOf(
         MyPreferenceManager.getInt(

@@ -166,7 +166,6 @@ fun HomeScreen(
                             ) {
                                 Button(
                                     onClick = {
-                                        viewModel.isSurvey1Completed = true
                                         navController.navigate("survey1")
                                               },
                                     enabled = viewModel.dayCount > 7 && !viewModel.isSurvey1Completed,

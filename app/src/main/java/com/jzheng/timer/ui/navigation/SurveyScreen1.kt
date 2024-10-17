@@ -22,11 +22,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
-import com.jzheng.timer.ui.defaultPadding
-import com.jzheng.timer.ui.theme.TimerTheme
 import com.jzheng.timer.R
 import com.jzheng.timer.ui.InputCard
+import com.jzheng.timer.ui.defaultPadding
+import com.jzheng.timer.ui.theme.TimerTheme
 
 @Composable
 fun SurveyScreen1(
@@ -41,17 +42,22 @@ fun SurveyScreen1(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues),
-            ){
+            ) {
                 Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(defaultPadding * 2),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
-                ){
+                ) {
                     Text(
                         text = stringResource(R.string.survey1_instruction),
-                        style = MaterialTheme.typography.bodyLarge,)
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
                     Text(
                         text = "Survey 1",
                         style = TextStyle(textDecoration = TextDecoration.Underline),
+                        fontSize = 18.sp,
                         textAlign = TextAlign.Center,
                         modifier = Modifier
                             .clickable {
@@ -71,10 +77,12 @@ fun SurveyScreen1(
                         label = ""
                     )
 
-                    val isValidInput = viewModel.survey1ConfirmCode.length == 9 && viewModel.survey1ConfirmCode.all { it.isDigit() }
+                    val isValidInput =
+                        viewModel.survey1ConfirmCode.length == 9 && viewModel.survey1ConfirmCode.all { it.isDigit() }
 
                     Button(
                         onClick = {
+                            viewModel.isSurvey1Completed = true
                             navController.navigate("home")
                         },
                         enabled = isValidInput

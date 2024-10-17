@@ -386,7 +386,6 @@ fun ColorChangePage(
                 } else {
                     viewModel.saveColorTheme(0)
                     viewModel.isYellowEnabled = false
-                    viewModel.isRainbowEnabled = false
                 }
                 viewModel.isColorEnabled = it
             }
@@ -397,7 +396,6 @@ fun ColorChangePage(
             onCheckedChange = {
                 if (it) {
                     viewModel.saveColorTheme(2)
-                    viewModel.isRainbowEnabled = false
                 } else {
                     viewModel.saveColorTheme(1)
                 }
@@ -763,7 +761,7 @@ fun ArtIconWithText(
             painter = painter,
             contentDescription = "Art icon",
             modifier = Modifier.size(24.dp),
-            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(MaterialTheme.colorScheme.onBackground)
+            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onBackground)
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(text = text)
