@@ -297,10 +297,10 @@ fun ThresholdPage4(
             Spacer(modifier = Modifier.height(10.dp))
             InputCard(
                 desc = "Set your threshold",
-                value = viewModel.thresholdInMinute,
+                value = viewModel.thresholdInMinute.toString(),
                 label = "The threshold (in minutes)",
                 onValueChange = {
-                    viewModel.thresholdInMinute = it
+                    viewModel.thresholdInMinute = it.toIntOrNull() ?: 0
                     viewModel.saveThresholdInMinute()
                 },
             )
@@ -379,29 +379,29 @@ fun ColorChangePage(
         )
         SwitchCard(
             desc = "Enable/disable the color change",
-            isChecked = viewModel.isColorEnabled,
+            isChecked = viewModel.isColorEnabled > 0,
             onCheckedChange = {
                 if (it) {
                     viewModel.saveColorTheme(1)
                 } else {
                     viewModel.saveColorTheme(0)
-                    viewModel.isYellowEnabled = false
+                    viewModel.isYellowEnabled = 0
                 }
-                viewModel.isColorEnabled = it
+                viewModel.isColorEnabled = it.compareTo(false)
             }
         )
         SwitchCard(
             desc = "Use yellow instead of red (for color-blind)",
-            isChecked = viewModel.isYellowEnabled && viewModel.isColorEnabled,
+            isChecked = (viewModel.isYellowEnabled * viewModel.isColorEnabled) > 0,
             onCheckedChange = {
                 if (it) {
                     viewModel.saveColorTheme(2)
                 } else {
                     viewModel.saveColorTheme(1)
                 }
-                viewModel.isYellowEnabled = it
+                viewModel.isYellowEnabled = it.compareTo(false)
             },
-            isEnabled = viewModel.isColorEnabled
+            isEnabled = viewModel.isColorEnabled > 0
         )
 //        SwitchCard(
 //            desc = "Use rainbow colors (for LGBTQ+)",
@@ -446,7 +446,7 @@ fun MessagePage(
         RadioButtonGroup(
             desc = "When to show the toast message?",
             options = viewModel.options,
-            selectedOption = viewModel.messageFrequency,
+            selectedOption = viewModel.options[viewModel.messageFrequency],
             onOptionSelected = {
                 viewModel.saveMessageFrequency(it)
             }
@@ -469,31 +469,34 @@ fun AnimationPage(
         sharedViewModel = viewModel,
         navController = navController,
     ) {
-        ButtonCard(
-            desc = "Play an animation",
-            onAuthClick = {
-                viewModel.testAnimation()
-                viewModel.isAnimationTested = true
-            },
-            buttonText = "Test"
-        )
-        RadioButtonGroup(
-            desc = "When to show the animation?",
-            options = viewModel.options,
-            selectedOption = viewModel.animationFrequency,
-            onOptionSelected = {
-                viewModel.saveAnimationFrequency(it)
-            }
-        )
-        RadioButtonGroup(
-            desc = "Which animation to show?",
-            options = listOf("Blinking", "Circling"),
-            selectedOption = viewModel.selectedAnimation,
-            isEnabled = (viewModel.animationFrequency != "Never/disabled"),
-            onOptionSelected = {
-                viewModel.saveSelectedAnimation(it)
-            }
-        )
+        with (viewModel) {
+            ButtonCard(
+                desc = "Play an animation",
+                onAuthClick = {
+                    testAnimation()
+                    isAnimationTested = true
+                },
+                buttonText = "Test"
+            )
+            RadioButtonGroup(
+                desc = "When to show the animation?",
+                options = options,
+                selectedOption = options[animationFrequency],
+                onOptionSelected = {
+                    saveAnimationFrequency(it)
+                }
+            )
+            RadioButtonGroup(
+                desc = "Which animation to show?",
+                options = listOf("Blinking", "Circling"),
+                selectedOption = options[selectedAnimation],
+                isEnabled = (animationFrequency != 0),
+                onOptionSelected = {
+                    saveSelectedAnimation(it)
+                }
+            )
+        }
+
     }
 }
 
@@ -557,7 +560,7 @@ fun SoundPage(
             desc = "When to play the sound?",
             options = viewModel.options,
             selectedOption = if (viewModel.checkRingerMode() == 2) {
-                viewModel.soundFrequency
+                viewModel.options[viewModel.soundFrequency]
             } else viewModel.options[2],
             isEnabled = (viewModel.checkRingerMode() == 2),
             onOptionSelected = {
@@ -639,7 +642,7 @@ fun VibrationPage(
             desc = "When to play the vibration?",
             options = viewModel.options,
             selectedOption = if (viewModel.checkRingerMode() != 0) {
-                viewModel.vibrationFrequency
+                viewModel.options[viewModel.vibrationFrequency]
             } else viewModel.options[2],
             isEnabled = (viewModel.checkRingerMode() != 0),
             onOptionSelected = {

@@ -31,8 +31,6 @@ fun ReviewScreen(
     sharedViewModel: SharedViewModel,
     navController: NavController
 ) {
-
-    val options = sharedViewModel.options
     sharedViewModel.isAllTested = true
     TimerTheme {
         Surface(
@@ -47,130 +45,131 @@ fun ReviewScreen(
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 Column {
-                    Text(
-                        text = "Settings review",
-                        style = MaterialTheme.typography.headlineSmall,
-                        modifier = Modifier.padding(bottom = 16.dp),
-                        textAlign = TextAlign.Center
-                    )
-                    Text(
-                        text = if (sharedViewModel.isConfirmed) stringResource(id = R.string.review_2) else stringResource(
-                            R.string.review
-                        ),
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                    ReviewCard(
-                        title = "Threshold",
-                        onAuthClick = { navController.navigate("threshold_4") }
-                    ) {
-                        InputCard(
-                            desc = "Set your threshold",
-                            value = sharedViewModel.thresholdInMinute,
-                            label = "The threshold (in minutes)",
-                            onValueChange = {
-                                sharedViewModel.thresholdInMinute = it
-                                sharedViewModel.saveThresholdInMinute()
-                            },
+                    with (sharedViewModel) {
+                        Text(
+                            text = "Settings review",
+                            style = MaterialTheme.typography.headlineSmall,
+                            modifier = Modifier.padding(bottom = 16.dp),
+                            textAlign = TextAlign.Center
                         )
-                    }
-                    ReviewCard(
-                        title = "Color change",
-                        onAuthClick = { navController.navigate("color_change") }
-                    ) {
-                        SwitchCard(
-                            desc = "Enable/disable the color change",
-                            isChecked = sharedViewModel.isColorEnabled,
-                            onCheckedChange = {
-                                if (it) {
-                                    sharedViewModel.saveColorTheme(1)
-                                } else {
-                                    sharedViewModel.saveColorTheme(0)
+                        Text(
+                            text = if (isConfirmed) stringResource(id = R.string.review_2) else stringResource(
+                                R.string.review
+                            ),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        ReviewCard(
+                            title = "Threshold",
+                            onAuthClick = { navController.navigate("threshold_4") }
+                        ) {
+                            InputCard(
+                                desc = "Set your threshold",
+                                value = thresholdInMinute.toString(),
+                                label = "The threshold (in minutes)",
+                                onValueChange = {
+                                    thresholdInMinute = it.toIntOrNull() ?: 0
+                                    saveThresholdInMinute()
+                                },
+                            )
+                        }
+                        ReviewCard(
+                            title = "Color change",
+                            onAuthClick = { navController.navigate("color_change") }
+                        ) {
+                            SwitchCard(
+                                desc = "Enable/disable the color change",
+                                isChecked = isColorEnabled > 0,
+                                onCheckedChange = {
+                                    if (it) {
+                                        saveColorTheme(1)
+                                    } else {
+                                       saveColorTheme(0)
+                                    }
+                                    isColorEnabled = it.compareTo(false)
                                 }
-                                sharedViewModel.isColorEnabled = it
-                            }
-                        )
-                        SwitchCard(
-                            desc = "Use yellow instead of red (for color-blind)",
-                            isChecked = sharedViewModel.isYellowEnabled,
-                            onCheckedChange = {
-                                if (it) {
-                                    sharedViewModel.saveColorTheme(2)
-                                } else {
-                                    sharedViewModel.saveColorTheme(1)
+                            )
+                            SwitchCard(
+                                desc = "Use yellow instead of red (for color-blind)",
+                                isChecked = isYellowEnabled > 0,
+                                onCheckedChange = {
+                                    if (it) {
+                                        saveColorTheme(2)
+                                    } else {
+                                        saveColorTheme(1)
+                                    }
+                                    isYellowEnabled = it.compareTo(false)
+                                },
+                                isEnabled = isColorEnabled > 0
+                            )
+                        }
+                        ReviewCard(
+                            title = "Toast message",
+                            onAuthClick = { navController.navigate("message") }
+                        ) {
+                            RadioButtonGroup(
+                                desc = "When to show the toast message?",
+                                options = options,
+                                selectedOption = sharedViewModel.options[sharedViewModel.messageFrequency],
+                                onOptionSelected = {
+                                    sharedViewModel.saveMessageFrequency(it)
                                 }
-                                sharedViewModel.isYellowEnabled = it
-                            },
-                            isEnabled = sharedViewModel.isColorEnabled
-                        )
+                            )
+                        }
+                        ReviewCard(
+                            title = "Animation",
+                            onAuthClick = { navController.navigate("animation") }
+                        ) {
+                            RadioButtonGroup(
+                                desc = "When to show the animation?",
+                                options = options,
+                                selectedOption = options[animationFrequency],
+                                onOptionSelected = {
+                                    saveAnimationFrequency(it)
+                                }
+                            )
+                            RadioButtonGroup(
+                                desc = "Which animation to show?",
+                                options = listOf("Blinking", "Circling"),
+                                selectedOption = options[selectedAnimation],
+                                isEnabled = (animationFrequency != 0),
+                                onOptionSelected = {
+                                    saveSelectedAnimation(it)
+                                }
+                            )
+                        }
+                        ReviewCard(
+                            title = "Sound",
+                            onAuthClick = { navController.navigate("sound") }
+                        ) {
+                            RadioButtonGroup(
+                                desc = "When to play the sound?",
+                                options = options,
+                                selectedOption = options[soundFrequency],
+                                isEnabled = (checkRingerMode() == 2),
+                                onOptionSelected = {
+                                    saveSoundFrequency(it)
+                                }
+                            )
+                        }
+                        ReviewCard(
+                            title = "Vibration",
+                            onAuthClick = { navController.navigate("vibration") }
+                        ) {
+                            RadioButtonGroup(
+                                desc = "When to play the vibration?",
+                                options = options,
+                                selectedOption = if (checkRingerMode() != 0) {
+                                    options[vibrationFrequency]
+                                } else options[2],
+                                isEnabled = (sharedViewModel.checkRingerMode() != 0),
+                                onOptionSelected = {
+                                    sharedViewModel.saveVibrationFrequency(it)
+                                }
+                            )
+                        }
                     }
-                    ReviewCard(
-                        title = "Toast message",
-                        onAuthClick = { navController.navigate("message") }
-                    ) {
-                        RadioButtonGroup(
-                            desc = "When to show the toast message?",
-                            options = options,
-                            selectedOption = sharedViewModel.messageFrequency,
-                            onOptionSelected = {
-                                sharedViewModel.saveMessageFrequency(it)
-                            }
-                        )
-                    }
-                    ReviewCard(
-                        title = "Animation",
-                        onAuthClick = { navController.navigate("animation") }
-                    ) {
-                        RadioButtonGroup(
-                            desc = "When to show the animation?",
-                            options = options,
-                            selectedOption = sharedViewModel.animationFrequency,
-                            onOptionSelected = {
-                                sharedViewModel.saveAnimationFrequency(it)
-                            }
-                        )
-                        RadioButtonGroup(
-                            desc = "Which animation to show?",
-                            options = listOf("Blinking", "Circling"),
-                            selectedOption = sharedViewModel.selectedAnimation,
-                            isEnabled = (sharedViewModel.animationFrequency != "Never/disabled"),
-                            onOptionSelected = {
-                                sharedViewModel.saveSelectedAnimation(it)
-                            }
-                        )
-                    }
-                    ReviewCard(
-                        title = "Sound",
-                        onAuthClick = { navController.navigate("sound") }
-                    ) {
-                        RadioButtonGroup(
-                            desc = "When to play the sound?",
-                            options = options,
-                            selectedOption = if (sharedViewModel.checkRingerMode() == 2) {
-                                sharedViewModel.soundFrequency
-                            } else options[2],
-                            isEnabled = (sharedViewModel.checkRingerMode() == 2),
-                            onOptionSelected = {
-                                sharedViewModel.saveSoundFrequency(it)
-                            }
-                        )
-                    }
-                    ReviewCard(
-                        title = "Vibration",
-                        onAuthClick = { navController.navigate("vibration") }
-                    ) {
-                        RadioButtonGroup(
-                            desc = "When to play the vibration?",
-                            options = options,
-                            selectedOption = if (sharedViewModel.checkRingerMode() != 0) {
-                                sharedViewModel.vibrationFrequency
-                            } else options[2],
-                            isEnabled = (sharedViewModel.checkRingerMode() != 0),
-                            onOptionSelected = {
-                                sharedViewModel.saveVibrationFrequency(it)
-                            }
-                        )
-                    }
+
                 }
 
                 Button(

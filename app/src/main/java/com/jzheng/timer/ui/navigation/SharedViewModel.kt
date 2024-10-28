@@ -75,30 +75,33 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         newText
     }
 
-    var isColorEnabled by mutableStateOf(true)
-    var isYellowEnabled by mutableStateOf(false)
-    var messageFrequency by mutableStateOf(options[0])
-    var animationFrequency by mutableStateOf(options[0])
-    var soundFrequency by mutableStateOf(options[0])
-    var vibrationFrequency by mutableStateOf(options[0])
+    var isColorEnabled by mutableIntStateOf(0)
+    var isYellowEnabled by mutableIntStateOf(0)
+    var messageFrequency by mutableIntStateOf(0)
+    var animationFrequency by mutableIntStateOf(0)
+    var soundFrequency by mutableIntStateOf(0)
+    var vibrationFrequency by mutableIntStateOf(0)
 
-    var thresholdInMinute by mutableStateOf(
+    var thresholdInMinute by mutableIntStateOf(
         MyPreferenceManager.getInt(
             context,
             context.getString(R.string.threshold_in_minute),
             5
-        ).toString()
+        )
     )
 
-    private val _selectedAnimation = mutableStateOf(
-        MyPreferenceManager.getString(
+    private val _selectedAnimation = mutableIntStateOf(
+        when (MyPreferenceManager.getString(
             context,
             context.getString(R.string.selected_animation),
             "Blinking"
-        )
+        )) {
+            "Blinking" -> 0
+            else -> 1
+        }
     )
-    val selectedAnimation: String
-        get() = _selectedAnimation.value
+    val selectedAnimation: Int
+        get() = _selectedAnimation.intValue
 
     fun testColor() {
         MyPreferenceManager.setString(
@@ -167,7 +170,10 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun saveSelectedAnimation(animation: String) {
-        _selectedAnimation.value = animation
+        _selectedAnimation.intValue = when (animation) {
+            "Blinking" -> 0
+            else -> 1
+        }
         MyPreferenceManager.setString(
             context,
             context.getString(R.string.selected_animation),
@@ -185,7 +191,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun saveMessageFrequency(selectedOption: String) {
-        messageFrequency = selectedOption
+        messageFrequency = getOptionIndex(selectedOption)
         MyPreferenceManager.setString(
             context,
             context.getString(R.string.toast_setting),
@@ -194,7 +200,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun saveAnimationFrequency(selectedOption: String) {
-        animationFrequency = selectedOption
+        animationFrequency = getOptionIndex(selectedOption)
         MyPreferenceManager.setString(
             context,
             context.getString(R.string.animation_setting),
@@ -203,7 +209,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun saveSoundFrequency(selectedOption: String) {
-        soundFrequency = selectedOption
+        soundFrequency = getOptionIndex(selectedOption)
         MyPreferenceManager.setString(
             context,
             context.getString(R.string.sound_setting),
@@ -212,7 +218,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun saveVibrationFrequency(selectedOption: String) {
-        vibrationFrequency = selectedOption
+        vibrationFrequency = getOptionIndex(selectedOption)
         MyPreferenceManager.setString(
             context,
             context.getString(R.string.vibration_setting),
@@ -246,7 +252,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun saveThresholdInMinute() {
-        val minutes = thresholdInMinute.toIntOrNull() ?: 0
+        val minutes = thresholdInMinute
         MyPreferenceManager.setInt(
             context,
             context.getString(R.string.threshold_in_minute),
@@ -286,6 +292,15 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     private fun calculateDay(number: Int): Int {
         val residual = number % 7
         return if (residual == 0) 7 else residual
+    }
+
+    fun getOptionIndex(selectedOption: String): Int {
+        return when (selectedOption) {
+            options[0] -> 0
+            options[1] -> 1
+            options[2] -> 2
+            else -> 0
+        }
     }
 }
 
