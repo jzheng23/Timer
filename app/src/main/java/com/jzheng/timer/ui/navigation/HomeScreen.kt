@@ -272,7 +272,7 @@ fun HomeScreen(
                                     Text(text = "Debug")
                                 }
                                 Button(
-                                    onClick = { if (viewModel.dayCount < 21) viewModel.dayCount++ },
+                                    onClick = { if (viewModel.dayCount < 22) viewModel.dayCount++ },
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text("Day++")

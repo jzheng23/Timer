@@ -90,7 +90,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         )
     )
 
-    private val _selectedAnimation = mutableIntStateOf(
+    var selectedAnimation = mutableIntStateOf(
         when (MyPreferenceManager.getString(
             context,
             context.getString(R.string.selected_animation),
@@ -100,8 +100,6 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
             else -> 1
         }
     )
-    val selectedAnimation: Int
-        get() = _selectedAnimation.intValue
 
     fun testColor() {
         MyPreferenceManager.setString(
@@ -170,7 +168,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun saveSelectedAnimation(animation: String) {
-        _selectedAnimation.intValue = when (animation) {
+        selectedAnimation.intValue = when (animation) {
             "Blinking" -> 0
             else -> 1
         }
@@ -284,7 +282,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         return when (input) {
             in 1..7 -> 1
             in 8..14 -> 2
-            in 15..21 -> 3
+            in 15..22 -> 3
             else -> throw IllegalArgumentException("Input must be between 1 and 21")
         }
     }
@@ -294,7 +292,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         return if (residual == 0) 7 else residual
     }
 
-    fun getOptionIndex(selectedOption: String): Int {
+    private fun getOptionIndex(selectedOption: String): Int {
         return when (selectedOption) {
             options[0] -> 0
             options[1] -> 1

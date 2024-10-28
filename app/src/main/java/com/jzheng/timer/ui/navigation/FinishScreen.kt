@@ -38,7 +38,7 @@ fun FinishScreen() {
                     )
                     Spacer(modifier = Modifier.height(defaultPadding))
                     Text(
-                        text = "You've completed the study!",
+                        text = "You've completed the study! Please don't uninstall the app until you get the payment.",
                         style = MaterialTheme.typography.headlineMedium,
                         textAlign = TextAlign.Center
                     )
