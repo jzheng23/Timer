@@ -21,12 +21,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.jzheng.timer.tools.NotificationHelper
 import com.jzheng.timer.R
+import com.jzheng.timer.data.SettingsChangeLogger
 import com.jzheng.timer.tools.MyPreferenceManager
+import kotlin.reflect.KProperty
 
 class SharedViewModel(application: Application) : AndroidViewModel(application) {
 
     private val context = getApplication<Application>()
     private val notificationHelper = NotificationHelper(getApplication())
+    private val userId = MyPreferenceManager.getString(context, "UID", "")
+    private val uidValid = MyPreferenceManager.getBoolean(context, "UID_valid", false)
 
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     val options = listOf(
@@ -74,15 +78,24 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         Log.d("InstructionText", "instructionText updated: $newText")
         newText
     }
+    private fun createState(
+        settingName: String,
+        initialValue: Int
+    ) = if (uidValid) {
+        ObservedMutableIntState(userId, settingName, initialValue)
+    } else {
+        RegularMutableIntState(initialValue)
+    }
 
-    var isColorEnabled by mutableIntStateOf(0)
-    var isYellowEnabled by mutableIntStateOf(0)
-    var messageFrequency by mutableIntStateOf(0)
-    var animationFrequency by mutableIntStateOf(0)
-    var soundFrequency by mutableIntStateOf(0)
-    var vibrationFrequency by mutableIntStateOf(0)
+    var isColorEnabled by createState("isColorEnabled", 0)
+    var isYellowEnabled by createState("isYellowEnabled", 0)
+    var messageFrequency by createState("messageFrequency", 0)
+    var animationFrequency by createState("animationFrequency", 0)
+    var soundFrequency by createState("soundFrequency", 0)
+    var vibrationFrequency by createState("vibrationFrequency", 0)
 
-    var thresholdInMinute by mutableIntStateOf(
+    var thresholdInMinute by createState(
+        "thresholdInMinute",
         MyPreferenceManager.getInt(
             context,
             context.getString(R.string.threshold_in_minute),
@@ -90,7 +103,8 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         )
     )
 
-    var selectedAnimation = mutableIntStateOf(
+    var selectedAnimation by createState(
+        "selectedAnimation",
         when (MyPreferenceManager.getString(
             context,
             context.getString(R.string.selected_animation),
@@ -168,7 +182,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun saveSelectedAnimation(animation: String) {
-        selectedAnimation.intValue = when (animation) {
+        selectedAnimation = when (animation) {
             "Blinking" -> 0
             else -> 1
         }
@@ -310,5 +324,41 @@ class SharedViewModelFactory(private val application: Application) :
             return SharedViewModel(application) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
+    }
+}
+
+interface IntStateDelegate {
+    operator fun getValue(thisRef: Any?, property: KProperty<*>): Int
+    operator fun setValue(thisRef: Any?, property: KProperty<*>, value: Int)
+}
+
+class ObservedMutableIntState(
+    private val userId: String,
+    private val settingName: String,
+    initialValue: Int
+) : IntStateDelegate {
+    private val state = mutableIntStateOf(initialValue)
+
+    override operator fun getValue(thisRef: Any?, property: KProperty<*>): Int {
+        return state.intValue
+    }
+
+    override operator fun setValue(thisRef: Any?, property: KProperty<*>, value: Int) {
+        if (state.intValue != value) {
+            state.intValue = value
+            SettingsChangeLogger.logSettingChange(userId, settingName, value)
+        }
+    }
+}
+
+class RegularMutableIntState(initialValue: Int) : IntStateDelegate {
+    private val state = mutableIntStateOf(initialValue)
+
+    override operator fun getValue(thisRef: Any?, property: KProperty<*>): Int {
+        return state.intValue
+    }
+
+    override operator fun setValue(thisRef: Any?, property: KProperty<*>, value: Int) {
+        state.intValue = value
     }
 }
