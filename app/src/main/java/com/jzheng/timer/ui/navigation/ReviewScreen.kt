@@ -131,7 +131,7 @@ fun ReviewScreen(
                             RadioButtonGroup(
                                 desc = "Which animation to show?",
                                 options = listOf("Blinking", "Circling"),
-                                selectedOption = if (selectedAnimation.intValue == 0) "Blinking" else "Circling",
+                                selectedOption = if (selectedAnimation == 0) "Blinking" else "Circling",
                                 isEnabled = (animationFrequency != 2),
                                 onOptionSelected = {
                                     saveSelectedAnimation(it)

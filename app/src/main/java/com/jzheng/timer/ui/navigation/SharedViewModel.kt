@@ -347,6 +347,7 @@ class ObservedMutableIntState(
         if (state.intValue != value) {
             state.intValue = value
             SettingsChangeLogger.logSettingChange(userId, settingName, value)
+
         }
     }
 }

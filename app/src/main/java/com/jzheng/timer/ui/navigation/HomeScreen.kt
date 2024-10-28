@@ -290,6 +290,12 @@ fun HomeScreen(
                                 ) {
                                     Text("Reset Day")
                                 }
+                                Button(
+                                    onClick = { navController.navigate("review") },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(text = "Settings")
+                                }
                             }
 
                         }
