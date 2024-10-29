@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -28,11 +29,15 @@ import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -67,7 +72,7 @@ fun ButtonCard(
 }
 
 @Composable
-fun InputCard(
+fun InputCardBackUp(
     desc: String,
     value: String,
     label: String,
@@ -91,6 +96,51 @@ fun InputCard(
                 .weight(1f),
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+        )
+    }
+}
+
+@Composable
+fun InputCard(
+    desc: String,
+    value: String,
+    label: String,
+    onValueChange: (String) -> Unit,
+) {
+    var temporaryValue by remember { mutableStateOf(value) }
+    val focusManager = LocalFocusManager.current
+
+    LaunchedEffect(value) {
+        temporaryValue = value
+    }
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = myModifier
+    ) {
+        Text(
+            text = desc,
+            fontSize = 14.sp,
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        TextField(
+            value = temporaryValue,
+            onValueChange = { temporaryValue = it },
+            label = { Text(label) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Number,
+                imeAction = ImeAction.Done
+            ),
+            keyboardActions = KeyboardActions(
+                onDone = {
+                    onValueChange(temporaryValue)
+                    focusManager.clearFocus() // This will hide the keyboard
+                }
+            )
         )
     }
 }
