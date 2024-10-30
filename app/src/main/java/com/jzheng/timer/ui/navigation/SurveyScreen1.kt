@@ -1,91 +1,123 @@
 package com.jzheng.timer.ui.navigation
 
-import android.content.Intent
-import android.net.Uri
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.jzheng.timer.R
-import com.jzheng.timer.ui.InputCard
+import com.jzheng.timer.data.SurveyQuestion
 import com.jzheng.timer.ui.defaultPadding
 import com.jzheng.timer.ui.theme.TimerTheme
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun SurveyScreen1(
     navController: NavHostController,
-    viewModel: SharedViewModel
+//    viewModel: SharedViewModel
 ) {
-    val url = stringResource(id = R.string.url_survey1)
-    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    val questions = remember {
+        mutableStateListOf(
+            *listOf(
+                "I was free to decide how I wanted to control my phone usage.",
+                "I could control my phone usage in my own way.",
+                "The choices I made while controlling my phone usage influenced what happened.",
+                "I only control my phone usage because I have to.",
+                "I control my phone usage because other people want me to.",
+                "I will feel guilty if I don't control my phone usage."
+            ).mapIndexed { index, text ->
+                SurveyQuestion(text, isExpanded = index == 0)
+            }.toTypedArray()
+        )
+    }
     TimerTheme {
         Scaffold { paddingValues ->
             Surface(
                 modifier = Modifier
                     .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
                     .padding(paddingValues),
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(defaultPadding * 2),
+                        .padding(horizontal = defaultPadding * 2, vertical = defaultPadding / 2),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
+                    verticalArrangement = Arrangement.Top,
                 ) {
                     Text(
-                        text = stringResource(R.string.survey1_instruction),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                    Text(
-                        text = "Survey 1",
-                        style = TextStyle(textDecoration = TextDecoration.Underline),
-                        fontSize = 18.sp,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .clickable {
-                                try {
-                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                                    context.startActivity(intent)
-                                } catch (e: Exception) {
-                                    // Handle the exception when no Activity can handle the Intent
-                                }
-                            }
-                    )
-                    Spacer(modifier = Modifier.height(defaultPadding))
-                    InputCard(
-                        desc = "Confirmation code",
-                        value = viewModel.survey1ConfirmCode,
-                        onValueChange = { viewModel.survey1ConfirmCode = it },
-                        label = ""
+                        text = stringResource(R.string.instruction_survey2),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(bottom = defaultPadding * 2)
                     )
 
-                    val isValidInput =
-                        viewModel.survey1ConfirmCode.length == 9 && viewModel.survey1ConfirmCode.all { it.isDigit() }
+                    questions.forEachIndexed { index, question ->
+                        ExpandableSurveyQuestion(
+                            question = question,
+                            onExpandToggle = {
+                                questions[index] = question.copy(isExpanded = !question.isExpanded)
+                            },
+                            onOptionSelected = { option ->
+                                // Collapse current question
+                                questions[index] = question.copy(
+                                    selectedOption = option
+                                )
+
+                                coroutineScope.launch {
+                                    delay(500) // 500ms = half second
+                                    questions[index] = questions[index].copy(isExpanded = false)
+
+                                    // Expand next question if available
+                                    if (index < questions.size - 1) {
+                                        questions[index + 1] = questions[index + 1].copy(isExpanded = true)
+                                    }
+                                }
+                            },
+                            showDivider = index < questions.size - 1
+                        )
+                    }
+
 
                     Button(
                         onClick = {
-                            viewModel.isSurvey1Completed = true
+//                            viewModel.isSurvey1Completed = true
                             navController.navigate("home")
                         },
-                        enabled = isValidInput
                     ) {
                         Text(text = "Confirm")
                     }
@@ -93,6 +125,93 @@ fun SurveyScreen1(
 
             }
         }
-
     }
 }
+
+@Composable
+fun ExpandableSurveyQuestion(
+    question: SurveyQuestion,
+    onExpandToggle: () -> Unit,
+    onOptionSelected: (String) -> Unit,
+    showDivider: Boolean
+) {
+    Column(modifier = Modifier.padding(vertical = defaultPadding/2)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onExpandToggle)
+                .padding(vertical = defaultPadding / 2),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = question.text,
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f)
+            )
+            Icon(
+                imageVector = if (question.isExpanded)
+                    Icons.Default.KeyboardArrowUp
+                else
+                    Icons.Default.KeyboardArrowDown,
+                contentDescription = if (question.isExpanded) "Collapse" else "Expand"
+            )
+        }
+
+        // Show selected option when collapsed
+        if (!question.isExpanded && question.selectedOption != null) {
+            Text(
+                text = question.selectedOption!!,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = defaultPadding, bottom = defaultPadding / 2)
+            )
+        }
+
+        AnimatedVisibility(
+            visible = question.isExpanded,
+            enter = expandVertically(),
+            exit = shrinkVertically()
+        ) {
+            Column {
+                question.options.forEach { option ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                shape = RoundedCornerShape(4.dp)
+                            )
+                            .clickable { onOptionSelected(option) }
+                            .padding(vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = question.selectedOption == option,
+                            onClick = { onOptionSelected(option) }
+                        )
+                        Text(
+                            text = option,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(start = 8.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(4.dp))
+                }
+            }
+        }
+        if (showDivider) {
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun SurveyScreen1Preview() {
+    SurveyScreen1(navController = NavHostController(LocalContext.current))
+}
+

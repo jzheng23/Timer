@@ -48,6 +48,7 @@
     <string name="url_survey1">https://umdsurvey.umd.edu/jfe/form/SV_9M3AzRhuuJkrI22</string>
     <string name="rainbow">Rainbow</string>
     <string name="survey1_instruction">Make sure you are connected to the internet. Click the link below to open the survey in a browser. When you are done, paste the confirmation code and click confirm.</string>
+    <string name="instruction_survey2">Reflect on your experience with trying to control your phone usage in the last week, and rate your agreement with the following statements.</string>
 
 
 </resources>
