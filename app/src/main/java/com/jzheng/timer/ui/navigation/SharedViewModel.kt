@@ -40,7 +40,6 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     )
     var survey1ConfirmCode by mutableStateOf("")
     var survey1ConfirmCode2 by mutableStateOf("")
-    var survey1ConfirmCode3 by mutableStateOf("")
 
     var isColorTested by mutableStateOf(false)
     var isAnimationTested by mutableStateOf(false)

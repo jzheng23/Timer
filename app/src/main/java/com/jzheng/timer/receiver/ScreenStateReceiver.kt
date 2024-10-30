@@ -3,8 +3,12 @@ package com.jzheng.timer.receiver
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.MutableData
 import com.google.firebase.database.ServerValue
+import com.google.firebase.database.Transaction
 import com.jzheng.timer.R
 import com.jzheng.timer.service.TimerService
 import com.jzheng.timer.tools.MyPreferenceManager
@@ -39,12 +43,11 @@ class ScreenStateReceiver : BroadcastReceiver() {
     }
 
 }
-
 object ScreenEventTracker {
     private val database = FirebaseDatabase.getInstance()
     private val screenEventsRef = database.getReference("screen_events")
+    private val eventCounterRef = database.getReference("screen_event_counters")
     private var lastScreenOnTime: Long? = null
-    private val eventCountMap = mutableMapOf<String, Int>()
 
     fun saveScreenStateToFirebase(isScreenOn: Boolean, userId: String) {
         val currentTime = System.currentTimeMillis()
@@ -52,17 +55,31 @@ object ScreenEventTracker {
         if (isScreenOn) {
             lastScreenOnTime = currentTime
         } else if (lastScreenOnTime != null) {
-            val screenEvent = HashMap<String, Any>()
-            screenEvent["startTime"] = lastScreenOnTime!!
-            screenEvent["endTime"] = currentTime
+            val userCounterRef = eventCounterRef.child(userId)
 
-            // Get the current count for this user and increment it
-            val eventCount = eventCountMap.getOrDefault(userId, 0) + 1
-            eventCountMap[userId] = eventCount
+            userCounterRef.runTransaction(object : Transaction.Handler {
+                override fun doTransaction(currentData: MutableData): Transaction.Result {
+                    // Get current count or initialize to 0 if not exists
+                    val count = currentData.getValue(Int::class.java) ?: 0
+                    // Increment count
+                    currentData.value = count + 1
+                    return Transaction.success(currentData)
+                }
 
-            // Use the event count as the key
-            screenEventsRef.child(userId).child(eventCount.toString()).setValue(screenEvent)
-            lastScreenOnTime = null
+                override fun onComplete(error: DatabaseError?, committed: Boolean, currentData: DataSnapshot?) {
+                    if (error == null && committed && currentData != null) {
+                        val count = currentData.getValue(Int::class.java) ?: return
+
+                        val screenEvent = mapOf(
+                            "startTime" to lastScreenOnTime!!,
+                            "endTime" to currentTime
+                        )
+
+                        screenEventsRef.child(userId).child(count.toString()).setValue(screenEvent)
+                        lastScreenOnTime = null
+                    }
+                }
+            })
         }
     }
 }

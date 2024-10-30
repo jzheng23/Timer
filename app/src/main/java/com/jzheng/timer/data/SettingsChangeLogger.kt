@@ -1,24 +1,42 @@
 package com.jzheng.timer.data
 
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.MutableData
 import com.google.firebase.database.ServerValue
+import com.google.firebase.database.Transaction
 
 object SettingsChangeLogger {
     private val database = FirebaseDatabase.getInstance()
     private val logsRef = database.getReference("settings_change_logs")
-    private val eventCountMap = mutableMapOf<String, Int>()
+    private val counterRef = database.getReference("settings_change_counters")
 
     fun logSettingChange(userId: String, settingName: String, newValue: Int) {
-        // Get and increment count for this user
-        val count = eventCountMap.getOrDefault(userId, 1) + 1
-        eventCountMap[userId] = count
+        val userCounterRef = counterRef.child(userId)
 
-        val changeLog = mapOf(
-            "timestamp" to ServerValue.TIMESTAMP,
-            "setting" to settingName,
-            "newValue" to newValue
-        )
+        userCounterRef.runTransaction(object : Transaction.Handler {
+            override fun doTransaction(currentData: MutableData): Transaction.Result {
+                // Get current count or initialize to 0 if not exists
+                val count = currentData.getValue(Int::class.java) ?: 0
+                // Increment count
+                currentData.value = count + 1
+                return Transaction.success(currentData)
+            }
 
-        logsRef.child(userId).child(count.toString()).setValue(changeLog)
+            override fun onComplete(error: DatabaseError?, committed: Boolean, currentData: DataSnapshot?) {
+                if (error == null && committed && currentData != null) {
+                    val count = currentData.getValue(Int::class.java) ?: return
+
+                    val changeLog = mapOf(
+                        "timestamp" to ServerValue.TIMESTAMP,
+                        "setting" to settingName,
+                        "newValue" to newValue
+                    )
+
+                    logsRef.child(userId).child(count.toString()).setValue(changeLog)
+                }
+            }
+        })
     }
 }
