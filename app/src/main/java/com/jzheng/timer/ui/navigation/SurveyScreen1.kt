@@ -33,9 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.jzheng.timer.R
@@ -48,8 +46,9 @@ import kotlinx.coroutines.launch
 @Composable
 fun SurveyScreen1(
     navController: NavHostController,
-//    viewModel: SharedViewModel
+    viewModel: SharedViewModel
 ) {
+    val delay = 300L
     val coroutineScope = rememberCoroutineScope()
     val questions = remember {
         mutableStateListOf(
@@ -99,12 +98,13 @@ fun SurveyScreen1(
                                 )
 
                                 coroutineScope.launch {
-                                    delay(500) // 500ms = half second
+                                    delay(delay) // 500ms = half second
                                     questions[index] = questions[index].copy(isExpanded = false)
 
                                     // Expand next question if available
                                     if (index < questions.size - 1) {
-                                        questions[index + 1] = questions[index + 1].copy(isExpanded = true)
+                                        questions[index + 1] =
+                                            questions[index + 1].copy(isExpanded = true)
                                     }
                                 }
                             },
@@ -115,7 +115,7 @@ fun SurveyScreen1(
 
                     Button(
                         onClick = {
-//                            viewModel.isSurvey1Completed = true
+                            viewModel.isSurvey1Completed = true
                             navController.navigate("home")
                         },
                     ) {
@@ -135,7 +135,7 @@ fun ExpandableSurveyQuestion(
     onOptionSelected: (String) -> Unit,
     showDivider: Boolean
 ) {
-    Column(modifier = Modifier.padding(vertical = defaultPadding/2)) {
+    Column(modifier = Modifier.padding(vertical = defaultPadding / 2)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -209,9 +209,9 @@ fun ExpandableSurveyQuestion(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun SurveyScreen1Preview() {
-    SurveyScreen1(navController = NavHostController(LocalContext.current))
-}
+//@Preview(showBackground = true)
+//@Composable
+//fun SurveyScreen1Preview() {
+//    SurveyScreen1(navController = NavHostController(LocalContext.current))
+//}
 

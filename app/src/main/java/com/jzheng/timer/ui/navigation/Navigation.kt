@@ -105,7 +105,7 @@ fun Navigation() {
         }
         fadeComposable("survey1") {
             SurveyScreen1(
-//                viewModel = sharedViewModel,
+                viewModel = sharedViewModel,
                 navController = navController
             )
         }
