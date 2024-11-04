@@ -8,9 +8,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,8 +20,11 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import com.jzheng.timer.ui.defaultPadding
 import com.jzheng.timer.ui.navigation.ExpandableSurveyQuestion
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -45,7 +48,7 @@ object SurveyTemplates {
 
 // Define a data class for a survey page
 data class SurveyPage(
-    val title: String = "Reflect on your experience with trying to control your phone usage in the last week, and rate your agreement with the following statements.",
+    val title: String = "Reflect on your experience with controlling your phone usage in the last week, and rate your agreement with the following statements.",
     val questions: List<String>,
     val options: List<String> = SurveyTemplates.agreementOptions
 )
@@ -69,6 +72,18 @@ val competenceSurvey = SurveyPage(
         "I find controlling my phone usage too challenging. (-)",
         "I find it too difficult to control my phone usage regularly."
     )
+)
+
+val motivationSurvey1 = SurveyPage(
+    questions = listOf()
+)
+
+val motivationSurvey2 = SurveyPage(
+    questions = listOf()
+)
+
+val motivationSurvey3 = SurveyPage(
+    questions = listOf()
 )
 
 val amotivationSurvey = SurveyPage(
@@ -137,8 +152,6 @@ val ambientDisplaySurveyWeek3 = SurveyPage(
 )
 
 
-
-
 // For Survey 3, we need to combine some pages
 val combinedAmotivationExternalSurvey = SurveyPage(
     questions = amotivationSurvey.questions + externalRegulationSurvey.questions
@@ -151,6 +164,7 @@ val combinedIntrojectedIdentifiedSurvey = SurveyPage(
 val combinedIntegratedIntrinsicSurvey = SurveyPage(
     questions = integratedRegulationSurvey.questions + intrinsicMotivationSurvey.questions
 )
+
 // Create the four surveys
 val survey1 = Survey(
     id = 1,
@@ -202,6 +216,8 @@ val survey4 = Survey(
 @Composable
 fun SurveyPageScreen(
     surveyPage: SurveyPage,
+    currentPageIndex: Int,
+    totalPages: Int,
     onPreviousClick: () -> Unit = {},
     onNextClick: () -> Unit = {},
     onComplete: (List<String?>) -> Unit = {},
@@ -209,7 +225,7 @@ fun SurveyPageScreen(
 ) {
     val coroutineScope = rememberCoroutineScope()
 
-    val questions = remember(surveyPage.questions){
+    val questions = remember(surveyPage.questions) {
         mutableStateListOf(
             *surveyPage.questions.mapIndexed { index, text ->
                 SurveyQuestion(
@@ -221,46 +237,71 @@ fun SurveyPageScreen(
         )
     }
 
-    // Check if all questions have been answered
     val isNextEnabled = questions.all { it.selectedOption != null }
+    val progressPercent = ((currentPageIndex.toFloat() / totalPages) * 100).toInt()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(horizontal = defaultPadding * 2, vertical = defaultPadding / 2),
+        verticalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(
-            text = surveyPage.title,
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(bottom = 24.dp)
-        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(modifier = Modifier.height(defaultPadding * 2))
 
-        questions.forEachIndexed { index, question ->
-            ExpandableSurveyQuestion(
-                question = question,
-                onExpandToggle = {
-                    questions[index] = question.copy(isExpanded = !question.isExpanded)
-                },
-                onOptionSelected = { option ->
-                    questions[index] = question.copy(selectedOption = option)
-
-                    coroutineScope.launch {
-                        delay(300)
-                        questions[index] = questions[index].copy(isExpanded = false)
-
-                        if (index < questions.size - 1) {
-                            questions[index + 1] = questions[index + 1].copy(isExpanded = true)
-                        } else {
-                            // If it's the last question, notify completion
-                            onComplete(questions.map { it.selectedOption })
-                        }
-                    }
-                },
-                showDivider = index < questions.size - 1
+            LinearProgressIndicator(
+                progress = { currentPageIndex.toFloat() / totalPages },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(4.dp)),
             )
+
+            Text(
+                text = "$progressPercent% Survey Completion",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier
+                    .fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Text(
+                text = surveyPage.title,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(bottom = defaultPadding * 2)
+            )
+
+            questions.forEachIndexed { index, question ->
+                ExpandableSurveyQuestion(
+                    question = question,
+                    onExpandToggle = {
+                        questions[index] = question.copy(isExpanded = !question.isExpanded)
+                    },
+                    onOptionSelected = { option ->
+                        questions[index] = question.copy(selectedOption = option)
+
+                        coroutineScope.launch {
+                            delay(300)
+                            questions[index] = questions[index].copy(isExpanded = false)
+
+                            if (index < questions.size - 1) {
+                                questions[index + 1] = questions[index + 1].copy(isExpanded = true)
+                            } else {
+                                onComplete(questions.map { it.selectedOption })
+                            }
+                        }
+                    },
+                    showDivider = index < questions.size - 1
+                )
+            }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(defaultPadding * 2))
 
         Row(
             modifier = Modifier
@@ -300,6 +341,8 @@ fun MultiPageSurvey(
 ) {
     SurveyPageScreen(
         surveyPage = survey.pages[currentPageIndex],
+        currentPageIndex = currentPageIndex,
+        totalPages = survey.pages.size,
         onPreviousClick = {
             if (currentPageIndex > 0) {
                 onPageComplete(currentPageIndex - 1, emptyList())
@@ -315,7 +358,6 @@ fun MultiPageSurvey(
         showPreviousButton = currentPageIndex > 0
     )
 }
-
 // Example usage in your app:
 @Composable
 fun SurveyContainer(survey: Survey) {
