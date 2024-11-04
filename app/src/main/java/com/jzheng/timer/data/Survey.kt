@@ -1,23 +1,38 @@
-package com.jzheng.timer.ui.navigation
+package com.jzheng.timer.data
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.jzheng.timer.data.SurveyQuestion
+import com.jzheng.timer.ui.navigation.ExpandableSurveyQuestion
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-// Define the template for survey options
+
+// First, let's create a data structure to represent a multi-page survey
+data class Survey(
+    val id: Int,
+    val pages: List<SurveyPage>
+)
+
 object SurveyTemplates {
     val agreementOptions = listOf(
         "Strongly disagree",
@@ -121,15 +136,80 @@ val ambientDisplaySurveyWeek3 = SurveyPage(
     questions = ambientDisplayQuestions
 )
 
+
+
+
+// For Survey 3, we need to combine some pages
+val combinedAmotivationExternalSurvey = SurveyPage(
+    questions = amotivationSurvey.questions + externalRegulationSurvey.questions
+)
+
+val combinedIntrojectedIdentifiedSurvey = SurveyPage(
+    questions = introjectedRegulationSurvey.questions + identifiedRegulationSurvey.questions
+)
+
+val combinedIntegratedIntrinsicSurvey = SurveyPage(
+    questions = integratedRegulationSurvey.questions + intrinsicMotivationSurvey.questions
+)
+// Create the four surveys
+val survey1 = Survey(
+    id = 1,
+    pages = listOf(
+        autonomySurvey,
+        competenceSurvey,
+        combinedAmotivationExternalSurvey,
+        combinedIntrojectedIdentifiedSurvey,
+        combinedIntegratedIntrinsicSurvey
+    )
+)
+
+val survey2 = Survey(
+    id = 2,
+    pages = listOf(
+        autonomySurvey,
+        competenceSurvey,
+        combinedAmotivationExternalSurvey,
+        combinedIntrojectedIdentifiedSurvey,
+        combinedIntegratedIntrinsicSurvey
+    )
+)
+
+val survey3 = Survey(
+    id = 3,
+    pages = listOf(
+        autonomySurvey,
+        competenceSurvey,
+        combinedAmotivationExternalSurvey,
+        combinedIntrojectedIdentifiedSurvey,
+        combinedIntegratedIntrinsicSurvey,
+        ambientDisplaySurveyWeek2
+    )
+)
+
+val survey4 = Survey(
+    id = 4,
+    pages = listOf(
+        autonomySurvey,
+        competenceSurvey,
+        combinedAmotivationExternalSurvey,
+        combinedIntrojectedIdentifiedSurvey,
+        combinedIntegratedIntrinsicSurvey,
+        ambientDisplaySurveyWeek3  // Using week 3 version with all signals
+    )
+)
+
 // Reusable composable for any survey page
 @Composable
 fun SurveyPageScreen(
     surveyPage: SurveyPage,
-    onComplete: (List<String?>) -> Unit = {}
+    onPreviousClick: () -> Unit = {},
+    onNextClick: () -> Unit = {},
+    onComplete: (List<String?>) -> Unit = {},
+    showPreviousButton: Boolean = true
 ) {
     val coroutineScope = rememberCoroutineScope()
 
-    val questions = remember {
+    val questions = remember(surveyPage.questions){
         mutableStateListOf(
             *surveyPage.questions.mapIndexed { index, text ->
                 SurveyQuestion(
@@ -141,10 +221,12 @@ fun SurveyPageScreen(
         )
     }
 
+    // Check if all questions have been answered
+    val isNextEnabled = questions.all { it.selectedOption != null }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
         Text(
@@ -163,7 +245,7 @@ fun SurveyPageScreen(
                     questions[index] = question.copy(selectedOption = option)
 
                     coroutineScope.launch {
-                        delay(500)
+                        delay(300)
                         questions[index] = questions[index].copy(isExpanded = false)
 
                         if (index < questions.size - 1) {
@@ -177,5 +259,82 @@ fun SurveyPageScreen(
                 showDivider = index < questions.size - 1
             )
         }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            if (showPreviousButton) {
+                Button(
+                    onClick = onPreviousClick,
+                ) {
+                    Text("Previous")
+                }
+            }
+
+            Button(
+                onClick = {
+                    if (isNextEnabled) {
+                        onNextClick()
+                    }
+                },
+                enabled = isNextEnabled
+            ) {
+                Text("Next")
+            }
+        }
     }
 }
+
+// Composable to handle multi-page surveys
+@Composable
+fun MultiPageSurvey(
+    survey: Survey,
+    currentPageIndex: Int,
+    onPageComplete: (Int, List<String?>) -> Unit,
+    onSurveyComplete: (List<List<String?>>) -> Unit
+) {
+    SurveyPageScreen(
+        surveyPage = survey.pages[currentPageIndex],
+        onPreviousClick = {
+            if (currentPageIndex > 0) {
+                onPageComplete(currentPageIndex - 1, emptyList())
+            }
+        },
+        onNextClick = {
+            if (currentPageIndex < survey.pages.size - 1) {
+                onPageComplete(currentPageIndex + 1, emptyList())
+            } else {
+                onSurveyComplete(emptyList())
+            }
+        },
+        showPreviousButton = currentPageIndex > 0
+    )
+}
+
+// Example usage in your app:
+@Composable
+fun SurveyContainer(survey: Survey) {
+    var currentPage by remember { mutableIntStateOf(0) }
+    val allResponses = remember { mutableStateListOf<List<String?>>() }
+
+    MultiPageSurvey(
+        survey = survey,
+        currentPageIndex = currentPage,
+        onPageComplete = { pageIndex, responses ->
+            if (pageIndex < survey.pages.size - 1) {
+                allResponses.add(responses)
+                currentPage += 1
+            }
+        },
+        onSurveyComplete = { responses ->
+            // Handle survey completion
+            // You can navigate away or show completion screen
+        }
+    )
+}
+

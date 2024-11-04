@@ -37,7 +37,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.jzheng.timer.R
+import com.jzheng.timer.data.SurveyContainer
 import com.jzheng.timer.data.SurveyQuestion
+import com.jzheng.timer.data.survey1
 import com.jzheng.timer.ui.defaultPadding
 import com.jzheng.timer.ui.theme.TimerTheme
 import kotlinx.coroutines.delay
@@ -45,6 +47,25 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun SurveyScreen1(
+    navController: NavHostController,
+    viewModel: SharedViewModel
+) {
+    TimerTheme {
+        Scaffold { paddingValues ->
+            Surface(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(paddingValues),
+            ) {
+                SurveyContainer(survey1)
+            }
+        }
+    }
+}
+
+@Composable
+fun SurveyScreen01(
     navController: NavHostController,
     viewModel: SharedViewModel
 ) {
