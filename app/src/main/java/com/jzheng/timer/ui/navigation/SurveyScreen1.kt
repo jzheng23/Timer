@@ -2,6 +2,8 @@ package com.jzheng.timer.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -52,18 +54,18 @@ fun SurveyScreen1(
     viewModel: SharedViewModel
 ) {
     TimerTheme {
-        Scaffold { paddingValues ->
-            Surface(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(paddingValues),
-            ) {
-                SurveyContainer(survey1)
-            }
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+//            color = MaterialTheme.colorScheme.surfaceVariant
+        ) {
+            SurveyContainer(
+                survey = survey1,
+                navController = navController
+            )
         }
     }
 }
+
 
 @Composable
 fun SurveyScreen01(
@@ -186,7 +188,7 @@ fun ExpandableSurveyQuestion(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 8.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.9f),
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Row(
@@ -209,8 +211,8 @@ fun ExpandableSurveyQuestion(
 
         AnimatedVisibility(
             visible = question.isExpanded,
-            enter = expandVertically(),
-            exit = shrinkVertically()
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically()
         ) {
             Column {
                 question.options.forEach { option ->
@@ -218,7 +220,7 @@ fun ExpandableSurveyQuestion(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.9f),
                                 shape = RoundedCornerShape(4.dp)
                             )
                             .clickable { onOptionSelected(option) }
@@ -248,9 +250,5 @@ fun ExpandableSurveyQuestion(
     }
 }
 
-//@Preview(showBackground = true)
-//@Composable
-//fun SurveyScreen1Preview() {
-//    SurveyScreen1(navController = NavHostController(LocalContext.current))
-//}
+
 
