@@ -9,7 +9,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.with
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -117,6 +116,7 @@ val motivationSurvey1 = SurveyPage(
         "Other people will be upset if I don't control my phone usage.",
         "I control my phone usage because others will not be pleased with me if I don't.",
         "I feel under pressure from others to control my phone usage.",
+        "Please select Strongly disagree.",
         "I would feel bad about myself if I quit trying to control my phone usage."
     )
 )
@@ -247,7 +247,6 @@ fun SurveyPageScreen(
     val isNextEnabled by remember(questions) {
         derivedStateOf { questions.all { it.selectedOption != null } }
     }
-    val answeredQuestionsCount = questions.count { it.selectedOption != null }
     val progressPercent = ((totalAnsweredQuestions.toFloat() / totalQuestions) * 100).toInt()
 
 

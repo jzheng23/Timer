@@ -1,53 +1,13 @@
 package com.jzheng.timer.ui.navigation
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import com.jzheng.timer.R
-import com.jzheng.timer.data.ExpandableSurveyQuestion
 import com.jzheng.timer.data.SurveyContainer
-import com.jzheng.timer.data.SurveyQuestion
 import com.jzheng.timer.data.survey1
-import com.jzheng.timer.ui.defaultPadding
 import com.jzheng.timer.ui.theme.TimerTheme
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 @Composable
 fun SurveyScreen1(
@@ -67,91 +27,6 @@ fun SurveyScreen1(
     }
 }
 
-
-@Composable
-fun SurveyScreen01(
-    navController: NavHostController,
-    viewModel: SharedViewModel
-) {
-    val delay = 300L
-    val coroutineScope = rememberCoroutineScope()
-    val questions = remember {
-        mutableStateListOf(
-            *listOf(
-                "I was free to decide how I wanted to control my phone usage.",
-                "I could control my phone usage in my own way.",
-                "The choices I made while controlling my phone usage influenced what happened.",
-                "I only control my phone usage because I have to.",
-                "I control my phone usage because other people want me to.",
-                "I will feel guilty if I don't control my phone usage."
-            ).mapIndexed { index, text ->
-                SurveyQuestion(text, isExpanded = index == 0)
-            }.toTypedArray()
-        )
-    }
-    TimerTheme {
-        Scaffold { paddingValues ->
-            Surface(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(paddingValues),
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = defaultPadding * 2, vertical = defaultPadding / 2),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Top,
-                ) {
-                    Text(
-                        text = stringResource(R.string.instruction_survey2),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(bottom = defaultPadding * 2)
-                    )
-
-                    questions.forEachIndexed { index, question ->
-                        ExpandableSurveyQuestion(
-                            question = question,
-                            onExpandToggle = {
-                                questions[index] = question.copy(isExpanded = !question.isExpanded)
-                            },
-                            onOptionSelected = { option ->
-                                // Collapse current question
-                                questions[index] = question.copy(
-                                    selectedOption = option
-                                )
-
-                                coroutineScope.launch {
-                                    delay(delay) // 500ms = half second
-                                    questions[index] = questions[index].copy(isExpanded = false)
-
-                                    // Expand next question if available
-                                    if (index < questions.size - 1) {
-                                        questions[index + 1] =
-                                            questions[index + 1].copy(isExpanded = true)
-                                    }
-                                }
-                            },
-                            showDivider = index < questions.size - 1
-                        )
-                    }
-
-
-                    Button(
-                        onClick = {
-                            viewModel.isSurvey1Completed = true
-                            navController.navigate("home")
-                        },
-                    ) {
-                        Text(text = "Confirm")
-                    }
-                }
-
-            }
-        }
-    }
-}
 
 
 
