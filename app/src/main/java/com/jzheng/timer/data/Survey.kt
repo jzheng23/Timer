@@ -53,8 +53,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.google.firebase.database.FirebaseDatabase
+import com.jzheng.timer.tools.MyPreferenceManager
 import com.jzheng.timer.ui.defaultPadding
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -75,6 +78,11 @@ object SurveyTemplates {
         "Strongly agree"
     )
 }
+
+data class SurveyResponse(
+    val timestamp: Long,
+    val responses: Map<String, Int>  // questionId -> selectionId
+)
 
 // Define a data class for a survey page
 data class SurveyPage(
@@ -99,35 +107,35 @@ val competenceSurvey = SurveyPage(
         "My phone control abilities have improved in the last week.",
         "I am good at controlling my phone usage.",
         "I feel confident in my ability to control my phone usage.",
-        "I find controlling my phone usage too challenging. (-)",
+        "I find controlling my phone usage too challenging.",
         "I find it too difficult to control my phone usage regularly."
     )
 )
 
 val motivationSurvey1 = SurveyPage(
     questions = listOf(
-        "Other people will be upset if I don't control my phone usage",
-        "I control my phone usage because others will not be pleased with me if I don't",
-        "I feel under pressure from others to control my phone usage",
-        "I would feel bad about myself if I quit trying to control my phone usage"
+        "Other people will be upset if I don't control my phone usage.",
+        "I control my phone usage because others will not be pleased with me if I don't.",
+        "I feel under pressure from others to control my phone usage.",
+        "I would feel bad about myself if I quit trying to control my phone usage."
     )
 )
 
 val motivationSurvey2 = SurveyPage(
     questions = listOf(
-        "I would feel guilty if I stopped controlling my phone usage",
-        "I would feel like a failure if I gave up on controlling my phone usage",
-        "Controlling my phone usage is a sensible thing to do",
-        "The benefits of controlling my phone usage are important to me"
+        "I would feel guilty if I stopped controlling my phone usage.",
+        "I would feel like a failure if I gave up on controlling my phone usage.",
+        "Controlling my phone usage is a sensible thing to do.",
+        "The benefits of controlling my phone usage are important to me."
     )
 )
 
 val motivationSurvey3 = SurveyPage(
     questions = listOf(
-        "Controlling my phone usage is a good way to achieve what I need right now",
-        "I control my phone usage because it reflects the essence of who I am",
-        "Controlling my phone usage is consistent with my deepest principles",
-        "I control my phone usage because it expresses my values"
+        "Controlling my phone usage is a good way to achieve what I need right now.",
+        "I control my phone usage because it reflects the essence of who I am.",
+        "Controlling my phone usage is consistent with my deepest principles.",
+        "I control my phone usage because it expresses my values."
     )
 )
 
@@ -421,6 +429,10 @@ fun SurveyContainer(
     val responses = remember {
         mutableStateMapOf<Int, List<String?>>() // Store responses per page
     }
+    val context = LocalContext.current
+    val userId = MyPreferenceManager.getString(context, "UID", "")
+    val uidValid = MyPreferenceManager.getBoolean(context, "UID_valid", false)
+
     MultiPageSurvey(
         survey = survey,
         responses = responses,
@@ -431,10 +443,26 @@ fun SurveyContainer(
             // Update current page
             currentPage = newPageIndex
         },
-        onSurveyComplete = {
+        onSurveyComplete = { allResponses ->
             // Get all responses in order
-            val allResponses = (0 until survey.pages.size)
-                .mapNotNull { responses[it] }
+            if (uidValid) {
+                val responsesToFirebase = allResponses.flatten()
+                    .mapIndexed { questionId, answer ->
+                        questionId.toString() to survey.pages[0].options.indexOf(answer)
+                    }.toMap()
+
+                val surveyResponse = SurveyResponse(
+                    timestamp = System.currentTimeMillis(),
+                    responses = responsesToFirebase
+                )
+
+                FirebaseDatabase.getInstance().reference
+                    .child("responses")
+                    .child(userId)
+                    .child(survey.id.toString())
+                    .setValue(surveyResponse)
+            }
+
             navController.navigate("home")
         },
     )
