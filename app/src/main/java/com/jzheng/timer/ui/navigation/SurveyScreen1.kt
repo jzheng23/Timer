@@ -40,6 +40,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.jzheng.timer.R
+import com.jzheng.timer.data.ExpandableSurveyQuestion
 import com.jzheng.timer.data.SurveyContainer
 import com.jzheng.timer.data.SurveyQuestion
 import com.jzheng.timer.data.survey1
@@ -152,103 +153,6 @@ fun SurveyScreen01(
     }
 }
 
-@Composable
-fun ExpandableSurveyQuestion(
-    question: SurveyQuestion,
-    onExpandToggle: () -> Unit,
-    onOptionSelected: (String) -> Unit,
-    showDivider: Boolean
-) {
-    Column(modifier = Modifier.padding(vertical = defaultPadding / 2)) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onExpandToggle)
-                .padding(vertical = defaultPadding / 2),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = question.text,
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f)
-            )
-            Icon(
-                imageVector = if (question.isExpanded)
-                    Icons.Default.KeyboardArrowUp
-                else
-                    Icons.Default.KeyboardArrowDown,
-                contentDescription = if (question.isExpanded) "Collapse" else "Expand"
-            )
-        }
-
-        // Show selected option when collapsed
-        if (!question.isExpanded && question.selectedOption != null) {
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.9f),
-                shape = RoundedCornerShape(8.dp)
-            ) {
-                Row(
-                    modifier = Modifier.padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.CheckCircle,
-                        contentDescription = "Selected",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(end = 12.dp)
-                    )
-                    Text(
-                        text = question.selectedOption!!,
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                }
-            }
-        }
-
-        AnimatedVisibility(
-            visible = question.isExpanded,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically()
-        ) {
-            Column {
-                question.options.forEach { option ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.9f),
-                                shape = RoundedCornerShape(4.dp)
-                            )
-                            .clickable { onOptionSelected(option) }
-                            .padding(vertical = 0.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(
-                            selected = question.selectedOption == option,
-                            onClick = { onOptionSelected(option) }
-                        )
-                        Text(
-                            text = option,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(start = 8.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(4.dp))
-                }
-            }
-        }
-        if (showDivider) {
-            HorizontalDivider(
-                thickness = 1.dp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
-            )
-        }
-    }
-}
 
 
 

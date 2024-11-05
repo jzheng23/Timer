@@ -1,5 +1,17 @@
 package com.jzheng.timer.data
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExperimentalAnimationApi
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.with
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,15 +23,25 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -32,10 +54,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavHost
 import androidx.navigation.NavHostController
 import com.jzheng.timer.ui.defaultPadding
-import com.jzheng.timer.ui.navigation.ExpandableSurveyQuestion
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -111,53 +131,6 @@ val motivationSurvey3 = SurveyPage(
     )
 )
 
-val amotivationSurvey = SurveyPage(
-    questions = listOf(
-        "I try to control my phone usage, but I question why I continue to do so",
-        "I attempt to control my phone usage, but I wonder what the point is",
-        "I try to control my phone usage, but I don't see why I should keep bothering with it"
-    )
-)
-
-val externalRegulationSurvey = SurveyPage(
-    questions = listOf(
-        "Other people will be upset if I don't control my phone usage",
-        "I control my phone usage because others will not be pleased with me if I don't",
-        "I feel under pressure from others to control my phone usage"
-    )
-)
-
-val introjectedRegulationSurvey = SurveyPage(
-    questions = listOf(
-        "I would feel bad about myself if I quit trying to control my phone usage",
-        "I would feel guilty if I stopped controlling my phone usage",
-        "I would feel like a failure if I gave up on controlling my phone usage"
-    )
-)
-
-val identifiedRegulationSurvey = SurveyPage(
-    questions = listOf(
-        "Controlling my phone usage is a sensible thing to do",
-        "The benefits of controlling my phone usage are important to me",
-        "Controlling my phone usage is a good way to achieve what I need right now"
-    )
-)
-
-val integratedRegulationSurvey = SurveyPage(
-    questions = listOf(
-        "I control my phone usage because it reflects the essence of who I am",
-        "Controlling my phone usage is consistent with my deepest principles",
-        "I control my phone usage because it expresses my values"
-    )
-)
-
-val intrinsicMotivationSurvey = SurveyPage(
-    questions = listOf(
-        "I control my phone usage because it is enjoyable",
-        "I think controlling my phone usage is an interesting activity",
-        "Controlling my phone usage is fun"
-    )
-)
 val ambientDisplayQuestions = listOf(
     "The app is useful for controlling my time spent on my phone.",
     "The app is easily perceivable.",
@@ -229,31 +202,46 @@ val survey4 = Survey(
 @Composable
 fun SurveyPageScreen(
     surveyPage: SurveyPage,
-    currentPageIndex: Int,
-    totalPages: Int,
-    onPreviousClick: () -> Unit = {},
-    onNextClick: () -> Unit = {},
+    totalAnsweredQuestions: Int,
+    totalQuestions: Int,
+    onPreviousClick: (List<String?>) -> Unit = {}, // Modify to accept current answers
+    onNextClick: (List<String?>) -> Unit = {},
     onComplete: (List<String?>) -> Unit = {},
-    showPreviousButton: Boolean = true
+    showPreviousButton: Boolean = true,
+    onQuestionAnswered: () -> Unit = {},
+    savedAnswers: List<String?> = emptyList()
 ) {
     val coroutineScope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
-    val questions = remember(surveyPage.questions) {
+    val questions = remember(surveyPage.questions, savedAnswers) {
         mutableStateListOf(
             *surveyPage.questions.mapIndexed { index, text ->
+                // If this is a new page (no saved answers), expand first question
+                // If returning to a page with some answers, expand first unanswered question
+                val firstUnansweredIndex = if (savedAnswers.isEmpty()) {
+                    0 // New page - expand first question
+                } else {
+                    savedAnswers.indexOfFirst { it == null } // Returning to page - expand first unanswered
+                }
+
                 SurveyQuestion(
                     text = text,
                     options = surveyPage.options,
-                    isExpanded = index == 0
+                    isExpanded = index == firstUnansweredIndex,
+                    selectedOption = savedAnswers.getOrNull(index)
                 )
             }.toTypedArray()
         )
     }
 
-    val isNextEnabled = questions.all { it.selectedOption != null }
-    val progressPercent = ((currentPageIndex.toFloat() / totalPages) * 100).toInt()
+    val isNextEnabled by remember(questions) {
+        derivedStateOf { questions.all { it.selectedOption != null } }
+    }
+    val answeredQuestionsCount = questions.count { it.selectedOption != null }
+    val progressPercent = ((totalAnsweredQuestions.toFloat() / totalQuestions) * 100).toInt()
+
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection), // Add this line
@@ -267,7 +255,7 @@ fun SurveyPageScreen(
                             .padding(horizontal = defaultPadding)
                     ) {
                         LinearProgressIndicator(
-                            progress = { currentPageIndex.toFloat() / totalPages },
+                            progress = { totalAnsweredQuestions.toFloat() / totalQuestions },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(8.dp)
@@ -315,15 +303,17 @@ fun SurveyPageScreen(
                             questions[index] = question.copy(isExpanded = !question.isExpanded)
                         },
                         onOptionSelected = { option ->
+                            val isFirstAnswer = questions[index].selectedOption == null
                             questions[index] = question.copy(selectedOption = option)
-
+                            if (isFirstAnswer) {
+                                onQuestionAnswered() // Only call when answering for the first time
+                            }
                             coroutineScope.launch {
                                 delay(300)
                                 questions[index] = questions[index].copy(isExpanded = false)
 
-                                if (index < questions.size - 1) {
-                                    questions[index + 1] =
-                                        questions[index + 1].copy(isExpanded = true)
+                                if (index < questions.size - 1 && questions[index + 1].selectedOption == null) {
+                                    questions[index + 1] = questions[index + 1].copy(isExpanded = true)
                                 } else {
                                     onComplete(questions.map { it.selectedOption })
                                 }
@@ -340,23 +330,27 @@ fun SurveyPageScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 if (showPreviousButton) {
                     Button(
-                        onClick = onPreviousClick,
+                        onClick = { onPreviousClick(questions.map { it.selectedOption }) },
+                        modifier = Modifier.weight(1f)
                     ) {
                         Text("Previous")
                     }
+                } else {
+                    Spacer(modifier = Modifier.weight(1f))
                 }
 
                 Button(
                     onClick = {
                         if (isNextEnabled) {
-                            onNextClick()
+                            onNextClick(questions.map { it.selectedOption })
                         }
                     },
-                    enabled = isNextEnabled
+                    enabled = isNextEnabled,
+                    modifier = Modifier.weight(1f)
                 ) {
                     Text("Next")
                 }
@@ -366,32 +360,55 @@ fun SurveyPageScreen(
 }
 
 // Composable to handle multi-page surveys
+@OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun MultiPageSurvey(
     survey: Survey,
+    responses: Map<Int, List<String?>>,
     currentPageIndex: Int,
     onPageComplete: (Int, List<String?>) -> Unit,
     onSurveyComplete: (List<List<String?>>) -> Unit,
-    navController: NavHostController
 ) {
-    SurveyPageScreen(
-        surveyPage = survey.pages[currentPageIndex],
-        currentPageIndex = currentPageIndex,
-        totalPages = survey.pages.size,
-        onPreviousClick = {
-            if (currentPageIndex > 0) {
-                onPageComplete(currentPageIndex - 1, emptyList())
-            }
+    var answeredQuestions by remember { mutableIntStateOf(0) }
+    val totalQuestions = survey.pages.sumOf { it.questions.size }
+
+    LaunchedEffect(responses) {
+        answeredQuestions = responses.values.sumOf { pageResponses ->
+            pageResponses.count { it != null }
+        }
+    }
+    AnimatedContent(
+        targetState = currentPageIndex,
+        transitionSpec = {
+            // You can adjust the animation duration by changing the milliseconds
+            fadeIn(animationSpec = tween(300)) togetherWith
+                    fadeOut(animationSpec = tween(300))
         },
-        onNextClick = {
-            if (currentPageIndex < survey.pages.size - 1) {
-                onPageComplete(currentPageIndex + 1, emptyList())
-            } else {
-                onSurveyComplete(emptyList())
-            }
-        },
-        showPreviousButton = currentPageIndex > 0
-    )
+        label = "Page Transition"
+    ) { targetPage ->
+        SurveyPageScreen(
+            surveyPage = survey.pages[targetPage],
+            totalAnsweredQuestions = answeredQuestions,
+            totalQuestions = totalQuestions,
+            onPreviousClick = { currentAnswers ->
+                if (targetPage > 0) {
+                    onPageComplete(targetPage - 1, currentAnswers)
+                }
+            },
+            onNextClick = { currentAnswers ->
+                if (targetPage < survey.pages.size - 1) {
+                    onPageComplete(targetPage + 1, currentAnswers)
+                } else {
+                    onSurveyComplete(responses.values.toList())
+                }
+            },
+            onQuestionAnswered = {
+                answeredQuestions++
+            },
+            showPreviousButton = targetPage > 0,
+            savedAnswers = responses[targetPage] ?: emptyList()
+        )
+    }
 }
 
 // Example usage in your app:
@@ -406,6 +423,7 @@ fun SurveyContainer(
     }
     MultiPageSurvey(
         survey = survey,
+        responses = responses,
         currentPageIndex = currentPage,
         onPageComplete = { newPageIndex, pageResponses ->
             // Store responses for current page
@@ -419,7 +437,104 @@ fun SurveyContainer(
                 .mapNotNull { responses[it] }
             navController.navigate("home")
         },
-        navController = navController
     )
 }
 
+
+@Composable
+fun ExpandableSurveyQuestion(
+    question: SurveyQuestion,
+    onExpandToggle: () -> Unit,
+    onOptionSelected: (String) -> Unit,
+    showDivider: Boolean
+) {
+    Column(modifier = Modifier.padding(vertical = defaultPadding / 2)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onExpandToggle)
+                .padding(vertical = defaultPadding / 2),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = question.text,
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f)
+            )
+            Icon(
+                imageVector = if (question.isExpanded)
+                    Icons.Default.KeyboardArrowUp
+                else
+                    Icons.Default.KeyboardArrowDown,
+                contentDescription = if (question.isExpanded) "Collapse" else "Expand"
+            )
+        }
+
+        // Show selected option when collapsed
+        if (!question.isExpanded && question.selectedOption != null) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.9f),
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.CheckCircle,
+                        contentDescription = "Selected",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(end = 12.dp)
+                    )
+                    Text(
+                        text = question.selectedOption!!,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+            }
+        }
+
+        AnimatedVisibility(
+            visible = question.isExpanded,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically()
+        ) {
+            Column {
+                question.options.forEach { option ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.9f),
+                                shape = RoundedCornerShape(4.dp)
+                            )
+                            .clickable { onOptionSelected(option) }
+                            .padding(vertical = 0.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = question.selectedOption == option,
+                            onClick = { onOptionSelected(option) }
+                        )
+                        Text(
+                            text = option,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(start = 8.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(4.dp))
+                }
+            }
+        }
+        if (showDivider) {
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
+            )
+        }
+    }
+}
