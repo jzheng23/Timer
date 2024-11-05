@@ -74,6 +74,7 @@ fun HomeScreen(
 
     val userId by sharedPrefsViewModel.userId.observeAsState("")
     val isTester by sharedPrefsViewModel.isTester.observeAsState(false)
+    val isSurvey1Completed by sharedPrefsViewModel.survey1Completed.observeAsState(false)
     Log.d("userId home", "UID is $userId, and tester? $isTester")
     if (userId == "") navController.navigate("login")
 
@@ -154,15 +155,16 @@ fun HomeScreen(
                             .padding(vertical = defaultPadding)
 
                     ) {
-                        Button(
-                            onClick = {
-                                navController.navigate("survey1")
-                            },
-                            enabled = !viewModel.isSurvey1Completed,
-                            modifier = Modifier
-                                .fillMaxWidth(),
-                        ) {
-                            Text(text = "Survey 1")
+                        if (!isSurvey1Completed) {
+                            Button(
+                                onClick = {
+                                    navController.navigate("survey1")
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth(),
+                            ) {
+                                Text(text = "Survey 1")
+                            }
                         }
                         WeekRow(
                             text = "Week 1",

@@ -35,6 +35,15 @@ class SharedPrefsViewModel(application: Application) : AndroidViewModel(applicat
     private val _isNotificationEnabled = MutableLiveData<Boolean>()
     val isNotificationEnabled: LiveData<Boolean> = _isNotificationEnabled
 
+    private val _survey1Completed = MutableLiveData<Boolean>()
+    private val _survey2Completed = MutableLiveData<Boolean>()
+    private val _survey3Completed = MutableLiveData<Boolean>()
+    private val _survey4Completed = MutableLiveData<Boolean>()
+    val survey1Completed: LiveData<Boolean> = _survey1Completed
+    val survey2Completed: LiveData<Boolean> = _survey2Completed
+    val survey3Completed: LiveData<Boolean> = _survey3Completed
+    val survey4Completed: LiveData<Boolean> = _survey4Completed
+
     private val preferenceChangeListener =
         SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             when (key) {
@@ -51,6 +60,11 @@ class SharedPrefsViewModel(application: Application) : AndroidViewModel(applicat
 
                 "collecting_data" -> _isDataCollecting.value =
                     sharedPreferences.getBoolean("collecting_data", false)
+                "survey1_completed" -> _survey1Completed.value = sharedPreferences.getBoolean("survey1_completed", false)
+                "survey2_completed" -> _survey2Completed.value = sharedPreferences.getBoolean("survey2_completed", false)
+                "survey3_completed" -> _survey3Completed.value = sharedPreferences.getBoolean("survey3_completed", false)
+                "survey4_completed" -> _survey4Completed.value = sharedPreferences.getBoolean("survey4_completed", false)
+
             }
         }
 
@@ -64,6 +78,10 @@ class SharedPrefsViewModel(application: Application) : AndroidViewModel(applicat
 
         // Register the listener for changes
         sharedPreferences.registerOnSharedPreferenceChangeListener(preferenceChangeListener)
+        _survey1Completed.value = sharedPreferences.getBoolean("survey1_completed", false)
+        _survey2Completed.value = sharedPreferences.getBoolean("survey2_completed", false)
+        _survey3Completed.value = sharedPreferences.getBoolean("survey3_completed", false)
+        _survey4Completed.value = sharedPreferences.getBoolean("survey4_completed", false)
     }
 
     override fun onCleared() {

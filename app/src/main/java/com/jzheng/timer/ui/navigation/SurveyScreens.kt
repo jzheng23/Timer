@@ -1,5 +1,6 @@
 package com.jzheng.timer.ui.navigation
 
+import android.content.Context
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalAnimationApi
@@ -53,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.google.firebase.database.FirebaseDatabase
@@ -145,10 +147,10 @@ val ambientDisplaySurveyWeek3 = SurveyPage(
 )
 
 val endingMessages = mapOf(
-    1 to "Thank you for completing the first weekly survey!",
-    2 to "Great job completing the second weekly survey!",
-    3 to "Well done on completing the third weekly survey!",
-    4 to "Congratulations on completing the final survey!"
+    1 to "Thank you for completing Survey 1! Please return to the home page.",
+    2 to "Thank you for completing Survey 2! Please return to the home page.",
+    3 to "Thank you for completing Survey 3! Please return to the home page.",
+    4 to "Thank you for completing Survey 4! Please return to the home page."
 )
 
 // Create the four surveys
@@ -216,11 +218,13 @@ fun SurveyPageScreen(
     onQuestionAnswered: () -> Unit = {},
     savedAnswers: List<String?> = emptyList(),
     surveyId: Int // Add this parameter
+
 ) {
     if (surveyPage.questions.isEmpty()) {
         EndingPageScreen(
             message = endingMessages[surveyId] ?: "Survey completed!",
-            onComplete = { onComplete(emptyList()) }
+            onComplete = { onComplete(emptyList()) },
+            surveyId = surveyId
         )
     } else {
         val coroutineScope = rememberCoroutineScope()
@@ -647,8 +651,10 @@ fun SurveyScreen4(
 @Composable
 fun EndingPageScreen(
     message: String,
-    onComplete: () -> Unit
+    onComplete: () -> Unit,
+    surveyId: Int  // Add surveyId parameter
 ) {
+    val context = LocalContext.current
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -659,13 +665,42 @@ fun EndingPageScreen(
         Text(
             text = message,
             style = MaterialTheme.typography.headlineMedium,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(defaultPadding * 2))
         Button(
-            onClick = { onComplete() }
+            onClick = {
+                when (surveyId) {
+                    1 -> exFun1(context)
+                    2 -> exFun2(context)
+                    3 -> exFun3(context)
+                    4 -> exFun4(context)
+                }
+                onComplete()
+            }
         ) {
             Text("Finish")
         }
     }
+}
+// Add functions for different survey endings
+private fun exFun1(context: Context) {
+    // Specific actions for survey 1
+    MyPreferenceManager.setBoolean(context, "survey1 completed", true)
+
+}
+
+private fun exFun2(context: Context) {
+    // Specific actions for survey 2
+    MyPreferenceManager.setBoolean(context, "survey2 completed", true)
+}
+
+private fun exFun3(context: Context) {
+    // Specific actions for survey 3
+    MyPreferenceManager.setBoolean(context, "survey3 completed", true)
+}
+
+private fun exFun4(context: Context) {
+    // Specific actions for survey 4
+    MyPreferenceManager.setBoolean(context, "survey4 completed", true)
 }
