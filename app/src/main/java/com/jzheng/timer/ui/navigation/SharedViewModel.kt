@@ -49,9 +49,16 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     var isAllTested by mutableStateOf(false)
     var isConfirmed by mutableStateOf(false)
     var isTutorial1Completed by mutableStateOf(false)
-    var isSurvey1Completed by mutableStateOf(false)
+    var isSurvey1Completed by mutableStateOf(
+        MyPreferenceManager.getBoolean(
+            context,
+            context.getString(R.string.survey1_completed),
+            false
+        )
+    )
     var isSurvey2Completed by mutableStateOf(false)
     var isSurvey3Completed by mutableStateOf(false)
+    var isSurvey4Completed by mutableStateOf(false)
 
     var dayCount by mutableIntStateOf(1)
 
@@ -65,13 +72,14 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
 
     val instructionText by derivedStateOf {
         val newText = when {
-            dayCount > 21 -> "Please complete Survey 3."
+            dayCount > 21 -> "Please complete Survey 4."
             dayCount <= 21 && isConfirmed -> "Everything is set."
-            isSurvey2Completed -> "Please complete Tutorial 2."
-            dayCount > 14 -> "Please complete Survey 2."
+            isSurvey3Completed -> "Please complete Transition Tutorial."
+            dayCount > 14 -> "Please complete Survey 3."
             dayCount <= 14 && isTutorial1Completed -> "Everything is set."
-            isSurvey1Completed -> "Please complete Tutorial 1."
-            dayCount > 7 -> "Please complete Survey 1."
+            isSurvey2Completed -> "Please complete Tutorial 1."
+            dayCount > 7 -> "Please complete Survey 2."
+            !isSurvey1Completed -> "Please complete Survey 1."
             else -> "Everything is set."
         }
         Log.d("InstructionText", "instructionText updated: $newText")

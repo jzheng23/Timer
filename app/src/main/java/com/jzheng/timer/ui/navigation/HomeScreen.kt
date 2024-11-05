@@ -154,36 +154,30 @@ fun HomeScreen(
                             .padding(vertical = defaultPadding)
 
                     ) {
-
+                        Button(
+                            onClick = {
+                                navController.navigate("survey1")
+                            },
+                            enabled = !viewModel.isSurvey1Completed,
+                            modifier = Modifier
+                                .fillMaxWidth(),
+                        ) {
+                            Text(text = "Survey 1")
+                        }
                         WeekRow(
                             text = "Week 1",
                             checkedItems = generateWeekData(viewModel.dayCount, 0)
                         )
                         if (!viewModel.isTutorial1Completed) {
-                            Row(
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                modifier = Modifier.fillMaxWidth()
+                            Button(
+                                onClick = {
+                                    navController.navigate("survey2")
+                                },
+                                enabled = viewModel.dayCount > 21,
+                                modifier = Modifier
+                                    .fillMaxWidth(),
                             ) {
-                                Button(
-                                    onClick = {
-                                        navController.navigate("survey1")
-                                              },
-                                    enabled = viewModel.dayCount > 7 && !viewModel.isSurvey1Completed,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .padding(end = 4.dp)
-                                ) {
-                                    Text(text = "Survey 1")
-                                }
-                                Button(
-                                    onClick = { navController.navigate("tutorial1") },
-                                    enabled = viewModel.isSurvey1Completed,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .padding(start = 4.dp)
-                                ) {
-                                    Text(text = "Transition Tutorial 1")
-                                }
+                                Text(text = "Survey 2")
                             }
                         }
 
@@ -198,13 +192,13 @@ fun HomeScreen(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Button(
-                                    onClick = { navController.navigate("survey2") },
+                                    onClick = { navController.navigate("survey3") },
                                     enabled = viewModel.dayCount > 14 && !viewModel.isSurvey2Completed,
                                     modifier = Modifier
                                         .weight(1f)
                                         .padding(end = 4.dp),
                                 ) {
-                                    Text(text = "Survey 2")
+                                    Text(text = "Survey 3")
                                 }
                                 Button(
                                     onClick = { showDialog = true },
@@ -213,7 +207,7 @@ fun HomeScreen(
                                         .weight(1f)
                                         .padding(start = 4.dp),
                                 ) {
-                                    Text(text = "Transition Tutorial 2")
+                                    Text(text = "Transition Tutorial")
                                 }
                             }
                         }
@@ -228,13 +222,13 @@ fun HomeScreen(
                         if (!viewModel.isSurvey3Completed) {
                             Button(
                                 onClick = {
-                                    navController.navigate("survey3")
+                                    navController.navigate("survey4")
                                 },
                                 enabled = viewModel.dayCount > 21,
                                 modifier = Modifier
                                     .fillMaxWidth(),
                             ) {
-                                Text(text = "Survey 3")
+                                Text(text = "Survey 4")
                             }
                         }
                     }
