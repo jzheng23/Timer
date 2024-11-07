@@ -25,7 +25,6 @@ fun Navigation() {
     NavHost(navController = navController, startDestination = "home") {
         fadeComposable("home") {
             HomeScreen(
-                viewModel = sharedViewModel,
                 navController = navController
             )
         }
@@ -105,31 +104,21 @@ fun Navigation() {
         }
         fadeComposable("survey1") {
             SurveyScreen1(
-                viewModel = sharedViewModel,
                 navController = navController
             )
         }
         fadeComposable("survey2") {
             SurveyScreen2(
-                viewModel = sharedViewModel,
                 navController = navController
             )
         }
         fadeComposable("survey3") {
             SurveyScreen3(
-                viewModel = sharedViewModel,
                 navController = navController
             )
         }
         fadeComposable("survey4") {
             SurveyScreen4(
-                viewModel = sharedViewModel,
-                navController = navController
-            )
-        }
-        fadeComposable("tutorial1") {
-            TutorialScreen1(
-                viewModel = sharedViewModel,
                 navController = navController
             )
         }

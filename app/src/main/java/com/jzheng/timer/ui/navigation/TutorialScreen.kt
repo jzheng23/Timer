@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.jzheng.timer.R
+import com.jzheng.timer.receiver.LocalScreenTracker
 import com.jzheng.timer.ui.ButtonCard
 import com.jzheng.timer.ui.InputCard
 import com.jzheng.timer.ui.RadioButtonGroup
@@ -230,6 +231,8 @@ fun ThresholdPage2(
     viewModel: SharedViewModel,
     navController: NavController
 ) {
+    val context = LocalContext.current
+    val p80Duration = LocalScreenTracker.getPercentileDuration(context, 0.80)
     TutorialPageTemplate(
         title = "Threshold of session length",
         description = stringResource(R.string.threshold),
@@ -241,7 +244,17 @@ fun ThresholdPage2(
         content = {
             TableContent(highlightRow = 5)
             Text(
-                text = stringResource(R.string.table_desc_2),
+                text = buildString {
+                    append(stringResource(R.string.table_desc_2_1))
+                    append(" ")
+                    append(p80Duration.toString())
+                    append(" ")
+                    append(stringResource(R.string.table_desc_2_2))
+                    append(" ")
+                    append(p80Duration.toString())
+                    append(" ")
+                    append(stringResource(R.string.table_desc_2_3))
+                },
                 style = MaterialTheme.typography.bodyLarge,
             )
             Spacer(modifier = Modifier.height(10.dp))
@@ -255,6 +268,8 @@ fun ThresholdPage3(
     viewModel: SharedViewModel,
     navController: NavController
 ) {
+    val context = LocalContext.current
+    val p90Duration = LocalScreenTracker.getPercentileDuration(context, 0.90)
     TutorialPageTemplate(
         title = "Threshold of session length",
         description = stringResource(R.string.threshold),
@@ -266,7 +281,17 @@ fun ThresholdPage3(
         content = {
             TableContent(highlightRow = 3)
             Text(
-                text = stringResource(R.string.table_desc_3),
+                text = buildString {
+                    append(stringResource(R.string.table_desc_3_1))
+                    append(" ")
+                    append(p90Duration.toString())
+                    append(" ")
+                    append(stringResource(R.string.table_desc_3_2))
+                    append(" ")
+                    append(p90Duration.toString())
+                    append(" ")
+                    append(stringResource(R.string.table_desc_3_3))
+                },
                 style = MaterialTheme.typography.bodyLarge,
             )
             Spacer(modifier = Modifier.height(10.dp))
@@ -657,19 +682,21 @@ fun VibrationPage(
 fun TableContent(
     highlightRow: Int? = null
 ) {
+    val context = LocalContext.current
+    val tableData = LocalScreenTracker.getTableData(context)
     // Sample data for the table
-    val tableData = listOf(
-        Pair("99", "0.5%"),
-        Pair("64", "1%"),
-        Pair("23", "5%"),
-        Pair("13", "10%"),
-        Pair("8", "15%"),
-        Pair("5", "20%"),
-        Pair("4", "25%"),
-        Pair("3", "30%"),
-        Pair("2", "40%"),
-        Pair("1", "50%")
-    )
+//    val tableData = listOf(
+//        Pair("99", "0.5%"),
+//        Pair("64", "1%"),
+//        Pair("23", "5%"),
+//        Pair("13", "10%"),
+//        Pair("8", "15%"),
+//        Pair("5", "20%"),
+//        Pair("4", "25%"),
+//        Pair("3", "30%"),
+//        Pair("2", "40%"),
+//        Pair("1", "50%")
+//    )
 
     // Column to display table rows
     Column(

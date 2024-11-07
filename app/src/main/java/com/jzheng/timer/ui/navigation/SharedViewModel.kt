@@ -9,9 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.CombinedVibration
 import android.os.VibrationEffect
-import android.util.Log
 import android.widget.Toast
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -19,10 +17,10 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import com.jzheng.timer.tools.NotificationHelper
 import com.jzheng.timer.R
 import com.jzheng.timer.data.SettingsChangeLogger
 import com.jzheng.timer.tools.MyPreferenceManager
+import com.jzheng.timer.tools.NotificationHelper
 import kotlin.reflect.KProperty
 
 class SharedViewModel(application: Application) : AndroidViewModel(application) {
@@ -38,8 +36,6 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         "Every minute after the threshold",
         "Never/disabled"
     )
-    var survey1ConfirmCode by mutableStateOf("")
-    var survey1ConfirmCode2 by mutableStateOf("")
 
     var isColorTested by mutableStateOf(false)
     var isAnimationTested by mutableStateOf(false)
@@ -48,43 +44,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     var isVibrationTested by mutableStateOf(false)
     var isAllTested by mutableStateOf(false)
     var isConfirmed by mutableStateOf(false)
-    var isTutorial1Completed by mutableStateOf(false)
-    var isSurvey1Completed by mutableStateOf(
-        MyPreferenceManager.getBoolean(
-            context,
-            context.getString(R.string.survey1_completed),
-            false
-        )
-    )
-    var isSurvey2Completed by mutableStateOf(false)
-    var isSurvey3Completed by mutableStateOf(false)
-    var isSurvey4Completed by mutableStateOf(false)
 
-    var dayCount by mutableIntStateOf(1)
-
-    val weekCount by derivedStateOf {
-        calculateWeek(dayCount)
-    }
-
-    val dayCountInWeek by derivedStateOf {
-        calculateDay(dayCount)
-    }
-
-    val instructionText by derivedStateOf {
-        val newText = when {
-            dayCount > 21 -> "Please complete Survey 4."
-            dayCount <= 21 && isConfirmed -> "Everything is set."
-            isSurvey3Completed -> "Please complete Transition Tutorial."
-            dayCount > 14 -> "Please complete Survey 3."
-            dayCount <= 14 && isTutorial1Completed -> "Everything is set."
-            isSurvey2Completed -> "Please complete Tutorial 1."
-            dayCount > 7 -> "Please complete Survey 2."
-            !isSurvey1Completed -> "Please complete Survey 1."
-            else -> "Everything is set."
-        }
-        Log.d("InstructionText", "instructionText updated: $newText")
-        newText
-    }
     private fun createState(
         settingName: String,
         initialValue: Int
@@ -298,20 +258,6 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-
-    private fun calculateWeek(input: Int): Int {
-        return when (input) {
-            in 1..7 -> 1
-            in 8..14 -> 2
-            in 15..22 -> 3
-            else -> throw IllegalArgumentException("Input must be between 1 and 21")
-        }
-    }
-
-    private fun calculateDay(number: Int): Int {
-        val residual = number % 7
-        return if (residual == 0) 7 else residual
-    }
 
     private fun getOptionIndex(selectedOption: String): Int {
         return when (selectedOption) {

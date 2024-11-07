@@ -1,6 +1,7 @@
 package com.jzheng.timer.ui.navigation
 
 import android.content.Context
+import android.util.Log
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalAnimationApi
@@ -58,6 +59,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.google.firebase.database.FirebaseDatabase
+import com.jzheng.timer.R
 import com.jzheng.timer.data.Survey
 import com.jzheng.timer.data.SurveyPage
 import com.jzheng.timer.data.SurveyQuestion
@@ -158,10 +160,10 @@ val survey1 = Survey(
     id = 1,
     pages = listOf(
         autonomySurvey,
-        competenceSurvey,
-        motivationSurvey1,
-        motivationSurvey2,
-        motivationSurvey3,
+//        competenceSurvey,
+//        motivationSurvey1,
+//        motivationSurvey2,
+//        motivationSurvey3,
         SurveyPage(questions = emptyList()) // Ending page
     )
 )
@@ -170,10 +172,10 @@ val survey2 = Survey(
     id = 2,
     pages = listOf(
         autonomySurvey,
-        competenceSurvey,
-        motivationSurvey1,
-        motivationSurvey2,
-        motivationSurvey3,
+//        competenceSurvey,
+//        motivationSurvey1,
+//        motivationSurvey2,
+//        motivationSurvey3,
         SurveyPage(questions = emptyList()) // Ending page
     )
 )
@@ -181,11 +183,11 @@ val survey2 = Survey(
 val survey3 = Survey(
     id = 3,
     pages = listOf(
-        autonomySurvey,
-        competenceSurvey,
-        motivationSurvey1,
-        motivationSurvey2,
-        motivationSurvey3,
+//        autonomySurvey,
+//        competenceSurvey,
+//        motivationSurvey1,
+//        motivationSurvey2,
+//        motivationSurvey3,
         ambientDisplaySurveyWeek2,
         SurveyPage(questions = emptyList()) // Ending page
     )
@@ -194,11 +196,11 @@ val survey3 = Survey(
 val survey4 = Survey(
     id = 4,
     pages = listOf(
-        autonomySurvey,
-        competenceSurvey,
-        motivationSurvey1,
-        motivationSurvey2,
-        motivationSurvey3,
+//        autonomySurvey,
+//        competenceSurvey,
+//        motivationSurvey1,
+//        motivationSurvey2,
+//        motivationSurvey3,
         ambientDisplaySurveyWeek3,
         SurveyPage(questions = emptyList())
     )
@@ -582,7 +584,6 @@ fun ExpandableSurveyQuestion(
 @Composable
 fun SurveyScreen1(
     navController: NavHostController,
-    viewModel: SharedViewModel
 ) {
     TimerTheme {
         Surface(
@@ -599,7 +600,6 @@ fun SurveyScreen1(
 @Composable
 fun SurveyScreen2(
     navController: NavHostController,
-    viewModel: SharedViewModel
 ) {
     TimerTheme {
         Surface(
@@ -616,7 +616,6 @@ fun SurveyScreen2(
 @Composable
 fun SurveyScreen3(
     navController: NavHostController,
-    viewModel: SharedViewModel
 ) {
     TimerTheme {
         Surface(
@@ -633,7 +632,6 @@ fun SurveyScreen3(
 @Composable
 fun SurveyScreen4(
     navController: NavHostController,
-    viewModel: SharedViewModel
 ) {
     TimerTheme {
         Surface(
@@ -686,21 +684,20 @@ fun EndingPageScreen(
 // Add functions for different survey endings
 private fun exFun1(context: Context) {
     // Specific actions for survey 1
-    MyPreferenceManager.setBoolean(context, "survey1 completed", true)
-
+    MyPreferenceManager.setBoolean(context, context.getString(R.string.survey1_completed), true)
 }
 
 private fun exFun2(context: Context) {
     // Specific actions for survey 2
-    MyPreferenceManager.setBoolean(context, "survey2 completed", true)
+    MyPreferenceManager.setBoolean(context, context.getString(R.string.survey2_completed), true)
 }
 
 private fun exFun3(context: Context) {
     // Specific actions for survey 3
-    MyPreferenceManager.setBoolean(context, "survey3 completed", true)
+    MyPreferenceManager.setBoolean(context, context.getString(R.string.survey3_completed), true)
 }
 
 private fun exFun4(context: Context) {
     // Specific actions for survey 4
-    MyPreferenceManager.setBoolean(context, "survey4 completed", true)
+    MyPreferenceManager.setBoolean(context, context.getString(R.string.survey4_completed), true)
 }

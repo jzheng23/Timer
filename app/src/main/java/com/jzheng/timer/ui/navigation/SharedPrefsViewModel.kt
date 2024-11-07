@@ -24,10 +24,6 @@ class SharedPrefsViewModel(application: Application) : AndroidViewModel(applicat
     private val _isTester = MutableLiveData<Boolean>()
     val isTester: LiveData<Boolean> = _isTester
 
-    // LiveData for isTutorialFinished
-    private val _isTutorialFinished = MutableLiveData<Boolean>()
-    val isTutorialFinished: LiveData<Boolean> = _isTutorialFinished
-
     // LiveData for isDataCollecting
     private val _isDataCollecting = MutableLiveData<Boolean>()
     val isDataCollecting: LiveData<Boolean> = _isDataCollecting
@@ -39,18 +35,20 @@ class SharedPrefsViewModel(application: Application) : AndroidViewModel(applicat
     private val _survey2Completed = MutableLiveData<Boolean>()
     private val _survey3Completed = MutableLiveData<Boolean>()
     private val _survey4Completed = MutableLiveData<Boolean>()
+    private val _tutorialCompleted = MutableLiveData<Boolean>()
+    private val _dayCount = MutableLiveData<Int>()
     val survey1Completed: LiveData<Boolean> = _survey1Completed
     val survey2Completed: LiveData<Boolean> = _survey2Completed
     val survey3Completed: LiveData<Boolean> = _survey3Completed
     val survey4Completed: LiveData<Boolean> = _survey4Completed
+    val tutorialCompleted: LiveData<Boolean> = _tutorialCompleted
+    val dayCount: LiveData<Int> = _dayCount
 
     private val preferenceChangeListener =
         SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             when (key) {
                 "UID" -> _userId.value = sharedPreferences.getString("UID", "")
                 "is_tester" -> _isTester.value = sharedPreferences.getBoolean("is_tester", false)
-                "tutorial_finished" -> _isTutorialFinished.value =
-                    sharedPreferences.getBoolean("tutorial_finished", false)
 
                 "notification_enabled" -> _isNotificationEnabled.value =
                     sharedPreferences.getBoolean(
@@ -64,7 +62,8 @@ class SharedPrefsViewModel(application: Application) : AndroidViewModel(applicat
                 "survey2_completed" -> _survey2Completed.value = sharedPreferences.getBoolean("survey2_completed", false)
                 "survey3_completed" -> _survey3Completed.value = sharedPreferences.getBoolean("survey3_completed", false)
                 "survey4_completed" -> _survey4Completed.value = sharedPreferences.getBoolean("survey4_completed", false)
-
+                "tutorial_completed" -> _tutorialCompleted.value = sharedPreferences.getBoolean("tutorial_completed", false)
+                "day_count" -> _dayCount.value = sharedPreferences.getInt("day_count", 1)
             }
         }
 
@@ -72,16 +71,16 @@ class SharedPrefsViewModel(application: Application) : AndroidViewModel(applicat
         // Initialize LiveData with current preferences values
         _userId.value = sharedPreferences.getString("UID", "")
         _isTester.value = sharedPreferences.getBoolean("is_tester", false)
-        _isTutorialFinished.value = sharedPreferences.getBoolean("tutorial_finished", false)
         _isDataCollecting.value = sharedPreferences.getBoolean("collecting_data", false)
         _isNotificationEnabled.value = sharedPreferences.getBoolean("notification_enabled", MyPermissionManager.checkNotificationPermission(context))
-
-        // Register the listener for changes
-        sharedPreferences.registerOnSharedPreferenceChangeListener(preferenceChangeListener)
         _survey1Completed.value = sharedPreferences.getBoolean("survey1_completed", false)
         _survey2Completed.value = sharedPreferences.getBoolean("survey2_completed", false)
         _survey3Completed.value = sharedPreferences.getBoolean("survey3_completed", false)
         _survey4Completed.value = sharedPreferences.getBoolean("survey4_completed", false)
+        _tutorialCompleted.value = sharedPreferences.getBoolean("tutorial_completed", false)
+        _dayCount.value = sharedPreferences.getInt("day_count", 1)
+        // Register the listener for changes
+        sharedPreferences.registerOnSharedPreferenceChangeListener(preferenceChangeListener)
     }
 
     override fun onCleared() {

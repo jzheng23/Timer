@@ -15,11 +15,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.jzheng.timer.R
+import com.jzheng.timer.tools.MyPreferenceManager
 import com.jzheng.timer.ui.InputCard
 import com.jzheng.timer.ui.RadioButtonGroup
 import com.jzheng.timer.ui.ReviewCard
@@ -32,6 +34,7 @@ fun ReviewScreen(
     navController: NavController
 ) {
     sharedViewModel.isAllTested = true
+    val context = LocalContext.current
     TimerTheme {
         Surface(
             modifier = Modifier
@@ -175,6 +178,7 @@ fun ReviewScreen(
                 Button(
                     onClick = {
                         sharedViewModel.isConfirmed = true
+                        MyPreferenceManager.setBoolean(context,"tutorial_completed", true)
                         navController.navigate("home")
                     },
                     modifier = Modifier.fillMaxWidth()

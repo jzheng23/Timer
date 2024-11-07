@@ -39,8 +39,12 @@
     <string name="sound_permission">Please unmute the phone for testing. Doing so will also allow other app to play notification sounds and vibrations. </string>
     <string name="vibration_permission">Please enable vibrations for testing. Doing so will also allow other app to play vibrations. </string>
     <string name="table_desc">Let\'s see some examples about how to set the threshold.</string>
-    <string name="table_desc_2">For example, approximately 20% of your sessions lasted longer than 5 minutes. If you set the threshold to 5 minutes, about one in five sessions will exceed this duration, at which point you will see those attention signals.</string>
-    <string name="table_desc_3">Similarly, approximately 10% of your sessions lasted longer than 13 minutes. if you set the threshold to 13 minutes, about one in ten sessions will exceed this duration, at which point you will see those attention signals.</string>
+    <string name="table_desc_2_1">For example, approximately 20% of your sessions lasted longer than</string>
+    <string name="table_desc_2_2">minutes. If you set the threshold to</string>
+    <string name="table_desc_2_3">minutes, about one in five sessions will exceed this duration, at which point you will see those attention signals.</string>
+    <string name="table_desc_3_1">Similarly, approximately 10% of your sessions lasted longer than</string>
+    <string name="table_desc_3_2">minutes. If you set the threshold to</string>
+    <string name="table_desc_3_3">minutes, about one in ten sessions will exceed this duration, at which point you will see those attention signals.</string>
     <string name="table_desc_4">Now, please set your own threshold.</string>
     <string name="tutorial_confirm">This tutorial will take up to 10 minutes. You will experience several attention signals (i.e., color change, toast message, animation, sound, and vibration). Please find some place quiet before starting the tutorial. Are you ready?</string>
     <string name="url_privacy_policy">https://sites.google.com/umd.edu/awarefocus/privacy-policy</string>
@@ -49,10 +53,10 @@
     <string name="rainbow">Rainbow</string>
     <string name="survey1_instruction">Make sure you are connected to the internet. Click the link below to open the survey in a browser. When you are done, paste the confirmation code and click confirm.</string>
     <string name="instruction_survey2">Reflect on your experience with trying to control your phone usage in the last week, and rate your agreement with the following statements.</string>
-    <string name="survey1_completed">survey1 completed</string>
-    <string name="survey2_completed">survey2 completed</string>
-    <string name="survey3_completed">survey3 completed</string>
-    <string name="survey4_completed">survey4 completed</string>
+    <string name="survey1_completed">survey1_completed</string>
+    <string name="survey2_completed">survey2_completed</string>
+    <string name="survey3_completed">survey3_completed</string>
+    <string name="survey4_completed">survey4_completed</string>
 
 
 </resources>

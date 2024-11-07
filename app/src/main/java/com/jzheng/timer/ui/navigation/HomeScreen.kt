@@ -36,6 +36,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
@@ -56,17 +57,17 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.jzheng.timer.R
+import com.jzheng.timer.tools.MyPreferenceManager
 import com.jzheng.timer.ui.defaultPadding
 
 
 @Composable
 fun HomeScreen(
-    navController: NavHostController,
-    viewModel: SharedViewModel
+    navController: NavHostController
 ) {
 //    val isTester = false
     var showDialog by remember { mutableStateOf(false) }
-
+    val context = LocalContext.current
     val context2 = LocalContext.current.applicationContext as Application
     val sharedPrefsViewModel: SharedPrefsViewModel = viewModel(
         factory = SharedPrefsViewModelFactory(context2)
@@ -75,7 +76,27 @@ fun HomeScreen(
     val userId by sharedPrefsViewModel.userId.observeAsState("")
     val isTester by sharedPrefsViewModel.isTester.observeAsState(false)
     val isSurvey1Completed by sharedPrefsViewModel.survey1Completed.observeAsState(false)
-    Log.d("userId home", "UID is $userId, and tester? $isTester")
+    val isSurvey2Completed by sharedPrefsViewModel.survey2Completed.observeAsState(false)
+    val isSurvey3Completed by sharedPrefsViewModel.survey3Completed.observeAsState(false)
+    val isSurvey4Completed by sharedPrefsViewModel.survey4Completed.observeAsState(false)
+    val isTutorialCompleted by sharedPrefsViewModel.tutorialCompleted.observeAsState(false)
+    val dayCount by sharedPrefsViewModel.dayCount.observeAsState(1)
+
+    val instructionText by remember {
+        derivedStateOf {
+            when {
+                isSurvey4Completed -> "Congratulations! You've completed the study. The researcher will contact you shortly."
+                dayCount > 21 && !isSurvey4Completed -> "Please complete Survey 4."
+                isSurvey3Completed && !isTutorialCompleted -> "Please complete Transition Tutorial."
+                dayCount > 14 && !isSurvey3Completed -> "Please complete Survey 3."
+                dayCount > 7 && !isSurvey2Completed -> "Please complete Survey 2."
+                !isSurvey1Completed -> "Please complete Survey 1."
+                else -> "Everything is set."
+            }
+        }
+    }
+
+    Log.d("prefs", "Is survey1 completed is $isSurvey1Completed")
     if (userId == "") navController.navigate("login")
 
     Scaffold { paddingValues ->
@@ -128,21 +149,21 @@ fun HomeScreen(
                     horizontalAlignment = Alignment.Start
                 ) {
                     Text(
-                        text = "Day " + viewModel.dayCountInWeek.toString(),
+                        text = "Day " + calculateDay(dayCount).toString(),
                         style = MaterialTheme.typography.headlineSmall,
                         modifier = Modifier.padding(bottom = defaultPadding * 2),
                         textAlign = TextAlign.Center
                     )
 
                     Text(
-                        text = "Week " + viewModel.weekCount.toString(),
+                        text = "Week " + calculateWeek(dayCount).toString(),
                         style = MaterialTheme.typography.headlineSmall,
                         modifier = Modifier.padding(bottom = defaultPadding * 2),
                         textAlign = TextAlign.Center
                     )
 
                     Text(
-                        text = viewModel.instructionText,
+                        text = instructionText,
                         style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.padding(bottom = defaultPadding * 2),
                         textAlign = TextAlign.Center
@@ -168,14 +189,14 @@ fun HomeScreen(
                         }
                         WeekRow(
                             text = "Week 1",
-                            checkedItems = generateWeekData(viewModel.dayCount, 0)
+                            checkedItems = generateWeekData(dayCount, 0)
                         )
-                        if (!viewModel.isTutorial1Completed) {
+                        if (!isSurvey2Completed) {
                             Button(
                                 onClick = {
                                     navController.navigate("survey2")
                                 },
-                                enabled = viewModel.dayCount > 21,
+                                enabled = dayCount > 7,
                                 modifier = Modifier
                                     .fillMaxWidth(),
                             ) {
@@ -185,26 +206,29 @@ fun HomeScreen(
 
                         WeekRow(
                             text = "Week 2",
-                            isActive = (viewModel.dayCount > 7) && (viewModel.isTutorial1Completed),
-                            checkedItems = generateWeekData(viewModel.dayCount, 1)
+                            isActive = (dayCount > 7) && (isSurvey1Completed),
+                            checkedItems = generateWeekData(dayCount, 1)
                         )
-                        if (!viewModel.isConfirmed) {
+                        if (!isTutorialCompleted) {
                             Row(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Button(
-                                    onClick = { navController.navigate("survey3") },
-                                    enabled = viewModel.dayCount > 14 && !viewModel.isSurvey2Completed,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .padding(end = 4.dp),
-                                ) {
-                                    Text(text = "Survey 3")
+                                if (!isSurvey3Completed) {
+                                    Button(
+                                        onClick = { navController.navigate("survey3") },
+                                        enabled = dayCount > 14,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .padding(end = 4.dp),
+                                    ) {
+                                        Text(text = "Survey 3")
+                                    }
                                 }
+
                                 Button(
                                     onClick = { showDialog = true },
-                                    enabled = viewModel.isSurvey2Completed,
+                                    enabled = isSurvey3Completed,
                                     modifier = Modifier
                                         .weight(1f)
                                         .padding(start = 4.dp),
@@ -215,18 +239,18 @@ fun HomeScreen(
                         }
                         WeekRow(
                             text = "Week 3",
-                            isActive = (viewModel.dayCount > 14) && (viewModel.isConfirmed),
-                            checkedItems = if (viewModel.isConfirmed) generateWeekData(
-                                viewModel.dayCount,
+                            isActive = (dayCount > 14) && (isTutorialCompleted),
+                            checkedItems = if (isTutorialCompleted) generateWeekData(
+                                dayCount,
                                 2
                             ) else listOf(0, 0, 0, 0, 0, 0, 0)
                         )
-                        if (!viewModel.isSurvey3Completed) {
+                        if (!isSurvey4Completed) {
                             Button(
                                 onClick = {
                                     navController.navigate("survey4")
                                 },
-                                enabled = viewModel.dayCount > 21,
+                                enabled = dayCount > 21,
                                 modifier = Modifier
                                     .fillMaxWidth(),
                             ) {
@@ -236,7 +260,7 @@ fun HomeScreen(
                     }
 
 
-                    if (viewModel.isConfirmed) {
+                    if (isTutorialCompleted) {
                         Button(
                             onClick = { navController.navigate("review") },
                             modifier = Modifier.fillMaxWidth()
@@ -268,19 +292,49 @@ fun HomeScreen(
                                     Text(text = "Debug")
                                 }
                                 Button(
-                                    onClick = { if (viewModel.dayCount < 22) viewModel.dayCount++ },
+                                    onClick = {
+                                        if (dayCount < 22) {
+                                            val currentDayCount =
+                                                MyPreferenceManager.getInt(context, "day_count", 0)
+                                            MyPreferenceManager.setInt(
+                                                context,
+                                                "day_count",
+                                                currentDayCount + 1
+                                            )
+                                        }
+                                    },
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text("Day++")
                                 }
                                 Button(
                                     onClick = {
-                                        viewModel.dayCount = 1
-                                        viewModel.isSurvey1Completed = false
-                                        viewModel.isSurvey2Completed = false
-                                        viewModel.isSurvey3Completed = false
-                                        viewModel.isTutorial1Completed = false
-                                        viewModel.isConfirmed = false
+                                        MyPreferenceManager.setInt(context, "day_count", 1)
+                                        MyPreferenceManager.setBoolean(
+                                            context,
+                                            "isSurvey1Completed",
+                                            false
+                                        )
+                                        MyPreferenceManager.setBoolean(
+                                            context,
+                                            "isSurvey2Completed",
+                                            false
+                                        )
+                                        MyPreferenceManager.setBoolean(
+                                            context,
+                                            "isSurvey3Completed",
+                                            false
+                                        )
+                                        MyPreferenceManager.setBoolean(
+                                            context,
+                                            "isSurvey4Completed",
+                                            false
+                                        )
+                                        MyPreferenceManager.setBoolean(
+                                            context,
+                                            "isTutorialCompleted",
+                                            false
+                                        )
                                     },
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
@@ -480,4 +534,18 @@ fun generateWeekData(dayCount: Int, weekOffset: Int): List<Int> {
             else -> 0 // Not started
         }
     }
+}
+
+fun calculateWeek(input: Int): Int {
+    return when (input) {
+        in 1..7 -> 1
+        in 8..14 -> 2
+        in 15..22 -> 3
+        else -> throw IllegalArgumentException("Input must be between 0 and 22")
+    }
+}
+
+fun calculateDay(number: Int): Int {
+    val residual = number % 7
+    return if (residual == 0) 7 else residual
 }
