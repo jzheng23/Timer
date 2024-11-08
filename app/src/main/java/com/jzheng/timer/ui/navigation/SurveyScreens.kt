@@ -1,7 +1,6 @@
 package com.jzheng.timer.ui.navigation
 
 import android.content.Context
-import android.util.Log
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalAnimationApi
@@ -60,12 +59,13 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.google.firebase.database.FirebaseDatabase
 import com.jzheng.timer.R
+import com.jzheng.timer.data.Constants.defaultPadding
 import com.jzheng.timer.data.Survey
 import com.jzheng.timer.data.SurveyPage
 import com.jzheng.timer.data.SurveyQuestion
 import com.jzheng.timer.data.SurveyResponse
 import com.jzheng.timer.tools.MyPreferenceManager
-import com.jzheng.timer.ui.defaultPadding
+import com.jzheng.timer.tools.NotificationHelper
 import com.jzheng.timer.ui.theme.TimerTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -139,12 +139,12 @@ val ambientDisplayQuestions = listOf(
 )
 
 val ambientDisplaySurveyWeek2 = SurveyPage(
-    title = "Please rate the following aspects of the number in the status bar.",
+    title = "Please rate the following aspects of app's notification icon (i.e., the number in the status bar).",
     questions = ambientDisplayQuestions
 )
 
 val ambientDisplaySurveyWeek3 = SurveyPage(
-    title = "Please rate the following aspects of the number in the status bar and those attention signals (e.g., color change, animation, message, sound, and vibration).",
+    title = "Please rate the following aspects of app's notification icon (i.e., the number in the status bar) and those attention signals (e.g., animation, message, sound, and vibration).",
     questions = ambientDisplayQuestions
 )
 
@@ -269,7 +269,7 @@ fun SurveyPageScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = defaultPadding)
+                                .padding(end = defaultPadding * 2)
                         ) {
                             LinearProgressIndicator(
                                 progress = { totalAnsweredQuestions.toFloat() / totalQuestions },
@@ -310,7 +310,7 @@ fun SurveyPageScreen(
                     Text(
                         text = surveyPage.title,
                         style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(bottom = defaultPadding * 2)
+                        modifier = Modifier.padding(bottom = defaultPadding)
                     )
 
                     questions.forEachIndexed { index, question ->
@@ -373,8 +373,6 @@ fun SurveyPageScreen(
             }
         }
     }
-
-
 }
 
 // Composable to handle multi-page surveys
@@ -518,19 +516,19 @@ fun ExpandableSurveyQuestion(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 8.dp),
+                    .padding(vertical = defaultPadding / 2),
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.9f),
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Row(
-                    modifier = Modifier.padding(12.dp),
+                    modifier = Modifier.padding(defaultPadding * 2),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.CheckCircle,
                         contentDescription = "Selected",
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(end = 12.dp)
+                        modifier = Modifier.padding(end = defaultPadding * 2)
                     )
                     Text(
                         text = question.selectedOption!!,
@@ -554,8 +552,7 @@ fun ExpandableSurveyQuestion(
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.9f),
                                 shape = RoundedCornerShape(4.dp)
                             )
-                            .clickable { onOptionSelected(option) }
-                            .padding(vertical = 0.dp),
+                            .clickable { onOptionSelected(option) },
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioButton(
@@ -565,7 +562,7 @@ fun ExpandableSurveyQuestion(
                         Text(
                             text = option,
                             style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(start = 8.dp)
+                            modifier = Modifier.padding(start = defaultPadding)
                         )
                     }
                     Spacer(modifier = Modifier.height(4.dp))
@@ -653,6 +650,7 @@ fun EndingPageScreen(
     surveyId: Int  // Add surveyId parameter
 ) {
     val context = LocalContext.current
+    val notificationHelper = NotificationHelper(context)
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -669,10 +667,10 @@ fun EndingPageScreen(
         Button(
             onClick = {
                 when (surveyId) {
-                    1 -> exFun1(context)
-                    2 -> exFun2(context)
-                    3 -> exFun3(context)
-                    4 -> exFun4(context)
+                    1 -> exFun1(notificationHelper, context)
+                    2 -> exFun2(notificationHelper,context)
+                    3 -> exFun3(context) // notification should be scheduled after the tutorial
+                    4 -> exFun4(notificationHelper,context)
                 }
                 onComplete()
             }
@@ -682,14 +680,22 @@ fun EndingPageScreen(
     }
 }
 // Add functions for different survey endings
-private fun exFun1(context: Context) {
+private fun exFun1(
+    notificationHelper: NotificationHelper,
+    context: Context
+) {
     // Specific actions for survey 1
     MyPreferenceManager.setBoolean(context, context.getString(R.string.survey1_completed), true)
+    notificationHelper.scheduleSurveyNotification()
 }
 
-private fun exFun2(context: Context) {
+private fun exFun2(
+    notificationHelper: NotificationHelper,
+    context: Context
+) {
     // Specific actions for survey 2
     MyPreferenceManager.setBoolean(context, context.getString(R.string.survey2_completed), true)
+    notificationHelper.scheduleSurveyNotification()
 }
 
 private fun exFun3(context: Context) {
@@ -697,7 +703,12 @@ private fun exFun3(context: Context) {
     MyPreferenceManager.setBoolean(context, context.getString(R.string.survey3_completed), true)
 }
 
-private fun exFun4(context: Context) {
+private fun exFun4(
+    notificationHelper: NotificationHelper,
+    context: Context
+) {
     // Specific actions for survey 4
     MyPreferenceManager.setBoolean(context, context.getString(R.string.survey4_completed), true)
+    notificationHelper.scheduleSurveyNotification()
 }
+

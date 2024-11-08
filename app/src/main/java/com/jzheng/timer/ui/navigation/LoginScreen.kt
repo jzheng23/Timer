@@ -32,10 +32,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.navigation.NavController
+import com.jzheng.timer.data.Constants.defaultPadding
 import com.jzheng.timer.tools.MyPermissionManager
-import com.jzheng.timer.tools.NotificationHelper
 import com.jzheng.timer.ui.ArrowCard
-import com.jzheng.timer.ui.defaultPadding
 import com.jzheng.timer.ui.usePollState
 
 @OptIn(ExperimentalMaterial3Api::class)

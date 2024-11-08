@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
+import com.jzheng.timer.data.Constants.defaultPadding
 import com.jzheng.timer.tools.isSystemInDarkTheme
 import com.jzheng.timer.ui.ButtonCard
 import com.jzheng.timer.ui.ComplexRadioGroup
@@ -26,7 +27,6 @@ import com.jzheng.timer.ui.RadioButtonGroup
 import com.jzheng.timer.ui.SwitchCard
 import com.jzheng.timer.ui.ThickDivider
 import com.jzheng.timer.ui.TitleText
-import com.jzheng.timer.ui.defaultPadding
 import com.jzheng.timer.ui.theme.TimerTheme
 
 @Composable

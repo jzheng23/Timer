@@ -51,12 +51,12 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.jzheng.timer.R
+import com.jzheng.timer.data.Constants.defaultPadding
 import com.jzheng.timer.receiver.LocalScreenTracker
 import com.jzheng.timer.ui.ButtonCard
 import com.jzheng.timer.ui.InputCard
 import com.jzheng.timer.ui.RadioButtonGroup
 import com.jzheng.timer.ui.SwitchCard
-import com.jzheng.timer.ui.defaultPadding
 import com.jzheng.timer.ui.theme.TimerTheme
 
 @Composable
@@ -344,7 +344,7 @@ fun ContentScreen(
         description = "You have set the threshold to ${viewModel.thresholdInMinute} minutes. When the session duration surpasses ${viewModel.thresholdInMinute} minutes, you will see the following signals.",
         isNextEnabled = true,
         onPreviousClick = { navController.navigate("threshold_4") },
-        onNextClick = { navController.navigate("color_change") },
+        onNextClick = { navController.navigate("message") },
         navController = navController,
         sharedViewModel = viewModel(),
         content = {
@@ -354,10 +354,10 @@ fun ContentScreen(
                 horizontalAlignment = Alignment.Start
             ) {
                 Spacer(modifier = Modifier.height(4.dp))
-                ArtIconWithText(
-                    painter = painterResource(id = R.drawable.art),
-                    text = "Color change"
-                )
+//                ArtIconWithText(
+//                    painter = painterResource(id = R.drawable.art),
+//                    text = "Color change"
+//                )
                 ArtIconWithText(
                     painter = painterResource(id = R.drawable.chat),
                     text = "Toast message"
@@ -455,7 +455,7 @@ fun MessagePage(
         description = stringResource(R.string.toast_message_test),
         isNextEnabled = viewModel.isMessageTested,
 
-        onPreviousClick = { navController.navigate("color_change") },
+        onPreviousClick = { navController.navigate("content") },
         onNextClick = { navController.navigate("animation") },
         sharedViewModel = viewModel,
         navController = navController

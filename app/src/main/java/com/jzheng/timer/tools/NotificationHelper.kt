@@ -1,8 +1,11 @@
 package com.jzheng.timer.tools
 
+import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -24,7 +27,9 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat
 import androidx.core.graphics.drawable.IconCompat
 import com.jzheng.timer.R
+import com.jzheng.timer.data.Constants.DAYS_IN_WEEK
 import com.jzheng.timer.service.TimerService
+import java.util.Calendar
 
 class NotificationHelper(private val context: Context) {
     private val notificationManager =
@@ -329,6 +334,32 @@ class NotificationHelper(private val context: Context) {
         return iconColor
     }
 
+    fun scheduleSurveyNotification(dayDelay: Int = (DAYS_IN_WEEK - 1)) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, NotificationReceiver::class.java)
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            0,
+            intent,
+            PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val calendar = Calendar.getInstance().apply {
+            //todo change to 6 after testing
+            add(Calendar.DAY_OF_YEAR, dayDelay)
+            set(Calendar.HOUR_OF_DAY, 21)
+            set(Calendar.MINUTE, 0)
+        }
+
+        alarmManager.setAndAllowWhileIdle(
+            AlarmManager.RTC_WAKEUP,
+            calendar.timeInMillis,
+            pendingIntent
+        )
+
+        Log.d("survey notification", "")
+    }
+
 }
 
 
@@ -391,4 +422,16 @@ fun createRainbowIcon(): IconCompat {
     canvas.drawText("99", textX, textY, paint)
 
     return IconCompat.createWithBitmap(bitmap)
+}
+
+class NotificationReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val notification = NotificationCompat.Builder(context, "YOUR_CHANNEL_ID")
+            .setContentTitle("Please complete your survey.")
+            .setSmallIcon(R.drawable.chat)
+            .build()
+
+        val notificationManager = context.getSystemService(NotificationManager::class.java)
+        notificationManager.notify(2, notification)
+    }
 }

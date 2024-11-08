@@ -21,11 +21,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.jzheng.timer.R
+import com.jzheng.timer.data.Constants.DAYS_IN_WEEK
 import com.jzheng.timer.tools.MyPreferenceManager
+import com.jzheng.timer.tools.NotificationHelper
 import com.jzheng.timer.ui.InputCard
 import com.jzheng.timer.ui.RadioButtonGroup
 import com.jzheng.timer.ui.ReviewCard
-import com.jzheng.timer.ui.SwitchCard
 import com.jzheng.timer.ui.theme.TimerTheme
 
 @Composable
@@ -76,36 +77,36 @@ fun ReviewScreen(
                                 },
                             )
                         }
-                        ReviewCard(
-                            title = "Color change",
-                            onAuthClick = { navController.navigate("color_change") }
-                        ) {
-                            SwitchCard(
-                                desc = "Enable/disable the color change",
-                                isChecked = isColorEnabled > 0,
-                                onCheckedChange = {
-                                    if (it) {
-                                        saveColorTheme(1)
-                                    } else {
-                                       saveColorTheme(0)
-                                    }
-                                    isColorEnabled = it.compareTo(false)
-                                }
-                            )
-                            SwitchCard(
-                                desc = "Use yellow instead of red (for color-blind)",
-                                isChecked = isYellowEnabled > 0,
-                                onCheckedChange = {
-                                    if (it) {
-                                        saveColorTheme(2)
-                                    } else {
-                                        saveColorTheme(1)
-                                    }
-                                    isYellowEnabled = it.compareTo(false)
-                                },
-                                isEnabled = isColorEnabled > 0
-                            )
-                        }
+//                        ReviewCard(
+//                            title = "Color change",
+//                            onAuthClick = { navController.navigate("color_change") }
+//                        ) {
+//                            SwitchCard(
+//                                desc = "Enable/disable the color change",
+//                                isChecked = isColorEnabled > 0,
+//                                onCheckedChange = {
+//                                    if (it) {
+//                                        saveColorTheme(1)
+//                                    } else {
+//                                       saveColorTheme(0)
+//                                    }
+//                                    isColorEnabled = it.compareTo(false)
+//                                }
+//                            )
+//                            SwitchCard(
+//                                desc = "Use yellow instead of red (for color-blind)",
+//                                isChecked = isYellowEnabled > 0,
+//                                onCheckedChange = {
+//                                    if (it) {
+//                                        saveColorTheme(2)
+//                                    } else {
+//                                        saveColorTheme(1)
+//                                    }
+//                                    isYellowEnabled = it.compareTo(false)
+//                                },
+//                                isEnabled = isColorEnabled > 0
+//                            )
+//                        }
                         ReviewCard(
                             title = "Toast message",
                             onAuthClick = { navController.navigate("message") }
@@ -179,6 +180,12 @@ fun ReviewScreen(
                     onClick = {
                         sharedViewModel.isConfirmed = true
                         MyPreferenceManager.setBoolean(context,"tutorial_completed", true)
+                        val notificationHelper = NotificationHelper(context)
+                        if (MyPreferenceManager.getInt(context, "day_count", 1) == (DAYS_IN_WEEK * 2)) {
+                            notificationHelper.scheduleSurveyNotification(DAYS_IN_WEEK)
+                        } else {
+                            notificationHelper.scheduleSurveyNotification()
+                        }
                         navController.navigate("home")
                     },
                     modifier = Modifier.fillMaxWidth()

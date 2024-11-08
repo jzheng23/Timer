@@ -15,7 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import com.jzheng.timer.ui.defaultPadding
+import com.jzheng.timer.data.Constants.defaultPadding
 import com.jzheng.timer.ui.theme.TimerTheme
 
 @Composable

@@ -57,6 +57,7 @@
     <string name="survey2_completed">survey2_completed</string>
     <string name="survey3_completed">survey3_completed</string>
     <string name="survey4_completed">survey4_completed</string>
+    <string name="tutorial_completed">tutorial_completed</string>
 
 
 </resources>

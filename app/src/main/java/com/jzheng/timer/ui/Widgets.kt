@@ -42,13 +42,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jzheng.timer.data.Constants.defaultPadding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
 
-val defaultPadding = 6.dp
 val myModifier = Modifier.padding(horizontal = 0.dp, vertical = 0.dp)
 
 @Composable

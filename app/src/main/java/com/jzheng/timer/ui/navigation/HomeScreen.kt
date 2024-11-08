@@ -53,12 +53,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.jzheng.timer.R
+import com.jzheng.timer.data.Constants.DAYS_IN_WEEK
+import com.jzheng.timer.data.Constants.defaultPadding
 import com.jzheng.timer.tools.MyPreferenceManager
-import com.jzheng.timer.ui.defaultPadding
 
 
 @Composable
@@ -86,10 +86,10 @@ fun HomeScreen(
         derivedStateOf {
             when {
                 isSurvey4Completed -> "Congratulations! You've completed the study. The researcher will contact you shortly."
-                dayCount > 21 && !isSurvey4Completed -> "Please complete Survey 4."
+                dayCount > (DAYS_IN_WEEK * 3) && !isSurvey4Completed -> "Please complete Survey 4."
                 isSurvey3Completed && !isTutorialCompleted -> "Please complete Transition Tutorial."
-                dayCount > 14 && !isSurvey3Completed -> "Please complete Survey 3."
-                dayCount > 7 && !isSurvey2Completed -> "Please complete Survey 2."
+                dayCount > (DAYS_IN_WEEK * 2) && !isSurvey3Completed -> "Please complete Survey 3."
+                dayCount > DAYS_IN_WEEK && !isSurvey2Completed -> "Please complete Survey 2."
                 !isSurvey1Completed -> "Please complete Survey 1."
                 else -> "Everything is set."
             }
@@ -196,7 +196,7 @@ fun HomeScreen(
                                 onClick = {
                                     navController.navigate("survey2")
                                 },
-                                enabled = dayCount > 7,
+                                enabled = dayCount > DAYS_IN_WEEK,
                                 modifier = Modifier
                                     .fillMaxWidth(),
                             ) {
@@ -206,7 +206,7 @@ fun HomeScreen(
 
                         WeekRow(
                             text = "Week 2",
-                            isActive = (dayCount > 7) && (isSurvey1Completed),
+                            isActive = (dayCount > DAYS_IN_WEEK) && (isSurvey1Completed),
                             checkedItems = generateWeekData(dayCount, 1)
                         )
                         if (!isTutorialCompleted) {
@@ -217,10 +217,10 @@ fun HomeScreen(
                                 if (!isSurvey3Completed) {
                                     Button(
                                         onClick = { navController.navigate("survey3") },
-                                        enabled = dayCount > 14,
+                                        enabled = dayCount > (DAYS_IN_WEEK * 2),
                                         modifier = Modifier
                                             .weight(1f)
-                                            .padding(end = 4.dp),
+                                            .padding(end = defaultPadding / 2),
                                     ) {
                                         Text(text = "Survey 3")
                                     }
@@ -231,7 +231,7 @@ fun HomeScreen(
                                     enabled = isSurvey3Completed,
                                     modifier = Modifier
                                         .weight(1f)
-                                        .padding(start = 4.dp),
+                                        .padding(start = defaultPadding / 2),
                                 ) {
                                     Text(text = "Transition Tutorial")
                                 }
@@ -239,18 +239,18 @@ fun HomeScreen(
                         }
                         WeekRow(
                             text = "Week 3",
-                            isActive = (dayCount > 14) && (isTutorialCompleted),
-                            checkedItems = if (isTutorialCompleted) generateWeekData(
+                            isActive = (dayCount > (DAYS_IN_WEEK * 2)) && (isTutorialCompleted),
+                            checkedItems = generateWeekData(
                                 dayCount,
                                 2
-                            ) else listOf(0, 0, 0, 0, 0, 0, 0)
+                            )
                         )
                         if (!isSurvey4Completed) {
                             Button(
                                 onClick = {
                                     navController.navigate("survey4")
                                 },
-                                enabled = dayCount > 21,
+                                enabled = dayCount > (DAYS_IN_WEEK * 3),
                                 modifier = Modifier
                                     .fillMaxWidth(),
                             ) {
@@ -293,7 +293,7 @@ fun HomeScreen(
                                 }
                                 Button(
                                     onClick = {
-                                        if (dayCount < 22) {
+                                        if (dayCount < (DAYS_IN_WEEK * 3 + 1)) {
                                             val currentDayCount =
                                                 MyPreferenceManager.getInt(context, "day_count", 0)
                                             MyPreferenceManager.setInt(
@@ -312,27 +312,27 @@ fun HomeScreen(
                                         MyPreferenceManager.setInt(context, "day_count", 1)
                                         MyPreferenceManager.setBoolean(
                                             context,
-                                            "isSurvey1Completed",
+                                            context.getString(R.string.survey1_completed),
                                             false
                                         )
                                         MyPreferenceManager.setBoolean(
                                             context,
-                                            "isSurvey2Completed",
+                                            context.getString(R.string.survey2_completed),
                                             false
                                         )
                                         MyPreferenceManager.setBoolean(
                                             context,
-                                            "isSurvey3Completed",
+                                            context.getString(R.string.survey3_completed),
                                             false
                                         )
                                         MyPreferenceManager.setBoolean(
                                             context,
-                                            "isSurvey4Completed",
+                                            context.getString(R.string.survey4_completed),
                                             false
                                         )
                                         MyPreferenceManager.setBoolean(
                                             context,
-                                            "isTutorialCompleted",
+                                            context.getString(R.string.tutorial_completed),
                                             false
                                         )
                                     },
@@ -369,7 +369,7 @@ fun LogoAndContact() {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .padding(vertical = 12.dp)
+            .padding(vertical = defaultPadding * 2)
     ) {
         Image(
             painterResource(id = if (androidx.compose.foundation.isSystemInDarkTheme()) R.drawable.logos_wordmark_light_text else R.drawable.logos_wordmark_dark_text),
@@ -383,7 +383,7 @@ fun LogoAndContact() {
             modifier = Modifier
                 .weight(1f) // The weight is a ratio, so both use 1f to split space equally
                 .fillMaxWidth()
-                .padding(end = 4.dp)
+                .padding(end = defaultPadding / 2)
         ) {
             val versionName = getVersionName(context)
             Text(
@@ -392,7 +392,7 @@ fun LogoAndContact() {
             )
             Row {
                 Text("By", style = MaterialTheme.typography.bodyMedium)
-                Spacer(modifier = Modifier.width(4.dp))
+                Spacer(modifier = Modifier.width(defaultPadding / 2))
                 Text(
                     text = "Jian Zheng",
                     style = TextStyle(textDecoration = TextDecoration.Underline),
@@ -416,7 +416,7 @@ fun LogoAndContact() {
                                 Log.d("email", "cannot do")
                             }
                         }
-                        .padding(end = 2.dp)
+                        .padding(end = defaultPadding / 3)
                 )
             }
 
@@ -452,7 +452,7 @@ fun getVersionName(context: Context): String {
 fun CircleWithCheck(status: Int) {
     Box(
         modifier = Modifier
-            .size(32.dp) // Circle size
+            .size((defaultPadding * 4)) // Circle size
             .clip(CircleShape)
             .alpha((status + 1).toFloat() / 3f)// Make the shape circular
             .background(MaterialTheme.colorScheme.primary),
@@ -504,7 +504,7 @@ fun WeekRow(
                 horizontalArrangement = Arrangement.SpaceEvenly, // Space between circles
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(8.dp)
+                    .padding(defaultPadding)
             ) {
                 items(checkedItems.size) { index ->
                     if (isActive) {
@@ -522,11 +522,10 @@ fun WeekRow(
 }
 
 fun generateWeekData(dayCount: Int, weekOffset: Int): List<Int> {
-    val daysInWeek = 7
-    val currentWeekStart = weekOffset * daysInWeek + 1
+    val currentWeekStart = weekOffset * DAYS_IN_WEEK + 1
 //    val currentWeekEnd = currentWeekStart + daysInWeek - 1
 
-    return List(daysInWeek) { dayIndex ->
+    return List(DAYS_IN_WEEK) { dayIndex ->
         val dayOfWeek = currentWeekStart + dayIndex
         when {
             dayOfWeek < dayCount -> 2  // Completed
@@ -538,14 +537,14 @@ fun generateWeekData(dayCount: Int, weekOffset: Int): List<Int> {
 
 fun calculateWeek(input: Int): Int {
     return when (input) {
-        in 1..7 -> 1
-        in 8..14 -> 2
-        in 15..22 -> 3
+        in 1..DAYS_IN_WEEK -> 1
+        in DAYS_IN_WEEK + 1..DAYS_IN_WEEK * 2 -> 2
+        in DAYS_IN_WEEK * 2 + 1..DAYS_IN_WEEK * 3 + 1 -> 3
         else -> throw IllegalArgumentException("Input must be between 0 and 22")
     }
 }
 
 fun calculateDay(number: Int): Int {
-    val residual = number % 7
-    return if (residual == 0) 7 else residual
+    val residual = number % DAYS_IN_WEEK
+    return if (residual == 0) DAYS_IN_WEEK else residual
 }
