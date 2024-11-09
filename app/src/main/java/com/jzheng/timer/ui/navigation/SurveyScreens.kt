@@ -345,7 +345,7 @@ fun SurveyPageScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    horizontalArrangement = Arrangement.spacedBy(defaultPadding * 2)
                 ) {
                     if (showPreviousButton) {
                         Button(
@@ -670,7 +670,7 @@ fun EndingPageScreen(
                     1 -> exFun1(notificationHelper, context)
                     2 -> exFun2(notificationHelper,context)
                     3 -> exFun3(context) // notification should be scheduled after the tutorial
-                    4 -> exFun4(notificationHelper,context)
+                    4 -> exFun4(context)
                 }
                 onComplete()
             }
@@ -695,6 +695,7 @@ private fun exFun2(
 ) {
     // Specific actions for survey 2
     MyPreferenceManager.setBoolean(context, context.getString(R.string.survey2_completed), true)
+    notificationHelper.showNotification()
     notificationHelper.scheduleSurveyNotification()
 }
 
@@ -704,11 +705,9 @@ private fun exFun3(context: Context) {
 }
 
 private fun exFun4(
-    notificationHelper: NotificationHelper,
     context: Context
 ) {
     // Specific actions for survey 4
     MyPreferenceManager.setBoolean(context, context.getString(R.string.survey4_completed), true)
-    notificationHelper.scheduleSurveyNotification()
 }
 

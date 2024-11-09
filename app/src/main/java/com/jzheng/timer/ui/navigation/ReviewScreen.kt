@@ -181,11 +181,7 @@ fun ReviewScreen(
                         sharedViewModel.isConfirmed = true
                         MyPreferenceManager.setBoolean(context,"tutorial_completed", true)
                         val notificationHelper = NotificationHelper(context)
-                        if (MyPreferenceManager.getInt(context, "day_count", 1) == (DAYS_IN_WEEK * 2)) {
-                            notificationHelper.scheduleSurveyNotification(DAYS_IN_WEEK)
-                        } else {
-                            notificationHelper.scheduleSurveyNotification()
-                        }
+                        notificationHelper.scheduleSurveyNotification()
                         navController.navigate("home")
                     },
                     modifier = Modifier.fillMaxWidth()

@@ -103,18 +103,22 @@ fun TutorialPageTemplate(
 
                 if (!sharedViewModel.isAllTested) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(defaultPadding * 2)
                     ) {
                         Button(
                             onClick = onPreviousClick,
+                            modifier = Modifier.weight(1f)
                         ) {
                             Text("Previous")
                         }
 
                         Button(
                             onClick = onNextClick,
-                            enabled = isNextEnabled
+                            enabled = isNextEnabled,
+                            modifier = Modifier.weight(1f)
                         ) {
                             Text("Next")
                         }

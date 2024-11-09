@@ -8,6 +8,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.jzheng.timer.data.Constants.DAYS_IN_WEEK
 import com.jzheng.timer.tools.MyPermissionManager
 
 class SharedPrefsViewModel(application: Application) : AndroidViewModel(application) {
@@ -88,7 +89,24 @@ class SharedPrefsViewModel(application: Application) : AndroidViewModel(applicat
         sharedPreferences.unregisterOnSharedPreferenceChangeListener(preferenceChangeListener)
     }
 
+    fun dayCountPlusPlus() {
+        when (val currentCount = sharedPreferences.getInt("day_count", 1)) {
+            1 -> if (sharedPreferences.getBoolean("survey1_completed", false)) {
+                sharedPreferences.edit().putInt("day_count", 2).apply()
+            }
+            DAYS_IN_WEEK -> if (sharedPreferences.getBoolean("survey2_completed", false)) {
+                sharedPreferences.edit().putInt("day_count", DAYS_IN_WEEK + 1).apply()
+            }
+            DAYS_IN_WEEK * 2 -> if (sharedPreferences.getBoolean("survey3_completed", false)) {
+                sharedPreferences.edit().putInt("day_count", DAYS_IN_WEEK * 2 + 1).apply()
+            }
+            DAYS_IN_WEEK * 3 -> return
+            else -> sharedPreferences.edit().putInt("day_count", minOf(currentCount + 1, DAYS_IN_WEEK * 3)).apply()
+        }
+    }
+
 }
+
 
 class SharedPrefsViewModelFactory(private val application: Application) :
     ViewModelProvider.Factory {

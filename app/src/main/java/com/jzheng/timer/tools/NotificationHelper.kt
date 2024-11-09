@@ -65,38 +65,43 @@ class NotificationHelper(private val context: Context) {
             .build()
     }
 
-    fun showNotification(minutes: Int, colorMode: Boolean = false) {
-
-        val colorTheme = MyPreferenceManager.getString(
-            context,
-            context.getString(R.string.selected_color_theme),
-            context.getString(R.string.color_theme_AW)
-        )
-
-        Log.d("colorTheme", "colorTheme: $colorTheme")
-
-        val icon = if (colorTheme == context.getString(R.string.rainbow)) {
-            createRainbowIcon()
+    fun showNotification(minutes: Int = 0, colorMode: Boolean = false) {
+        if (!MyPermissionManager.checkNotificationPermission(context)) {
+            MyPermissionManager.requestNotificationPermission(context)
         } else {
-            createIcon(
-                iconInt = minutes,
-                colorMode = colorMode
+            val colorTheme = MyPreferenceManager.getString(
+                context,
+                context.getString(R.string.selected_color_theme),
+                context.getString(R.string.color_theme_AW)
             )
+
+            Log.d("colorTheme", "colorTheme: $colorTheme")
+
+            val icon = if (colorTheme == context.getString(R.string.rainbow)) {
+                createRainbowIcon()
+            } else {
+                createIcon(
+                    iconInt = minutes,
+                    colorMode = colorMode
+                )
+            }
+
+            val notification = NotificationCompat.Builder(context, channelId)
+                .setSmallIcon(
+                    icon
+                )
+                .setContentTitle("Time Passed")
+                .setContentText("Minutes since unlocked: $minutes")
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setOngoing(true)
+                .setSilent(true)
+                .setColor(Color.White.toArgb())
+                .build()
+
+            notificationManager.notify(1, notification)
         }
 
-        val notification = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(
-                icon
-            )
-            .setContentTitle("Time Passed")
-            .setContentText("Minutes since unlocked: $minutes")
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setOngoing(true)
-            .setSilent(true)
-            .setColor(Color.White.toArgb())
-            .build()
 
-        notificationManager.notify(1, notification)
     }
 
     fun showStaticNotification() {
@@ -334,7 +339,7 @@ class NotificationHelper(private val context: Context) {
         return iconColor
     }
 
-    fun scheduleSurveyNotification(dayDelay: Int = (DAYS_IN_WEEK - 1)) {
+    fun scheduleSurveyNotification() {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(context, NotificationReceiver::class.java)
         val pendingIntent = PendingIntent.getBroadcast(
@@ -343,7 +348,12 @@ class NotificationHelper(private val context: Context) {
             intent,
             PendingIntent.FLAG_IMMUTABLE
         )
-
+        val dayCount = MyPreferenceManager.getInt(context, "day_count", 1)
+        val dayDelay = if (dayCount % DAYS_IN_WEEK == 0) {
+            DAYS_IN_WEEK
+        } else {
+            DAYS_IN_WEEK - 1
+        }
         val calendar = Calendar.getInstance().apply {
             //todo change to 6 after testing
             add(Calendar.DAY_OF_YEAR, dayDelay)

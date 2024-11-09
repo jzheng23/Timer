@@ -196,7 +196,7 @@ fun HomeScreen(
                                 onClick = {
                                     navController.navigate("survey2")
                                 },
-                                enabled = dayCount > DAYS_IN_WEEK,
+                                enabled = dayCount > DAYS_IN_WEEK - 1,
                                 modifier = Modifier
                                     .fillMaxWidth(),
                             ) {
@@ -217,7 +217,7 @@ fun HomeScreen(
                                 if (!isSurvey3Completed) {
                                     Button(
                                         onClick = { navController.navigate("survey3") },
-                                        enabled = dayCount > (DAYS_IN_WEEK * 2),
+                                        enabled = dayCount > (DAYS_IN_WEEK * 2 - 1),
                                         modifier = Modifier
                                             .weight(1f)
                                             .padding(end = defaultPadding / 2),
@@ -250,7 +250,7 @@ fun HomeScreen(
                                 onClick = {
                                     navController.navigate("survey4")
                                 },
-                                enabled = dayCount > (DAYS_IN_WEEK * 3),
+                                enabled = dayCount > (DAYS_IN_WEEK * 3 - 1),
                                 modifier = Modifier
                                     .fillMaxWidth(),
                             ) {
@@ -293,15 +293,7 @@ fun HomeScreen(
                                 }
                                 Button(
                                     onClick = {
-                                        if (dayCount < (DAYS_IN_WEEK * 3 + 1)) {
-                                            val currentDayCount =
-                                                MyPreferenceManager.getInt(context, "day_count", 0)
-                                            MyPreferenceManager.setInt(
-                                                context,
-                                                "day_count",
-                                                currentDayCount + 1
-                                            )
-                                        }
+                                        sharedPrefsViewModel.dayCountPlusPlus()
                                     },
                                     modifier = Modifier.fillMaxWidth()
                                 ) {

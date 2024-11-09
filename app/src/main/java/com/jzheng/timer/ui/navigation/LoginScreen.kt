@@ -32,10 +32,13 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.navigation.NavController
+import com.google.firebase.database.FirebaseDatabase
 import com.jzheng.timer.data.Constants.defaultPadding
+import com.jzheng.timer.tools.DailyWorker
 import com.jzheng.timer.tools.MyPermissionManager
 import com.jzheng.timer.ui.ArrowCard
 import com.jzheng.timer.ui.usePollState
+import java.util.TimeZone
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -159,7 +162,10 @@ fun saveUserId(
         .putBoolean("UID_valid", userIdIsValidate)
         .putBoolean("is_tester", isTester)
         .apply()
-    Log.d("userId login", "UID is $userId, and tester? $isTester")
+    if (userIdIsValidate) {
+        TimezoneTracker.saveTimezoneToFirebase(userId)
+        DailyWorker.schedule(context)
+    }
 }
 
 fun isTester(userId: String?): Boolean {
@@ -173,5 +179,15 @@ fun validateUid(userId: String?): Boolean {
         false
     } else {
         regex.matches(userId)
+    }
+}
+
+object TimezoneTracker {
+    private val database = FirebaseDatabase.getInstance()
+    private val timezoneRef = database.getReference("timezones")
+
+    fun saveTimezoneToFirebase(userId: String) {
+        timezoneRef.child(userId).setValue(TimeZone.getDefault().id)
+        Log.d("timezone uploaded", TimeZone.getDefault().id)
     }
 }
