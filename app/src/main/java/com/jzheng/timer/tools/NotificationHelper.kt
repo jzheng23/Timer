@@ -1,11 +1,9 @@
 package com.jzheng.timer.tools
 
-import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -26,10 +24,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat
 import androidx.core.graphics.drawable.IconCompat
+import com.jzheng.timer.MainActivity
 import com.jzheng.timer.R
-import com.jzheng.timer.data.Constants.DAYS_IN_WEEK
 import com.jzheng.timer.service.TimerService
-import java.util.Calendar
 
 class NotificationHelper(private val context: Context) {
     private val notificationManager =
@@ -90,8 +87,8 @@ class NotificationHelper(private val context: Context) {
                 .setSmallIcon(
                     icon
                 )
-                .setContentTitle("Time Passed")
-                .setContentText("Minutes since unlocked: $minutes")
+                .setContentTitle("Timer")
+                .setContentText("$minutes minutes since unlocked.")
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setOngoing(true)
                 .setSilent(true)
@@ -107,7 +104,7 @@ class NotificationHelper(private val context: Context) {
     fun showStaticNotification() {
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.timer)
-            .setContentTitle("Timer service")
+            .setContentTitle("Timer")
             .setContentText("Timer service running in the background")
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setOngoing(true)
@@ -339,35 +336,26 @@ class NotificationHelper(private val context: Context) {
         return iconColor
     }
 
-    fun scheduleSurveyNotification() {
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val intent = Intent(context, NotificationReceiver::class.java)
-        val pendingIntent = PendingIntent.getBroadcast(
-            context,
-            0,
-            intent,
-            PendingIntent.FLAG_IMMUTABLE
-        )
-        val dayCount = MyPreferenceManager.getInt(context, "day_count", 1)
-        val dayDelay = if (dayCount % DAYS_IN_WEEK == 0) {
-            DAYS_IN_WEEK
-        } else {
-            DAYS_IN_WEEK - 1
-        }
-        val calendar = Calendar.getInstance().apply {
-            //todo change to 6 after testing
-            add(Calendar.DAY_OF_YEAR, dayDelay)
-            set(Calendar.HOUR_OF_DAY, 21)
-            set(Calendar.MINUTE, 0)
+    fun showSurveyNotification() {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            putExtra("openSurvey", true)
         }
 
-        alarmManager.setAndAllowWhileIdle(
-            AlarmManager.RTC_WAKEUP,
-            calendar.timeInMillis,
-            pendingIntent
+        val pendingIntent = PendingIntent.getActivity(
+            context, 0, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        Log.d("survey notification", "")
+        val notification = NotificationCompat.Builder(context, channelId)
+            .setContentTitle("Survey Available")
+            .setContentText("Please complete the survey. The procedure will stay paused until you complete the survey.")
+            .setSmallIcon(R.drawable.chat)
+            .setAutoCancel(true)
+            .setContentIntent(pendingIntent)
+            .build()
+
+        notificationManager.notify(2, notification) // Using ID 2 for survey notification
     }
 
 }
@@ -432,16 +420,4 @@ fun createRainbowIcon(): IconCompat {
     canvas.drawText("99", textX, textY, paint)
 
     return IconCompat.createWithBitmap(bitmap)
-}
-
-class NotificationReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
-        val notification = NotificationCompat.Builder(context, "YOUR_CHANNEL_ID")
-            .setContentTitle("Please complete your survey.")
-            .setSmallIcon(R.drawable.chat)
-            .build()
-
-        val notificationManager = context.getSystemService(NotificationManager::class.java)
-        notificationManager.notify(2, notification)
-    }
 }

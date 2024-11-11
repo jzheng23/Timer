@@ -28,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -71,69 +72,73 @@ fun TutorialPageTemplate(
     content: @Composable () -> Unit,
 ) {
     TimerTheme {
-        Surface(
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.background)
-                .fillMaxSize(),
-        ) {
-            Column(
+        Scaffold{ paddingValues ->
+            Surface(
                 modifier = Modifier
-                    .verticalScroll(rememberScrollState())
+                    .background(MaterialTheme.colorScheme.background)
                     .fillMaxSize()
-                    .padding(defaultPadding * 2),
-                verticalArrangement = Arrangement.SpaceBetween
+                    .padding(paddingValues),
             ) {
                 Column(
                     modifier = Modifier
-                        .fillMaxSize(),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                        .verticalScroll(rememberScrollState())
+                        .fillMaxSize()
+                        .padding(defaultPadding * 2),
+                    verticalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.headlineSmall,
-                        modifier = Modifier.padding(bottom = defaultPadding * 2),
-                        textAlign = TextAlign.Center
-                    )
-                    Text(
-                        text = description,
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    content()
-                }
-
-                if (!sharedViewModel.isAllTested) {
-                    Row(
+                    Column(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(defaultPadding * 2)
+                            .fillMaxSize(),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Button(
-                            onClick = onPreviousClick,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text("Previous")
-                        }
-
-                        Button(
-                            onClick = onNextClick,
-                            enabled = isNextEnabled,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text("Next")
-                        }
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.headlineSmall,
+                            modifier = Modifier.padding(bottom = defaultPadding * 2),
+                            textAlign = TextAlign.Center
+                        )
+                        Text(
+                            text = description,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        content()
                     }
-                } else {
-                    // Show Home button if `showNavigationButtons` is false
-                    Button(
-                        onClick = { navController.navigate("review") },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Back to review")
+
+                    if (!sharedViewModel.isAllTested) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(defaultPadding * 2)
+                        ) {
+                            Button(
+                                onClick = onPreviousClick,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Previous")
+                            }
+
+                            Button(
+                                onClick = onNextClick,
+                                enabled = isNextEnabled,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Next")
+                            }
+                        }
+                    } else {
+                        // Show Home button if `showNavigationButtons` is false
+                        Button(
+                            onClick = { navController.navigate("review") },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Back to review")
+                        }
                     }
                 }
             }
         }
+
     }
 }
 

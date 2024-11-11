@@ -76,17 +76,20 @@ object ScreenEventTracker {
                     committed: Boolean,
                     currentData: DataSnapshot?
                 ) {
-                    if (error == null && committed && currentData != null) {
-                        val count = currentData.getValue(Int::class.java) ?: return
-
-                        val screenEvent = mapOf(
-                            "startTime" to lastScreenOnTime!!,
-                            "endTime" to currentTime
-                        )
-
-                        screenEventsRef.child(userId).child(count.toString()).setValue(screenEvent)
-                        lastScreenOnTime = null
+                    // Add null checks
+                    if (error != null || !committed || currentData == null) {
+                        return
                     }
+
+                    val count = currentData.getValue(Int::class.java) ?: return
+
+                    val screenEvent = mapOf(
+                        "startTime" to lastScreenOnTime!!,
+                        "endTime" to currentTime
+                    )
+
+                    screenEventsRef.child(userId).child(count.toString()).setValue(screenEvent)
+                    lastScreenOnTime = null
                 }
             })
         }

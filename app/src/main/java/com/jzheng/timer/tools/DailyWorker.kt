@@ -6,6 +6,8 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
+import com.jzheng.timer.data.Constants.DAYS_IN_WEEK
+import com.jzheng.timer.data.Constants.HOURS_IN_DAY
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
@@ -15,8 +17,7 @@ class DailyWorker (
 ) : Worker(context, params) {
 
     override fun doWork(): Result {
-        val currentCount = MyPreferenceManager.getInt(applicationContext, "day_Count", 1)
-        MyPreferenceManager.setInt(applicationContext, "day_Count", currentCount + 1)
+        dayCountPlusPlus(applicationContext)
         return Result.success()
     }
 
@@ -25,23 +26,38 @@ class DailyWorker (
             // Calculate initial delay until 4am
             val now = Calendar.getInstance()
             val target = Calendar.getInstance().apply {
-                set(Calendar.HOUR_OF_DAY, 4)
+                if (HOURS_IN_DAY == 24L) set(Calendar.HOUR_OF_DAY, 4)
                 set(Calendar.MINUTE, 0)
                 set(Calendar.SECOND, 0)
-                if (before(now)) add(Calendar.DAY_OF_MONTH, 1)
+                if (before(now)) add(Calendar.HOUR_OF_DAY, HOURS_IN_DAY.toInt())
             }
             val initialDelay = target.timeInMillis - now.timeInMillis
 
-            val request = PeriodicWorkRequestBuilder<DailyWorker>(24, TimeUnit.HOURS)
+            val request = PeriodicWorkRequestBuilder<DailyWorker>(HOURS_IN_DAY, TimeUnit.HOURS)
                 .setInitialDelay(initialDelay, TimeUnit.MILLISECONDS)
                 .build()
 
             WorkManager.getInstance(context)
                 .enqueueUniquePeriodicWork(
                     "DayCountUpdate",
-                    ExistingPeriodicWorkPolicy.KEEP,
+                    ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE ,
                     request
                 )
         }
+    }
+}
+
+fun dayCountPlusPlus(context: Context) {
+    when (val currentCount = MyPreferenceManager.getInt(context,"day_count", 1)) {
+        1 -> if (MyPreferenceManager.getBoolean(context,"survey1_completed", false)) {
+            MyPreferenceManager.setInt(context,"day_count", 2)
+        }
+        DAYS_IN_WEEK + 1 -> if (MyPreferenceManager.getBoolean(context,"survey2_completed", false)) {
+            MyPreferenceManager.setInt(context,"day_count",  currentCount + 1)
+        }
+        DAYS_IN_WEEK * 2 + 1 -> if (MyPreferenceManager.getBoolean(context,"tutorial_completed", false)) {
+            MyPreferenceManager.setInt(context,"day_count", currentCount + 1)
+        }
+        else -> MyPreferenceManager.setInt(context,"day_count",  minOf(currentCount + 1, DAYS_IN_WEEK * 3 + 1))
     }
 }

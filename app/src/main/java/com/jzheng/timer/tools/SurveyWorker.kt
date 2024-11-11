@@ -1,0 +1,55 @@
+package com.jzheng.timer.tools
+
+import android.content.Context
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequest
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.Worker
+import androidx.work.WorkerParameters
+import com.jzheng.timer.data.Constants.DAYS_IN_WEEK
+import java.util.Calendar
+import java.util.concurrent.TimeUnit
+
+// Existing daily worker class can be reused
+class SurveyWorker(
+    context: Context,
+    params: WorkerParameters
+) : Worker(context, params) {
+    override fun doWork(): Result {
+        NotificationHelper(applicationContext).showSurveyNotification()
+        return Result.success()
+    }
+
+    companion object {
+        fun scheduleNotification(context: Context) {
+            val dayCount = MyPreferenceManager.getInt(context, "day_count", 1)
+            val dayDelay = if (dayCount % DAYS_IN_WEEK == 0) DAYS_IN_WEEK else DAYS_IN_WEEK - 1
+
+            val calendar = Calendar.getInstance().apply {
+                add(Calendar.DAY_OF_YEAR, dayDelay)
+                set(Calendar.HOUR_OF_DAY, 21)
+                set(Calendar.MINUTE, 0)
+            }
+
+            val initialDelay = calendar.timeInMillis - System.currentTimeMillis()
+
+            val dailyWorkRequest = PeriodicWorkRequestBuilder<SurveyWorker>(
+                24, TimeUnit.HOURS,
+                PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS
+            )
+                .setInitialDelay(initialDelay, TimeUnit.MILLISECONDS)
+                .build()
+
+            WorkManager.getInstance(context)
+                .enqueueUniquePeriodicWork(
+                    "dailyNotification",
+                    ExistingPeriodicWorkPolicy.UPDATE,
+                    dailyWorkRequest
+                )
+        }
+    }
+}
+
+
+

@@ -71,6 +71,7 @@ import com.jzheng.timer.data.SurveyQuestion
 import com.jzheng.timer.data.SurveyResponse
 import com.jzheng.timer.tools.MyPreferenceManager
 import com.jzheng.timer.tools.NotificationHelper
+import com.jzheng.timer.tools.SurveyWorker
 import com.jzheng.timer.ui.theme.TimerTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -565,8 +566,10 @@ fun ExpandableSurveyQuestion(
                 keyboardActions = KeyboardActions(
                     onDone = {
                         if (questionIndex < questions.size - 1) {
-                            questions[questionIndex] = questions[questionIndex].copy(isExpanded = false)
-                            questions[questionIndex + 1] = questions[questionIndex + 1].copy(isExpanded = true)
+                            questions[questionIndex] =
+                                questions[questionIndex].copy(isExpanded = false)
+                            questions[questionIndex + 1] =
+                                questions[questionIndex + 1].copy(isExpanded = true)
                         }
                         focusManager.clearFocus()
                     }
@@ -732,7 +735,7 @@ fun EndingPageScreen(
         Button(
             onClick = {
                 when (surveyId) {
-                    1 -> exFun1(notificationHelper, context)
+                    1 -> exFun1(context)
                     2 -> exFun2(notificationHelper, context)
                     3 -> exFun3(context) // notification should be scheduled after the tutorial
                     4 -> exFun4(context)
@@ -747,12 +750,11 @@ fun EndingPageScreen(
 
 // Add functions for different survey endings
 private fun exFun1(
-    notificationHelper: NotificationHelper,
     context: Context
 ) {
     // Specific actions for survey 1
     MyPreferenceManager.setBoolean(context, context.getString(R.string.survey1_completed), true)
-    notificationHelper.scheduleSurveyNotification()
+    SurveyWorker.scheduleNotification(context)
 }
 
 private fun exFun2(
@@ -762,7 +764,7 @@ private fun exFun2(
     // Specific actions for survey 2
     MyPreferenceManager.setBoolean(context, context.getString(R.string.survey2_completed), true)
     notificationHelper.showNotification()
-    notificationHelper.scheduleSurveyNotification()
+    SurveyWorker.scheduleNotification(context)
 }
 
 private fun exFun3(context: Context) {

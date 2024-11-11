@@ -59,6 +59,7 @@ import com.jzheng.timer.R
 import com.jzheng.timer.data.Constants.DAYS_IN_WEEK
 import com.jzheng.timer.data.Constants.defaultPadding
 import com.jzheng.timer.tools.MyPreferenceManager
+import com.jzheng.timer.tools.dayCountPlusPlus
 
 
 @Composable
@@ -206,7 +207,7 @@ fun HomeScreen(
 
                         WeekRow(
                             text = "Week 2",
-                            isActive = (dayCount > DAYS_IN_WEEK) && (isSurvey1Completed),
+                            isActive = dayCount > DAYS_IN_WEEK,
                             checkedItems = generateWeekData(dayCount, 1)
                         )
                         if (!isTutorialCompleted) {
@@ -239,7 +240,7 @@ fun HomeScreen(
                         }
                         WeekRow(
                             text = "Week 3",
-                            isActive = (dayCount > (DAYS_IN_WEEK * 2)) && (isTutorialCompleted),
+                            isActive = dayCount > (DAYS_IN_WEEK * 2),
                             checkedItems = generateWeekData(
                                 dayCount,
                                 2
@@ -293,7 +294,7 @@ fun HomeScreen(
                                 }
                                 Button(
                                     onClick = {
-                                        sharedPrefsViewModel.dayCountPlusPlus()
+                                        dayCountPlusPlus(context)
                                     },
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
@@ -337,6 +338,12 @@ fun HomeScreen(
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text(text = "Settings")
+                                }
+                                Button(
+                                    onClick = { MyPreferenceManager.setString(context, "user_id", "") },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(text = "Logout")
                                 }
                             }
 

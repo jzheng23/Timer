@@ -21,9 +21,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.jzheng.timer.R
-import com.jzheng.timer.data.Constants.DAYS_IN_WEEK
 import com.jzheng.timer.tools.MyPreferenceManager
-import com.jzheng.timer.tools.NotificationHelper
+import com.jzheng.timer.tools.SurveyWorker
 import com.jzheng.timer.ui.InputCard
 import com.jzheng.timer.ui.RadioButtonGroup
 import com.jzheng.timer.ui.ReviewCard
@@ -49,7 +48,7 @@ fun ReviewScreen(
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 Column {
-                    with (sharedViewModel) {
+                    with(sharedViewModel) {
                         Text(
                             text = "Settings review",
                             style = MaterialTheme.typography.headlineSmall,
@@ -179,9 +178,8 @@ fun ReviewScreen(
                 Button(
                     onClick = {
                         sharedViewModel.isConfirmed = true
-                        MyPreferenceManager.setBoolean(context,"tutorial_completed", true)
-                        val notificationHelper = NotificationHelper(context)
-                        notificationHelper.scheduleSurveyNotification()
+                        MyPreferenceManager.setBoolean(context, "tutorial_completed", true)
+                        SurveyWorker.scheduleNotification(context)
                         navController.navigate("home")
                     },
                     modifier = Modifier.fillMaxWidth()
