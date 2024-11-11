@@ -6,5 +6,6 @@ import com.jzheng.timer.ui.navigation.SurveyTemplates
 data class SurveyPage(
     val title: String = "Reflect on your experience with controlling your phone usage in the last week, and rate your agreement with the following statements.",
     val questions: List<String>,
-    val options: List<String> = SurveyTemplates.agreementOptions
+    val options: List<String> = SurveyTemplates.agreementOptions,
+    val isOpenEnded: Boolean = false
 )

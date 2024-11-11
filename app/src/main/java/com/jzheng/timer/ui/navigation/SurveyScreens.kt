@@ -3,7 +3,6 @@ package com.jzheng.timer.ui.navigation
 import android.content.Context
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -22,6 +21,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -33,6 +34,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -49,11 +51,14 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
@@ -148,6 +153,15 @@ val ambientDisplaySurveyWeek3 = SurveyPage(
     questions = ambientDisplayQuestions
 )
 
+val feedbackSurvey = SurveyPage(
+    questions = listOf(
+        "What do you like about the app?",
+        "What don't you like about the app?"
+    ),
+    options = emptyList(),
+    isOpenEnded = true  // This will now be properly used
+)
+
 val endingMessages = mapOf(
     1 to "Thank you for completing Survey 1! Please return to the home page.",
     2 to "Thank you for completing Survey 2! Please return to the home page.",
@@ -164,6 +178,7 @@ val survey1 = Survey(
 //        motivationSurvey1,
 //        motivationSurvey2,
 //        motivationSurvey3,
+        feedbackSurvey,
         SurveyPage(questions = emptyList()) // Ending page
     )
 )
@@ -202,6 +217,7 @@ val survey4 = Survey(
 //        motivationSurvey2,
 //        motivationSurvey3,
         ambientDisplaySurveyWeek3,
+        feedbackSurvey,
         SurveyPage(questions = emptyList())
     )
 )
@@ -248,7 +264,8 @@ fun SurveyPageScreen(
                         text = text,
                         options = surveyPage.options,
                         isExpanded = index == firstUnansweredIndex,
-                        selectedOption = savedAnswers.getOrNull(index)
+                        selectedOption = savedAnswers.getOrNull(index),
+                        isOpenEnded = surveyPage.isOpenEnded  // Add this line
                     )
                 }.toTypedArray()
             )
@@ -316,6 +333,8 @@ fun SurveyPageScreen(
                     questions.forEachIndexed { index, question ->
                         ExpandableSurveyQuestion(
                             question = question,
+                            questionIndex = index,  // Add these
+                            questions = questions,  // Add these
                             onExpandToggle = {
                                 questions[index] = question.copy(isExpanded = !question.isExpanded)
                             },
@@ -330,8 +349,19 @@ fun SurveyPageScreen(
                                     questions[index] = questions[index].copy(isExpanded = false)
 
                                     if (index < questions.size - 1 && questions[index + 1].selectedOption == null) {
-                                        questions[index + 1] = questions[index + 1].copy(isExpanded = true)
+                                        questions[index + 1] =
+                                            questions[index + 1].copy(isExpanded = true)
                                     }
+                                }
+                            },
+                            onTextInput = { text ->
+                                questions[index] = question.copy(
+                                    textInput = text,
+                                    selectedOption = text  // Set the full text as selectedOption
+                                )
+                                if (text.isNotEmpty() && question.selectedOption == null) {
+//                                    questions[index] = questions[index].copy(selectedOption = text)
+                                    onQuestionAnswered()
                                 }
                             },
                             showDivider = index < questions.size - 1
@@ -376,7 +406,6 @@ fun SurveyPageScreen(
 }
 
 // Composable to handle multi-page surveys
-@OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun MultiPageSurvey(
     survey: Survey,
@@ -460,7 +489,12 @@ fun SurveyContainer(
             if (uidValid) {
                 val responsesToFirebase = allResponses.flatten()
                     .mapIndexed { questionId, answer ->
-                        questionId.toString() to survey.pages[0].options.indexOf(answer)
+                        val pageIndex = questionId / survey.pages[0].questions.size
+                        questionId.toString() to if (survey.pages[pageIndex].isOpenEnded) {
+                            answer as java.io.Serializable  // String is Serializable
+                        } else {
+                            survey.pages[0].options.indexOf(answer)  // Int is Serializable
+                        }
                     }.toMap()
 
                 val surveyResponse = SurveyResponse(
@@ -484,10 +518,15 @@ fun SurveyContainer(
 @Composable
 fun ExpandableSurveyQuestion(
     question: SurveyQuestion,
+    questionIndex: Int,  // Add these parameters
+    questions: SnapshotStateList<SurveyQuestion>,  // Add these parameters
     onExpandToggle: () -> Unit,
     onOptionSelected: (String) -> Unit,
+    onTextInput: (String) -> Unit = {}, // Add this
     showDivider: Boolean
 ) {
+    val focusManager = LocalFocusManager.current
+
     Column(modifier = Modifier.padding(vertical = defaultPadding / 2)) {
         Row(
             modifier = Modifier
@@ -511,32 +550,58 @@ fun ExpandableSurveyQuestion(
             )
         }
 
-        // Show selected option when collapsed
-        if (!question.isExpanded && question.selectedOption != null) {
-            Surface(
+        if (question.isOpenEnded) {
+            OutlinedTextField(
+                value = question.textInput,
+                onValueChange = onTextInput,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = defaultPadding / 2),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.9f),
-                shape = RoundedCornerShape(8.dp)
-            ) {
-                Row(
-                    modifier = Modifier.padding(defaultPadding * 2),
-                    verticalAlignment = Alignment.CenterVertically
+                    .padding(vertical = 8.dp),
+                label = { Text("Your answer") },
+                minLines = 3,
+                keyboardOptions = KeyboardOptions(
+                    imeAction = ImeAction.Done
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        if (questionIndex < questions.size - 1) {
+                            questions[questionIndex] = questions[questionIndex].copy(isExpanded = false)
+                            questions[questionIndex + 1] = questions[questionIndex + 1].copy(isExpanded = true)
+                        }
+                        focusManager.clearFocus()
+                    }
+                )
+            )
+        } else {
+            if (!question.isExpanded && question.selectedOption != null) {
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = defaultPadding / 2),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.9f),
+                    shape = RoundedCornerShape(8.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.CheckCircle,
-                        contentDescription = "Selected",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(end = defaultPadding * 2)
-                    )
-                    Text(
-                        text = question.selectedOption!!,
-                        style = MaterialTheme.typography.bodyLarge
-                    )
+                    Row(
+                        modifier = Modifier.padding(defaultPadding * 2),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.CheckCircle,
+                            contentDescription = "Selected",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(end = defaultPadding * 2)
+                        )
+                        Text(
+                            text = question.selectedOption!!,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
                 }
             }
         }
+
+        // Show selected option when collapsed
+
 
         AnimatedVisibility(
             visible = question.isExpanded,
@@ -668,7 +733,7 @@ fun EndingPageScreen(
             onClick = {
                 when (surveyId) {
                     1 -> exFun1(notificationHelper, context)
-                    2 -> exFun2(notificationHelper,context)
+                    2 -> exFun2(notificationHelper, context)
                     3 -> exFun3(context) // notification should be scheduled after the tutorial
                     4 -> exFun4(context)
                 }
@@ -679,6 +744,7 @@ fun EndingPageScreen(
         }
     }
 }
+
 // Add functions for different survey endings
 private fun exFun1(
     notificationHelper: NotificationHelper,
