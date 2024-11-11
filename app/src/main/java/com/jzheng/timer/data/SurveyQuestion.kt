@@ -1,6 +1,5 @@
 package com.jzheng.timer.data
 
-import com.jzheng.timer.ui.navigation.SurveyTemplates
 
 data class SurveyQuestion(
     val text: String,

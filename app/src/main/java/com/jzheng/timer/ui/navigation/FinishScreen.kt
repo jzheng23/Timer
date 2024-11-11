@@ -29,7 +29,9 @@ fun FinishScreen() {
             ){
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
+                    verticalArrangement = Arrangement.Top,
+                    modifier = Modifier.padding(defaultPadding)
+
                 ){
                     Text(
                         text = "Congratulations!",
@@ -38,9 +40,9 @@ fun FinishScreen() {
                     )
                     Spacer(modifier = Modifier.height(defaultPadding))
                     Text(
-                        text = "You've completed the study! Please don't uninstall the app until you get the payment.",
-                        style = MaterialTheme.typography.headlineMedium,
-                        textAlign = TextAlign.Center
+                        text = "You've completed the study! Please don't uninstall the app until you receive the payment.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        textAlign = TextAlign.Left
                     )
                 }
 

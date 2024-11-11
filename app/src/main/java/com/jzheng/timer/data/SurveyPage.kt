@@ -1,7 +1,5 @@
 package com.jzheng.timer.data
 
-import com.jzheng.timer.ui.navigation.SurveyTemplates
-
 // Define a data class for a survey page
 data class SurveyPage(
     val title: String = "Reflect on your experience with controlling your phone usage in the last week, and rate your agreement with the following statements.",

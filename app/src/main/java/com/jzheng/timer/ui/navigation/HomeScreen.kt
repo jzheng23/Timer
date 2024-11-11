@@ -149,19 +149,21 @@ fun HomeScreen(
                         .fillMaxSize(),
                     horizontalAlignment = Alignment.Start
                 ) {
-                    Text(
-                        text = "Day " + calculateDay(dayCount).toString(),
-                        style = MaterialTheme.typography.headlineSmall,
-                        modifier = Modifier.padding(bottom = defaultPadding * 2),
-                        textAlign = TextAlign.Center
-                    )
+                    if (!isSurvey4Completed) {
+                        Text(
+                            text = "Day " + calculateDay(dayCount).toString(),
+                            style = MaterialTheme.typography.headlineSmall,
+                            modifier = Modifier.padding(bottom = defaultPadding * 2),
+                            textAlign = TextAlign.Center
+                        )
 
-                    Text(
-                        text = "Week " + calculateWeek(dayCount).toString(),
-                        style = MaterialTheme.typography.headlineSmall,
-                        modifier = Modifier.padding(bottom = defaultPadding * 2),
-                        textAlign = TextAlign.Center
-                    )
+                        Text(
+                            text = "Week " + calculateWeek(dayCount).toString(),
+                            style = MaterialTheme.typography.headlineSmall,
+                            modifier = Modifier.padding(bottom = defaultPadding * 2),
+                            textAlign = TextAlign.Center
+                        )
+                    }
 
                     Text(
                         text = instructionText,
@@ -261,7 +263,7 @@ fun HomeScreen(
                     }
 
 
-                    if (isTutorialCompleted) {
+                    if (isTutorialCompleted && !isSurvey4Completed) {
                         Button(
                             onClick = { navController.navigate("review") },
                             modifier = Modifier.fillMaxWidth()
@@ -339,12 +341,12 @@ fun HomeScreen(
                                 ) {
                                     Text(text = "Settings")
                                 }
-                                Button(
-                                    onClick = { MyPreferenceManager.setString(context, "user_id", "") },
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text(text = "Logout")
-                                }
+//                                Button(
+//                                    onClick = { MyPreferenceManager.setString(context, "user_id", "") },
+//                                    modifier = Modifier.fillMaxWidth()
+//                                ) {
+//                                    Text(text = "Logout")
+//                                }
                             }
 
                         }
