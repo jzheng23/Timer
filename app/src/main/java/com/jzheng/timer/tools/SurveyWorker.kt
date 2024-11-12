@@ -73,15 +73,17 @@ class SurveyWorker(
                 }
             }
 
-            Log.d("SurveyWorker", "Next notification scheduled for: ${
-                if (isTest) {
-                    Calendar.getInstance().apply {
-                        timeInMillis = System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(1)
-                    }.time
-                } else {
-                    "next survey date at 21:00"
-                }
-            }")
+            Log.d(
+                "SurveyWorker", "Next notification scheduled for: ${
+                    if (isTest) {
+                        Calendar.getInstance().apply {
+                            timeInMillis = System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(1)
+                        }.time
+                    } else {
+                        "next survey date at 21:00"
+                    }
+                }"
+            )
         }
 
         fun cancelScheduledNotification(context: Context) {

@@ -59,9 +59,12 @@ import com.jzheng.timer.R
 import com.jzheng.timer.data.Constants.DAYS_IN_WEEK
 import com.jzheng.timer.data.Constants.defaultPadding
 import com.jzheng.timer.service.TimerService
+import com.jzheng.timer.tools.MyPermissionManager
 import com.jzheng.timer.tools.MyPreferenceManager
 import com.jzheng.timer.tools.NotificationHelper
 import com.jzheng.timer.tools.dayCountPlusPlus
+import com.jzheng.timer.ui.ArrowCard
+import com.jzheng.timer.ui.usePollState
 
 
 @Composable
@@ -75,6 +78,9 @@ fun HomeScreen(
     val sharedPrefsViewModel: SharedPrefsViewModel = viewModel(
         factory = SharedPrefsViewModelFactory(context2)
     )
+    val notificationAllowed by usePollState {
+        MyPermissionManager.checkNotificationPermission(context)
+    }
 
     val userId by sharedPrefsViewModel.userId.observeAsState("")
     val isTester by sharedPrefsViewModel.isTester.observeAsState(false)
@@ -148,229 +154,246 @@ fun HomeScreen(
                     }
                 )
             }
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .fillMaxSize()
-                    .padding(defaultPadding * 2),
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize(),
-                    horizontalAlignment = Alignment.Start
-                ) {
-                    if (!isSurvey4Completed) {
-                        Text(
-                            text = "Day " + calculateDay(dayCount).toString(),
-                            style = MaterialTheme.typography.headlineSmall,
-                            modifier = Modifier.padding(bottom = defaultPadding * 2),
-                            textAlign = TextAlign.Center
-                        )
-
-                        Text(
-                            text = "Week " + calculateWeek(dayCount).toString(),
-                            style = MaterialTheme.typography.headlineSmall,
-                            modifier = Modifier.padding(bottom = defaultPadding * 2),
-                            textAlign = TextAlign.Center
-                        )
-                    }
-
-                    Text(
-                        text = instructionText,
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.padding(bottom = defaultPadding * 2),
-                        textAlign = TextAlign.Center
-                    )
-
-                    Column(
-                        horizontalAlignment = Alignment.Start,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = defaultPadding)
-
-                    ) {
-                        if (!isSurvey1Completed) {
-                            Button(
-                                onClick = {
-                                    navController.navigate("survey1")
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth(),
-                            ) {
-                                Text(text = "Survey 1")
-                            }
-                        }
-                        WeekRow(
-                            text = "Week 1",
-                            checkedItems = generateWeekData(dayCount, 0)
-                        )
-                        if (!isSurvey2Completed) {
-                            Button(
-                                onClick = {
-                                    navController.navigate("survey2")
-                                },
-                                enabled = dayCount > DAYS_IN_WEEK - 1,
-                                modifier = Modifier
-                                    .fillMaxWidth(),
-                            ) {
-                                Text(text = "Survey 2")
-                            }
-                        }
-
-                        WeekRow(
-                            text = "Week 2",
-                            isActive = dayCount > DAYS_IN_WEEK,
-                            checkedItems = generateWeekData(dayCount, 1)
-                        )
-                        if (!isTutorialCompleted) {
-                            Row(
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                if (!isSurvey3Completed) {
-                                    Button(
-                                        onClick = { navController.navigate("survey3") },
-                                        enabled = dayCount > (DAYS_IN_WEEK * 2 - 1),
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .padding(end = defaultPadding / 2),
-                                    ) {
-                                        Text(text = "Survey 3")
-                                    }
-                                }
-
-                                Button(
-                                    onClick = { showDialog = true },
-                                    enabled = isSurvey3Completed,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .padding(start = defaultPadding / 2),
-                                ) {
-                                    Text(text = "Transition Tutorial")
-                                }
-                            }
-                        }
-                        WeekRow(
-                            text = "Week 3",
-                            isActive = dayCount > (DAYS_IN_WEEK * 2),
-                            checkedItems = generateWeekData(
-                                dayCount,
-                                2
+            if (!notificationAllowed) {
+                ArrowCard(
+                    title = "Permission",
+                    desc = "Please grant notification permission to Timer",
+                    onAuthClick = {
+                        MyPermissionManager.requestNotificationPermission(context)
+                        context.startForegroundService(
+                            Intent(
+                                context,
+                                TimerService::class.java
                             )
                         )
+                    }
+                )
+            } else {
+                Column(
+                    modifier = Modifier
+                        .verticalScroll(rememberScrollState())
+                        .fillMaxSize()
+                        .padding(defaultPadding * 2),
+                    verticalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize(),
+                        horizontalAlignment = Alignment.Start
+                    ) {
                         if (!isSurvey4Completed) {
-                            Button(
-                                onClick = {
-                                    navController.navigate("survey4")
-                                },
-                                enabled = dayCount > (DAYS_IN_WEEK * 3 - 1),
-                                modifier = Modifier
-                                    .fillMaxWidth(),
-                            ) {
-                                Text(text = "Survey 4")
-                            }
+                            Text(
+                                text = "Day " + calculateDay(dayCount).toString(),
+                                style = MaterialTheme.typography.headlineSmall,
+                                modifier = Modifier.padding(bottom = defaultPadding * 2),
+                                textAlign = TextAlign.Center
+                            )
+
+                            Text(
+                                text = "Week " + calculateWeek(dayCount).toString(),
+                                style = MaterialTheme.typography.headlineSmall,
+                                modifier = Modifier.padding(bottom = defaultPadding * 2),
+                                textAlign = TextAlign.Center
+                            )
                         }
-                    }
 
+                        Text(
+                            text = instructionText,
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.padding(bottom = defaultPadding * 2),
+                            textAlign = TextAlign.Center
+                        )
 
-                    if (isTutorialCompleted && !isSurvey4Completed) {
-                        Button(
-                            onClick = { navController.navigate("review") },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(text = "Settings")
-                        }
-                    }
-
-                    if (isTester) {
-                        Card(
+                        Column(
+                            horizontalAlignment = Alignment.Start,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = defaultPadding)
+
                         ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
+                            if (!isSurvey1Completed) {
+                                Button(
+                                    onClick = {
+                                        navController.navigate("survey1")
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth(),
+                                ) {
+                                    Text(text = "Survey 1")
+                                }
+                            }
+                            WeekRow(
+                                text = "Week 1",
+                                checkedItems = generateWeekData(dayCount, 0)
+                            )
+                            if (!isSurvey2Completed) {
+                                Button(
+                                    onClick = {
+                                        navController.navigate("survey2")
+                                    },
+                                    enabled = dayCount > DAYS_IN_WEEK - 1,
+                                    modifier = Modifier
+                                        .fillMaxWidth(),
+                                ) {
+                                    Text(text = "Survey 2")
+                                }
+                            }
+
+                            WeekRow(
+                                text = "Week 2",
+                                isActive = dayCount > DAYS_IN_WEEK,
+                                checkedItems = generateWeekData(dayCount, 1)
+                            )
+                            if (!isTutorialCompleted) {
+                                Row(
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    if (!isSurvey3Completed) {
+                                        Button(
+                                            onClick = { navController.navigate("survey3") },
+                                            enabled = dayCount > (DAYS_IN_WEEK * 2 - 1),
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .padding(end = defaultPadding / 2),
+                                        ) {
+                                            Text(text = "Survey 3")
+                                        }
+                                    }
+
+                                    Button(
+                                        onClick = { showDialog = true },
+                                        enabled = isSurvey3Completed,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .padding(start = defaultPadding / 2),
+                                    ) {
+                                        Text(text = "Transition Tutorial")
+                                    }
+                                }
+                            }
+                            WeekRow(
+                                text = "Week 3",
+                                isActive = dayCount > (DAYS_IN_WEEK * 2),
+                                checkedItems = generateWeekData(
+                                    dayCount,
+                                    2
+                                )
+                            )
+                            if (!isSurvey4Completed) {
+                                Button(
+                                    onClick = {
+                                        navController.navigate("survey4")
+                                    },
+                                    enabled = dayCount > (DAYS_IN_WEEK * 3 - 1),
+                                    modifier = Modifier
+                                        .fillMaxWidth(),
+                                ) {
+                                    Text(text = "Survey 4")
+                                }
+                            }
+                        }
+
+
+                        if (isTutorialCompleted && !isSurvey4Completed) {
+                            Button(
+                                onClick = { navController.navigate("review") },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(text = "Settings")
+                            }
+                        }
+
+                        if (isTester) {
+                            Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(defaultPadding)
+                                    .padding(vertical = defaultPadding)
                             ) {
-                                Text(
-                                    text = "Debug (only visible to testers)",
-                                    style = MaterialTheme.typography.titleMedium,
-                                )
-                                Button(
-                                    onClick = { navController.navigate("debug") },
-                                    modifier = Modifier.fillMaxWidth()
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(defaultPadding)
                                 ) {
-                                    Text(text = "Debug")
+                                    Text(
+                                        text = "Debug (only visible to testers)",
+                                        style = MaterialTheme.typography.titleMedium,
+                                    )
+                                    Button(
+                                        onClick = { navController.navigate("debug") },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(text = "Debug")
+                                    }
+                                    Button(
+                                        onClick = {
+                                            dayCountPlusPlus(context)
+                                        },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text("Day++")
+                                    }
+                                    Button(
+                                        onClick = {
+                                            MyPreferenceManager.setInt(context, "day_count", 1)
+                                            MyPreferenceManager.setBoolean(
+                                                context,
+                                                context.getString(R.string.survey1_completed),
+                                                false
+                                            )
+                                            MyPreferenceManager.setBoolean(
+                                                context,
+                                                context.getString(R.string.survey2_completed),
+                                                false
+                                            )
+                                            MyPreferenceManager.setBoolean(
+                                                context,
+                                                context.getString(R.string.survey3_completed),
+                                                false
+                                            )
+                                            MyPreferenceManager.setBoolean(
+                                                context,
+                                                context.getString(R.string.survey4_completed),
+                                                false
+                                            )
+                                            MyPreferenceManager.setBoolean(
+                                                context,
+                                                context.getString(R.string.tutorial_completed),
+                                                false
+                                            )
+                                        },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text("Reset Day")
+                                    }
+                                    Button(
+                                        onClick = { navController.navigate("review") },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(text = "Settings")
+                                    }
+                                    Button(
+                                        onClick = {
+                                            NotificationHelper(context).showSurveyNotification()
+                                        },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(text = "Second notification")
+                                    }
                                 }
-                                Button(
-                                    onClick = {
-                                        dayCountPlusPlus(context)
-                                    },
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text("Day++")
-                                }
-                                Button(
-                                    onClick = {
-                                        MyPreferenceManager.setInt(context, "day_count", 1)
-                                        MyPreferenceManager.setBoolean(
-                                            context,
-                                            context.getString(R.string.survey1_completed),
-                                            false
-                                        )
-                                        MyPreferenceManager.setBoolean(
-                                            context,
-                                            context.getString(R.string.survey2_completed),
-                                            false
-                                        )
-                                        MyPreferenceManager.setBoolean(
-                                            context,
-                                            context.getString(R.string.survey3_completed),
-                                            false
-                                        )
-                                        MyPreferenceManager.setBoolean(
-                                            context,
-                                            context.getString(R.string.survey4_completed),
-                                            false
-                                        )
-                                        MyPreferenceManager.setBoolean(
-                                            context,
-                                            context.getString(R.string.tutorial_completed),
-                                            false
-                                        )
-                                    },
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text("Reset Day")
-                                }
-                                Button(
-                                    onClick = { navController.navigate("review") },
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text(text = "Settings")
-                                }
-                                Button(
-                                    onClick = {
-                                        NotificationHelper(context).showSurveyNotification()
-                                    },
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text(text = "Second notification")
-                                }
+
                             }
 
                         }
 
+
                     }
 
-
+                    LogoAndContact()
                 }
-
-                LogoAndContact()
             }
+
         }
     }
 }

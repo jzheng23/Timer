@@ -26,13 +26,13 @@ fun FinishScreen() {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues),
-            ){
+            ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Top,
                     modifier = Modifier.padding(defaultPadding)
 
-                ){
+                ) {
                     Text(
                         text = "Congratulations!",
                         style = MaterialTheme.typography.headlineMedium,

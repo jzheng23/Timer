@@ -24,7 +24,11 @@ object SettingsChangeLogger {
                 return Transaction.success(currentData)
             }
 
-            override fun onComplete(error: DatabaseError?, committed: Boolean, currentData: DataSnapshot?) {
+            override fun onComplete(
+                error: DatabaseError?,
+                committed: Boolean,
+                currentData: DataSnapshot?
+            ) {
                 if (error == null && committed && currentData != null) {
                     val count = currentData.getValue(Int::class.java) ?: return
 

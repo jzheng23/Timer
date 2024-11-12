@@ -73,7 +73,7 @@ fun TutorialPageTemplate(
     content: @Composable () -> Unit,
 ) {
     TimerTheme {
-        Scaffold{ paddingValues ->
+        Scaffold { paddingValues ->
             Surface(
                 modifier = Modifier
                     .background(MaterialTheme.colorScheme.background)
@@ -504,7 +504,7 @@ fun AnimationPage(
         sharedViewModel = viewModel,
         navController = navController,
     ) {
-        with (viewModel) {
+        with(viewModel) {
             ButtonCard(
                 desc = "Play an animation",
                 onAuthClick = {
@@ -526,7 +526,7 @@ fun AnimationPage(
                 options = listOf("Blinking", "Circling"),
                 selectedOption = if (selectedAnimation == 0) "Blinking" else "Circling",
                 isEnabled = (animationFrequency != 2),
-                    onOptionSelected = {
+                onOptionSelected = {
                     saveSelectedAnimation(it)
                 }
             )

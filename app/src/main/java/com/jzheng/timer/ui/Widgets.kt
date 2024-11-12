@@ -72,35 +72,6 @@ fun ButtonCard(
 }
 
 @Composable
-fun InputCardBackUp(
-    desc: String,
-    value: String,
-    label: String,
-    onValueChange: (String) -> Unit,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = myModifier
-    ) {
-        Text(
-            text = desc,
-            fontSize = 14.sp,
-        )
-        Spacer(modifier = Modifier.width(10.dp))
-        TextField(
-            value = value,
-            onValueChange = onValueChange,
-            label = { Text(label) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-        )
-    }
-}
-
-@Composable
 fun InputCard(
     desc: String,
     value: String,
@@ -246,7 +217,7 @@ fun TitleText(
         text = title,
         fontFamily = MaterialTheme.typography.titleLarge.fontFamily,
         fontSize = 20.sp,
-        modifier = Modifier.padding(vertical = defaultPadding/2)
+        modifier = Modifier.padding(vertical = defaultPadding / 2)
     )
 }
 
@@ -368,13 +339,16 @@ fun ReviewCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = defaultPadding/2),
+            .padding(vertical = defaultPadding / 2),
         elevation = CardDefaults.cardElevation(8.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Column(
             horizontalAlignment = Alignment.Start,
-            modifier = Modifier.padding(horizontal = defaultPadding * 1.5f, vertical = defaultPadding/2)
+            modifier = Modifier.padding(
+                horizontal = defaultPadding * 1.5f,
+                vertical = defaultPadding / 2
+            )
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -409,13 +383,16 @@ fun ArrowCard(
             .fillMaxWidth()
             .wrapContentHeight()
             .clickable { onAuthClick() }
-            .padding(vertical = defaultPadding/2),
+            .padding(vertical = defaultPadding / 2),
         elevation = CardDefaults.cardElevation(8.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Column(
             horizontalAlignment = Alignment.Start,
-            modifier = Modifier.padding(horizontal = defaultPadding * 1.5f, vertical = defaultPadding/2)
+            modifier = Modifier.padding(
+                horizontal = defaultPadding * 1.5f,
+                vertical = defaultPadding / 2
+            )
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,

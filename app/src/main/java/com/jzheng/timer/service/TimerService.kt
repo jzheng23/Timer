@@ -6,11 +6,11 @@ import android.content.IntentFilter
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
-import com.jzheng.timer.tools.NotificationHelper
 import com.jzheng.timer.R
 import com.jzheng.timer.receiver.ScreenStateReceiver
-import com.jzheng.timer.tools.showMessage
 import com.jzheng.timer.tools.MyPreferenceManager
+import com.jzheng.timer.tools.NotificationHelper
+import com.jzheng.timer.tools.showMessage
 
 class TimerService : Service() {
     private lateinit var notificationHelper: NotificationHelper

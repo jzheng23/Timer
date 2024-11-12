@@ -1,6 +1,5 @@
 package com.jzheng.timer.tools
 
-import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
