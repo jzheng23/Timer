@@ -12,8 +12,8 @@ android {
         applicationId = "com.jzheng.timer"
         minSdk = 26
         targetSdk = 35
-        versionCode = 9
-        versionName = "Beta 1.71"
+        versionCode = 11
+        versionName = "Beta 1.72"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -23,13 +23,17 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            ndk.debugSymbolLevel = "FULL"
+
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
         targetCompatibility = JavaVersion.VERSION_1_8
@@ -49,7 +53,10 @@ android {
         }
     }
     buildToolsVersion = "34.0.0"
+    ndkVersion = "28.0.12433566 rc1"
 }
+
+
 
 dependencies {
 
@@ -77,3 +84,4 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 }
+
