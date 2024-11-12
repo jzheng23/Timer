@@ -59,6 +59,7 @@ import com.jzheng.timer.R
 import com.jzheng.timer.data.Constants.DAYS_IN_WEEK
 import com.jzheng.timer.data.Constants.defaultPadding
 import com.jzheng.timer.tools.MyPreferenceManager
+import com.jzheng.timer.tools.NotificationHelper
 import com.jzheng.timer.tools.dayCountPlusPlus
 
 
@@ -341,12 +342,14 @@ fun HomeScreen(
                                 ) {
                                     Text(text = "Settings")
                                 }
-//                                Button(
-//                                    onClick = { MyPreferenceManager.setString(context, "user_id", "") },
-//                                    modifier = Modifier.fillMaxWidth()
-//                                ) {
-//                                    Text(text = "Logout")
-//                                }
+                                Button(
+                                    onClick = {
+                                        NotificationHelper(context).showSurveyNotification()
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(text = "Second notification")
+                                }
                             }
 
                         }
