@@ -16,7 +16,6 @@ import com.jzheng.timer.ui.theme.TimerTheme
 class MainActivity : ComponentActivity() {
     private lateinit var auth: FirebaseAuth
 
-    private val screenStateReceiver = ScreenStateReceiver()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,11 +24,6 @@ class MainActivity : ComponentActivity() {
                 Navigation()
             }
         }
-        val filter = IntentFilter().apply {
-            addAction(Intent.ACTION_SCREEN_ON)
-            addAction(Intent.ACTION_SCREEN_OFF)
-        }
-        registerReceiver(screenStateReceiver, filter)
 
         auth = Firebase.auth
     }

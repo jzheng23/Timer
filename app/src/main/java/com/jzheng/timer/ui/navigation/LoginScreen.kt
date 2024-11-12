@@ -1,6 +1,7 @@
 package com.jzheng.timer.ui.navigation
 
 import android.content.Context
+import android.content.Intent
 import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,11 +32,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.core.app.ServiceCompat.startForeground
+import androidx.core.content.ContextCompat.startForegroundService
 import androidx.navigation.NavController
 import com.google.firebase.database.FirebaseDatabase
 import com.jzheng.timer.data.Constants.defaultPadding
+import com.jzheng.timer.service.MyForegroundService
+import com.jzheng.timer.service.TimerService
 import com.jzheng.timer.tools.DailyWorker
 import com.jzheng.timer.tools.MyPermissionManager
+import com.jzheng.timer.tools.NotificationHelper
 import com.jzheng.timer.ui.ArrowCard
 import com.jzheng.timer.ui.usePollState
 import java.util.TimeZone
@@ -79,6 +85,7 @@ fun LoginScreen(
                             desc = "Please grant notification permission to Timer",
                             onAuthClick = {
                                 MyPermissionManager.requestNotificationPermission(context)
+                                context.startForegroundService(Intent(context, TimerService::class.java))
                             }
                         )
                     } else {

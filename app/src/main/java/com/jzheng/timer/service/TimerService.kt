@@ -2,11 +2,13 @@ package com.jzheng.timer.service
 
 import android.app.Service
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import com.jzheng.timer.tools.NotificationHelper
 import com.jzheng.timer.R
+import com.jzheng.timer.receiver.ScreenStateReceiver
 import com.jzheng.timer.tools.showMessage
 import com.jzheng.timer.tools.MyPreferenceManager
 
@@ -14,6 +16,7 @@ class TimerService : Service() {
     private lateinit var notificationHelper: NotificationHelper
     private val handler = Handler(Looper.getMainLooper())
     private var startTime: Long = 0
+    private val screenStateReceiver = ScreenStateReceiver()
 
     private val runnable = object : Runnable {
         override fun run() {
@@ -83,10 +86,21 @@ class TimerService : Service() {
         super.onCreate()
         notificationHelper = NotificationHelper(this)
         startForeground(1, notificationHelper.createForegroundNotification())
+
+        registerReceiver(screenStateReceiver, IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+        })
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val isScreenOn: Boolean = intent?.getBooleanExtra("isScreenOn", false) ?: false
+        updateNotification(isScreenOn)
+        return START_STICKY
+    }
+
+    private fun updateNotification(isScreenOn: Boolean) {
+        // Your notification update logic here
         if (isScreenOn) {
             handler.removeCallbacks(runnableLock)
             if (MyPreferenceManager.getBoolean(this, getString(R.string.is_timer_enabled))) {
@@ -104,8 +118,6 @@ class TimerService : Service() {
                 notificationHelper.showStaticNotification()
             }
         }
-
-        return START_STICKY
     }
 
     override fun onDestroy() {
