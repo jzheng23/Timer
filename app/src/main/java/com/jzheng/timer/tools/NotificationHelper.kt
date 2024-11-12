@@ -356,6 +356,7 @@ class NotificationHelper(private val context: Context) {
             .build()
 
         notificationManager.notify(2, notification) // Using ID 2 for survey notification
+        Log.d("NotificationHelper", "Survey notification shown")
     }
 
 }

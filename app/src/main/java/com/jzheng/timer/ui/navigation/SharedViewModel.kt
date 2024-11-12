@@ -19,6 +19,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.jzheng.timer.R
+import com.jzheng.timer.data.Constants.DEFAULT_ICON_NUMBER
 import com.jzheng.timer.data.SettingsChangeLogger
 import com.jzheng.timer.tools.MyPreferenceManager
 import com.jzheng.timer.tools.NotificationHelper
@@ -89,7 +90,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
             context.getString(R.string.selected_color_theme),
             context.getString(R.string.color_theme_WR),
         )
-        notificationHelper.showNotification(99, true)
+        notificationHelper.showNotification(DEFAULT_ICON_NUMBER, true)
     }
 
     fun showStaticNotification() {
@@ -134,7 +135,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
             else -> {
             }
         }
-        notificationHelper.showNotification(99, true)
+        notificationHelper.showNotification(DEFAULT_ICON_NUMBER, true)
     }
 
     fun testAnimation() {
@@ -143,9 +144,9 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
                 context.getString(R.string.selected_animation)
             ) == "Circling"
         ) {
-            notificationHelper.showCirclingAnimation(99, 8)
+            notificationHelper.showCirclingAnimation(DEFAULT_ICON_NUMBER, 8)
         } else {
-            notificationHelper.showBlinkingAnimation(99, 3)
+            notificationHelper.showBlinkingAnimation(DEFAULT_ICON_NUMBER, 3)
         }
     }
 

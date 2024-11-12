@@ -498,6 +498,7 @@ private fun exFun2(
 ) {
     // Specific actions for survey 2
     MyPreferenceManager.setBoolean(context, context.getString(R.string.survey2_completed), true)
+    MyPreferenceManager.setBoolean(context, context.getString(R.string.is_timer_enabled), true)
     notificationHelper.showNotification()
     SurveyWorker.scheduleNotification(context)
 }
@@ -512,4 +513,5 @@ private fun exFun4(
 ) {
     // Specific actions for survey 4
     MyPreferenceManager.setBoolean(context, context.getString(R.string.survey4_completed), true)
+    SurveyWorker.cancelScheduledNotification(context)
 }

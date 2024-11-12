@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.jzheng.timer.R
+import com.jzheng.timer.data.Constants.DEFAULT_ICON_NUMBER
 import com.jzheng.timer.data.Constants.defaultPadding
 import com.jzheng.timer.receiver.LocalScreenTracker
 import com.jzheng.timer.ui.ButtonCard
@@ -205,7 +206,7 @@ fun createIcon(): Bitmap {
 
     val textX = size / 2f
     val textY = size / 2f - (paint.descent() + paint.ascent()) / 2
-    canvas.drawText("99", textX, textY, paint)
+    canvas.drawText(DEFAULT_ICON_NUMBER.toString(), textX, textY, paint)
 
     return bitmap
 }

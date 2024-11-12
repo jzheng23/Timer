@@ -95,10 +95,10 @@ object SurveyTemplates {
         id = 1,
         pages = listOf(
             autonomySurvey,
-//        competenceSurvey,
-//        motivationSurvey1,
-//        motivationSurvey2,
-//        motivationSurvey3,
+            competenceSurvey,
+            motivationSurvey1,
+            motivationSurvey2,
+            motivationSurvey3,
             SurveyPage(questions = emptyList()) // Ending page
         )
     )
@@ -107,10 +107,10 @@ object SurveyTemplates {
         id = 2,
         pages = listOf(
             autonomySurvey,
-//        competenceSurvey,
-//        motivationSurvey1,
-//        motivationSurvey2,
-//        motivationSurvey3,
+            competenceSurvey,
+            motivationSurvey1,
+            motivationSurvey2,
+            motivationSurvey3,
             SurveyPage(questions = emptyList()) // Ending page
         )
     )
@@ -118,11 +118,11 @@ object SurveyTemplates {
     val survey3 = Survey(
         id = 3,
         pages = listOf(
-//        autonomySurvey,
-//        competenceSurvey,
-//        motivationSurvey1,
-//        motivationSurvey2,
-//        motivationSurvey3,
+            autonomySurvey,
+            competenceSurvey,
+            motivationSurvey1,
+            motivationSurvey2,
+            motivationSurvey3,
             ambientDisplaySurveyWeek2,
             SurveyPage(questions = emptyList()) // Ending page
         )
@@ -131,11 +131,11 @@ object SurveyTemplates {
     val survey4 = Survey(
         id = 4,
         pages = listOf(
-//        autonomySurvey,
-//        competenceSurvey,
-//        motivationSurvey1,
-//        motivationSurvey2,
-//        motivationSurvey3,
+            autonomySurvey,
+            competenceSurvey,
+            motivationSurvey1,
+            motivationSurvey2,
+            motivationSurvey3,
             ambientDisplaySurveyWeek3,
             feedbackSurvey,
             SurveyPage(questions = emptyList())

@@ -58,6 +58,7 @@ import androidx.navigation.NavHostController
 import com.jzheng.timer.R
 import com.jzheng.timer.data.Constants.DAYS_IN_WEEK
 import com.jzheng.timer.data.Constants.defaultPadding
+import com.jzheng.timer.service.TimerService
 import com.jzheng.timer.tools.MyPreferenceManager
 import com.jzheng.timer.tools.NotificationHelper
 import com.jzheng.timer.tools.dayCountPlusPlus
@@ -100,6 +101,15 @@ fun HomeScreen(
 
     Log.d("prefs", "Is survey1 completed is $isSurvey1Completed")
     if (userId == "") navController.navigate("login")
+
+    if (isSurvey1Completed) {
+        context.startForegroundService(
+            Intent(
+                context,
+                TimerService::class.java
+            )
+        )
+    }
 
     Scaffold { paddingValues ->
         Surface(
