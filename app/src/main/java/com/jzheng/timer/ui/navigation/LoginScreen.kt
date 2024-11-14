@@ -121,13 +121,13 @@ fun LoginScreen(
                                     onValueChange = {
                                         userIdInput = it
                                     },
-                                    label = { Text("User ID") },
+                                    label = { Text("Participant ID") },
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(
                                         imeAction = ImeAction.Next
                                     ),
                                     modifier = Modifier.semantics {
-                                        contentDescription = "User ID"
+                                        contentDescription = "Participant ID"
                                     }
                                 )
                                 Button(
