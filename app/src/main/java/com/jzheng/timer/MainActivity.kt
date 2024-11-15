@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.ktx.auth
 import com.google.firebase.ktx.Firebase
+import com.jzheng.timer.data.DeviceInfo
 import com.jzheng.timer.ui.navigation.Navigation
 import com.jzheng.timer.ui.theme.TimerTheme
 
@@ -20,6 +21,9 @@ class MainActivity : ComponentActivity() {
             TimerTheme {
                 Navigation()
             }
+        }
+        DeviceInfo.getAllInfo().forEach { (key, value) ->
+            Log.d("Device info", "$key: $value")
         }
 
         auth = Firebase.auth

@@ -489,7 +489,7 @@ private fun exFun1(
 ) {
     // Specific actions for survey 1
     MyPreferenceManager.setBoolean(context, context.getString(R.string.survey1_completed), true)
-    SurveyWorker.scheduleNotification(context)
+    SurveyWorker.scheduleNotification(context,)
 }
 
 private fun exFun2(

@@ -9,6 +9,7 @@ import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.MutableData
 import com.google.firebase.database.Transaction
+import com.jzheng.timer.data.Constants.HOST
 import com.jzheng.timer.service.TimerService
 import com.jzheng.timer.tools.MyPreferenceManager
 import java.util.Locale
@@ -60,7 +61,7 @@ object ScreenEventTracker {
         if (isScreenOn) {
             lastScreenOnTime = currentTime
         } else if (lastScreenOnTime != null) {
-            val userCounterRef = eventCounterRef.child(userId)
+            val userCounterRef = eventCounterRef.child(userId).child(HOST)
 
             userCounterRef.runTransaction(object : Transaction.Handler {
                 override fun doTransaction(currentData: MutableData): Transaction.Result {
@@ -88,7 +89,7 @@ object ScreenEventTracker {
                         "endTime" to currentTime
                     )
 
-                    screenEventsRef.child(userId).child(count.toString()).setValue(screenEvent)
+                    screenEventsRef.child(userId).child(HOST).child(count.toString()).setValue(screenEvent)
                     lastScreenOnTime = null
                 }
             })

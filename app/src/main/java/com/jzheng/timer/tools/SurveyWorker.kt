@@ -2,12 +2,8 @@ package com.jzheng.timer.tools
 
 import android.content.Context
 import android.util.Log
-import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
-import androidx.work.OneTimeWorkRequest
 import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.PeriodicWorkRequest
-import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
@@ -44,13 +40,15 @@ class SurveyWorker(
                     add(Calendar.DAY_OF_YEAR, dayDelay)
                     set(Calendar.HOUR_OF_DAY, 21)
                     set(Calendar.MINUTE, 0)
+//                    set(Calendar.HOUR_OF_DAY, 14)
+//                    set(Calendar.MINUTE, 12)
                 }
 
                 val initialDelay = calendar.timeInMillis - System.currentTimeMillis()
 
-                PeriodicWorkRequestBuilder<SurveyWorker>(
-                    24, TimeUnit.HOURS,
-                    PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS
+                OneTimeWorkRequestBuilder<SurveyWorker>(
+//                    24, TimeUnit.HOURS,
+//                    PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS, TimeUnit.MILLISECONDS
                 )
                     .setInitialDelay(initialDelay, TimeUnit.MILLISECONDS)
                     .build()
@@ -62,13 +60,13 @@ class SurveyWorker(
                     enqueueUniqueWork(
                         "testNotification",
                         ExistingWorkPolicy.REPLACE,
-                        workRequest as OneTimeWorkRequest
+                        workRequest
                     )
                 } else {
-                    enqueueUniquePeriodicWork(
+                    enqueueUniqueWork(
                         "dailyNotification",
-                        ExistingPeriodicWorkPolicy.UPDATE,
-                        workRequest as PeriodicWorkRequest
+                        ExistingWorkPolicy.REPLACE,
+                        workRequest
                     )
                 }
             }

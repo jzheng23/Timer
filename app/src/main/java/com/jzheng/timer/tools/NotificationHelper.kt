@@ -33,6 +33,16 @@ class NotificationHelper(private val context: Context) {
         context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     private val channelId = "default"
 
+    val intent = Intent(context, MainActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+//            putExtra("openSurvey", true)
+    }
+
+    val pendingIntent = PendingIntent.getActivity(
+        context, 0, intent,
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
     init {
         createNotificationChannel()
     }
@@ -59,6 +69,7 @@ class NotificationHelper(private val context: Context) {
             .setOngoing(true)
             .setSilent(true)
             .setColor(Color.White.toArgb())
+            .setContentIntent(pendingIntent)
             .build()
     }
 
@@ -93,6 +104,7 @@ class NotificationHelper(private val context: Context) {
                 .setOngoing(true)
                 .setSilent(true)
                 .setColor(Color.White.toArgb())
+                .setContentIntent(pendingIntent)
                 .build()
 
             notificationManager.notify(1, notification)
@@ -110,6 +122,7 @@ class NotificationHelper(private val context: Context) {
             .setOngoing(true)
             .setSilent(true)
             .setColor(Color.White.toArgb())
+            .setContentIntent(pendingIntent)
             .build()
 
         notificationManager.notify(1, notification)
@@ -175,6 +188,7 @@ class NotificationHelper(private val context: Context) {
             .setOngoing(true)
             .setSilent(true)
             .setColor(Color.White.toArgb())
+            .setContentIntent(pendingIntent)
             .build()
         notificationManager.notify(1, notification)
     }
@@ -337,16 +351,6 @@ class NotificationHelper(private val context: Context) {
     }
 
     fun showSurveyNotification() {
-        val intent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            putExtra("openSurvey", true)
-        }
-
-        val pendingIntent = PendingIntent.getActivity(
-            context, 0, intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
         val notification = NotificationCompat.Builder(context, channelId)
             .setContentTitle("Survey Available")
             .setContentText("Please complete the survey. The procedure will stay paused until you complete the survey.")

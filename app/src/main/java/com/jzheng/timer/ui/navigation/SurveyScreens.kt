@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import com.google.firebase.database.FirebaseDatabase
+import com.jzheng.timer.data.Constants.HOST
 import com.jzheng.timer.data.Survey
 import com.jzheng.timer.data.SurveyResponse
 import com.jzheng.timer.data.SurveyTemplates.survey1
@@ -67,7 +68,7 @@ fun SurveyContainer(
 
                 FirebaseDatabase.getInstance().reference
                     .child("responses")
-                    .child(userId)
+                    .child(userId).child(HOST)
                     .child(survey.id.toString())
                     .setValue(surveyResponse)
             }

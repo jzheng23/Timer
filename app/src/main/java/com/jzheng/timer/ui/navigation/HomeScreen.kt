@@ -94,6 +94,7 @@ fun HomeScreen(
     val instructionText by remember {
         derivedStateOf {
             when {
+                !validateUid(userId) -> "Participant ID is invalid. Data collection is disabled."
                 isSurvey4Completed -> "Congratulations! You've completed the study. The researcher will contact you shortly."
                 dayCount > (DAYS_IN_WEEK * 3) && !isSurvey4Completed -> "Please complete Survey 4."
                 isSurvey3Completed && !isTutorialCompleted -> "Please complete Transition Tutorial."
@@ -204,92 +205,94 @@ fun HomeScreen(
                             textAlign = TextAlign.Center
                         )
 
-                        Column(
-                            horizontalAlignment = Alignment.Start,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = defaultPadding)
+                        if (validateUid(userId)) {
+                            Column(
+                                horizontalAlignment = Alignment.Start,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = defaultPadding)
 
-                        ) {
-                            if (!isSurvey1Completed) {
-                                Button(
-                                    onClick = {
-                                        navController.navigate("survey1")
-                                    },
-                                    modifier = Modifier
-                                        .fillMaxWidth(),
-                                ) {
-                                    Text(text = "Survey 1")
+                            ) {
+                                if (!isSurvey1Completed) {
+                                    Button(
+                                        onClick = {
+                                            navController.navigate("survey1")
+                                        },
+                                        modifier = Modifier
+                                            .fillMaxWidth(),
+                                    ) {
+                                        Text(text = "Survey 1")
+                                    }
                                 }
-                            }
-                            WeekRow(
-                                text = "Week 1",
-                                checkedItems = generateWeekData(dayCount, 0)
-                            )
-                            if (!isSurvey2Completed) {
-                                Button(
-                                    onClick = {
-                                        navController.navigate("survey2")
-                                    },
-                                    enabled = dayCount > DAYS_IN_WEEK - 1,
-                                    modifier = Modifier
-                                        .fillMaxWidth(),
-                                ) {
-                                    Text(text = "Survey 2")
+                                WeekRow(
+                                    text = "Week 1",
+                                    checkedItems = generateWeekData(dayCount, 0)
+                                )
+                                if (!isSurvey2Completed) {
+                                    Button(
+                                        onClick = {
+                                            navController.navigate("survey2")
+                                        },
+                                        enabled = dayCount > DAYS_IN_WEEK - 1,
+                                        modifier = Modifier
+                                            .fillMaxWidth(),
+                                    ) {
+                                        Text(text = "Survey 2")
+                                    }
                                 }
-                            }
 
-                            WeekRow(
-                                text = "Week 2",
-                                isActive = dayCount > DAYS_IN_WEEK,
-                                checkedItems = generateWeekData(dayCount, 1)
-                            )
-                            if (!isTutorialCompleted) {
-                                Row(
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    if (!isSurvey3Completed) {
+                                WeekRow(
+                                    text = "Week 2",
+                                    isActive = dayCount > DAYS_IN_WEEK,
+                                    checkedItems = generateWeekData(dayCount, 1)
+                                )
+                                if (!isTutorialCompleted) {
+                                    Row(
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        if (!isSurvey3Completed) {
+                                            Button(
+                                                onClick = { navController.navigate("survey3") },
+                                                enabled = dayCount > (DAYS_IN_WEEK * 2 - 1),
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .padding(end = defaultPadding / 2),
+                                            ) {
+                                                Text(text = "Survey 3")
+                                            }
+                                        }
+
                                         Button(
-                                            onClick = { navController.navigate("survey3") },
-                                            enabled = dayCount > (DAYS_IN_WEEK * 2 - 1),
+                                            onClick = { showDialog = true },
+                                            enabled = isSurvey3Completed,
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .padding(end = defaultPadding / 2),
+                                                .padding(start = defaultPadding / 2),
                                         ) {
-                                            Text(text = "Survey 3")
+                                            Text(text = "Transition Tutorial")
                                         }
                                     }
-
-                                    Button(
-                                        onClick = { showDialog = true },
-                                        enabled = isSurvey3Completed,
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .padding(start = defaultPadding / 2),
-                                    ) {
-                                        Text(text = "Transition Tutorial")
-                                    }
                                 }
-                            }
-                            WeekRow(
-                                text = "Week 3",
-                                isActive = dayCount > (DAYS_IN_WEEK * 2),
-                                checkedItems = generateWeekData(
-                                    dayCount,
-                                    2
+                                WeekRow(
+                                    text = "Week 3",
+                                    isActive = dayCount > (DAYS_IN_WEEK * 2),
+                                    checkedItems = generateWeekData(
+                                        dayCount,
+                                        2
+                                    )
                                 )
-                            )
-                            if (!isSurvey4Completed) {
-                                Button(
-                                    onClick = {
-                                        navController.navigate("survey4")
-                                    },
-                                    enabled = dayCount > (DAYS_IN_WEEK * 3 - 1),
-                                    modifier = Modifier
-                                        .fillMaxWidth(),
-                                ) {
-                                    Text(text = "Survey 4")
+                                if (!isSurvey4Completed) {
+                                    Button(
+                                        onClick = {
+                                            navController.navigate("survey4")
+                                        },
+                                        enabled = dayCount > (DAYS_IN_WEEK * 3 - 1),
+                                        modifier = Modifier
+                                            .fillMaxWidth(),
+                                    ) {
+                                        Text(text = "Survey 4")
+                                    }
                                 }
                             }
                         }

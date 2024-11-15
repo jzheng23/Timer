@@ -6,6 +6,7 @@ import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.MutableData
 import com.google.firebase.database.ServerValue
 import com.google.firebase.database.Transaction
+import com.jzheng.timer.data.Constants.HOST
 
 object SettingsChangeLogger {
     private val database = FirebaseDatabase.getInstance()
@@ -13,7 +14,7 @@ object SettingsChangeLogger {
     private val counterRef = database.getReference("settings_change_counters")
 
     fun logSettingChange(userId: String, settingName: String, newValue: Int) {
-        val userCounterRef = counterRef.child(userId)
+        val userCounterRef = counterRef.child(userId).child(HOST)
 
         userCounterRef.runTransaction(object : Transaction.Handler {
             override fun doTransaction(currentData: MutableData): Transaction.Result {
@@ -38,7 +39,7 @@ object SettingsChangeLogger {
                         "newValue" to newValue
                     )
 
-                    logsRef.child(userId).child(count.toString()).setValue(changeLog)
+                    logsRef.child(userId).child(HOST).child(count.toString()).setValue(changeLog)
                 }
             }
         })
