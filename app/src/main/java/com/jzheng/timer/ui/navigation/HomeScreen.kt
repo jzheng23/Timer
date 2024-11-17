@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Done
@@ -32,9 +34,11 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -51,12 +55,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.jzheng.timer.R
 import com.jzheng.timer.data.Constants.DAYS_IN_WEEK
+import com.jzheng.timer.data.Constants.PASSWORD
 import com.jzheng.timer.data.Constants.defaultPadding
 import com.jzheng.timer.service.TimerService
 import com.jzheng.timer.tools.MyPermissionManager
@@ -72,7 +78,7 @@ fun HomeScreen(
     navController: NavHostController
 ) {
 //    val isTester = false
-    var showDialog by remember { mutableStateOf(false) }
+    var showTutorialDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val context2 = LocalContext.current.applicationContext as Application
     val sharedPrefsViewModel: SharedPrefsViewModel = viewModel(
@@ -125,9 +131,9 @@ fun HomeScreen(
                 .padding(paddingValues),
         ) {
 
-            if (showDialog) {
+            if (showTutorialDialog) {
                 AlertDialog(
-                    onDismissRequest = { showDialog = false },
+                    onDismissRequest = { showTutorialDialog = false },
                     title = {
                         Text("About the tutorial")
                     },
@@ -137,7 +143,7 @@ fun HomeScreen(
                     confirmButton = {
                         Button(
                             onClick = {
-                                showDialog = false
+                                showTutorialDialog = false
                                 navController.navigate("intro")
                             }
                         ) {
@@ -147,7 +153,7 @@ fun HomeScreen(
                     dismissButton = {
                         Button(
                             onClick = {
-                                showDialog = false
+                                showTutorialDialog = false
                             }
                         ) {
                             Text("Not yet")
@@ -264,7 +270,7 @@ fun HomeScreen(
                                         }
 
                                         Button(
-                                            onClick = { showDialog = true },
+                                            onClick = { showTutorialDialog = true },
                                             enabled = isSurvey3Completed,
                                             modifier = Modifier
                                                 .weight(1f)
@@ -324,7 +330,7 @@ fun HomeScreen(
                                         style = MaterialTheme.typography.titleMedium,
                                     )
                                     Button(
-                                        onClick = { navController.navigate("debug") },
+                                        onClick = { navController.navigate("tester") },
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(text = "Debug")
@@ -393,7 +399,7 @@ fun HomeScreen(
 
                     }
 
-                    LogoAndContact()
+                    LogoAndContact(navController)
                 }
             }
 
@@ -403,9 +409,14 @@ fun HomeScreen(
 
 
 @Composable
-fun LogoAndContact() {
+fun LogoAndContact(
+    navController: NavHostController
+) {
     val context = LocalContext.current
+    var showCheatDialog by remember { mutableStateOf(false) }
     val url = stringResource(id = R.string.url_privacy_policy)
+    var password by remember { mutableStateOf("") }
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -429,7 +440,47 @@ fun LogoAndContact() {
             Text(
                 text = stringResource(id = R.string.app_name) + " " + versionName,
                 style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.clickable { showCheatDialog = true }
             )
+            if (showCheatDialog) {
+                AlertDialog(
+                    onDismissRequest = {
+                        showCheatDialog = false
+                        password = ""
+                    },
+                    title = { Text("Enter Password") },
+                    text = {
+                        OutlinedTextField(
+                            value = password,
+                            onValueChange = { password = it },
+                            keyboardOptions = KeyboardOptions(
+                                imeAction = ImeAction.Done
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onDone = { if (password == PASSWORD) navController.navigate("cheat") }
+                            )
+                        )
+                    },
+                    confirmButton = {
+                        Button(onClick = {
+                            if (password == PASSWORD) {
+                                navController.navigate("cheat")
+                                showCheatDialog = false
+                            }
+                        }) {
+                            Text("OK")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = {
+                            showCheatDialog = false
+                            password = ""
+                        }) {
+                            Text("Cancel")
+                        }
+                    }
+                )
+            }
             Row {
                 Text("By", style = MaterialTheme.typography.bodyMedium)
                 Spacer(modifier = Modifier.width(defaultPadding / 2))
@@ -580,7 +631,7 @@ fun calculateWeek(input: Int): Int {
         in 1..DAYS_IN_WEEK -> 1
         in DAYS_IN_WEEK + 1..DAYS_IN_WEEK * 2 -> 2
         in DAYS_IN_WEEK * 2 + 1..DAYS_IN_WEEK * 3 + 1 -> 3
-        else -> throw IllegalArgumentException("Input must be between 0 and 22")
+        else -> 0
     }
 }
 

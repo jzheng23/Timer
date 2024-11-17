@@ -9,5 +9,6 @@ object Constants {
     const val DEFAULT_ICON_NUMBER = 0
     val defaultPadding = 6.dp
     val HOST: String = Build.HOST
+    val PASSWORD: String = "2358"
 
 }

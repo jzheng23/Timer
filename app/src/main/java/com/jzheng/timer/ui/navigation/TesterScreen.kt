@@ -30,8 +30,8 @@ import com.jzheng.timer.ui.TitleText
 import com.jzheng.timer.ui.theme.TimerTheme
 
 @Composable
-fun DebugScreen(
-    navController: NavHostController
+fun TesterScreen(
+//    navController: NavHostController
 ) {
     TimerTheme {
         val systemUiController = rememberSystemUiController()

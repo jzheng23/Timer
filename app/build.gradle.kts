@@ -12,8 +12,8 @@ android {
         applicationId = "com.jzheng.timer"
         minSdk = 26
         targetSdk = 35
-        versionCode = 12
-        versionName = "Beta 1.73"
+        versionCode = 13
+        versionName = "Beta 1.74"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
