@@ -6,6 +6,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
+import com.jzheng.timer.R
 import com.jzheng.timer.data.Constants.DAYS_IN_WEEK
 import com.jzheng.timer.data.Constants.HOURS_IN_DAY
 import java.util.Calendar
@@ -48,32 +49,33 @@ class DailyWorker(
 }
 
 fun dayCountPlusPlus(context: Context) {
-    when (val currentCount = MyPreferenceManager.getInt(context, "day_count", 1)) {
-        1 -> if (MyPreferenceManager.getBoolean(context, "survey1_completed", false)) {
-            MyPreferenceManager.setInt(context, "day_count", 2)
+    when (val currentCount = MyPreferenceManager.getInt(context,
+        context.getString(R.string.day_count), 1)) {
+        1 -> if (MyPreferenceManager.getBoolean(context, context.getString(R.string.survey1_completed), false)) {
+            MyPreferenceManager.setInt(context, context.getString(R.string.day_count), 2)
         }
 
         DAYS_IN_WEEK + 1 -> if (MyPreferenceManager.getBoolean(
                 context,
-                "survey2_completed",
+                context.getString(R.string.survey2_completed),
                 false
             )
         ) {
-            MyPreferenceManager.setInt(context, "day_count", currentCount + 1)
+            MyPreferenceManager.setInt(context, context.getString(R.string.day_count), currentCount + 1)
         }
 
         DAYS_IN_WEEK * 2 + 1 -> if (MyPreferenceManager.getBoolean(
                 context,
-                "tutorial_completed",
+                context.getString(R.string.tutorial_completed),
                 false
             )
         ) {
-            MyPreferenceManager.setInt(context, "day_count", currentCount + 1)
+            MyPreferenceManager.setInt(context, context.getString(R.string.day_count), currentCount + 1)
         }
 
         else -> MyPreferenceManager.setInt(
             context,
-            "day_count",
+            context.getString(R.string.day_count),
             minOf(currentCount + 1, DAYS_IN_WEEK * 3 + 1)
         )
     }
