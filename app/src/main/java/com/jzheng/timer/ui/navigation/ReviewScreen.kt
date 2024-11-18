@@ -1,5 +1,7 @@
 package com.jzheng.timer.ui.navigation
 
+import android.content.IntentFilter
+import android.media.AudioManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -20,8 +22,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.core.content.ContextCompat.registerReceiver
 import androidx.navigation.NavController
 import com.jzheng.timer.R
+import com.jzheng.timer.receiver.RingerModeReceiver
 import com.jzheng.timer.tools.MyPreferenceManager
 import com.jzheng.timer.tools.SurveyWorker
 import com.jzheng.timer.ui.InputCard
@@ -184,6 +189,13 @@ fun ReviewScreen(
                             sharedViewModel.isConfirmed = true
                             MyPreferenceManager.setBoolean(context, "tutorial_completed", true)
                             SurveyWorker.scheduleNotification(context)
+                            // In TimerService.onCreate()
+                            registerReceiver(
+                                context,
+                                RingerModeReceiver(),
+                                IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION),
+                                ContextCompat.RECEIVER_NOT_EXPORTED
+                            )
                             navController.navigate("home")
                         },
                         modifier = Modifier.fillMaxWidth()
