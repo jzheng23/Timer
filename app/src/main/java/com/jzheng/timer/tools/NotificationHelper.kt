@@ -38,7 +38,7 @@ class NotificationHelper(private val context: Context) {
 //            putExtra("openSurvey", true)
     }
 
-    val pendingIntent = PendingIntent.getActivity(
+    private val pendingIntent: PendingIntent = PendingIntent.getActivity(
         context, 0, intent,
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
