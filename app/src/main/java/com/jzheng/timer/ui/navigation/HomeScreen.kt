@@ -65,6 +65,7 @@ import com.jzheng.timer.data.Constants.DAYS_IN_WEEK
 import com.jzheng.timer.data.Constants.PASSWORD
 import com.jzheng.timer.data.Constants.defaultPadding
 import com.jzheng.timer.service.TimerService
+import com.jzheng.timer.tools.DisplayStateMonitor
 import com.jzheng.timer.tools.MyPermissionManager
 import com.jzheng.timer.tools.MyPreferenceManager
 import com.jzheng.timer.tools.NotificationHelper
@@ -123,6 +124,8 @@ fun HomeScreen(
             )
         )
     }
+
+
 
     Scaffold { paddingValues ->
         Surface(

@@ -6,8 +6,10 @@ import android.content.IntentFilter
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.view.WindowManager
 import com.jzheng.timer.R
 import com.jzheng.timer.receiver.ScreenStateReceiver
+import com.jzheng.timer.tools.DisplayStateMonitor
 import com.jzheng.timer.tools.MyPreferenceManager
 import com.jzheng.timer.tools.NotificationHelper
 import com.jzheng.timer.tools.showMessage
@@ -17,6 +19,7 @@ class TimerService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private var startTime: Long = 0
     private val screenStateReceiver = ScreenStateReceiver()
+
 
     private val runnable = object : Runnable {
         override fun run() {
@@ -91,6 +94,7 @@ class TimerService : Service() {
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_SCREEN_OFF)
         })
+        val monitor = DisplayStateMonitor(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

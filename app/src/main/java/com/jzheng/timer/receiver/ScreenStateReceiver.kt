@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.util.Log
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
@@ -26,12 +27,14 @@ class ScreenStateReceiver : BroadcastReceiver() {
             Intent.ACTION_SCREEN_ON -> {
                 LocalScreenTracker.recordScreenOn(context)
                 serviceIntent.putExtra("isScreenOn", true)
+                Log.d("ScreenStateReceiver", "Screen turned on")
                 true
             }
 
             Intent.ACTION_SCREEN_OFF -> {
                 LocalScreenTracker.recordScreenOff(context)
                 serviceIntent.putExtra("isScreenOn", false)
+                Log.d("ScreenStateReceiver", "Screen turned off")
                 false
             }
 
