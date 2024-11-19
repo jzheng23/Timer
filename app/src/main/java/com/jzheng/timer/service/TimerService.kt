@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import com.jzheng.timer.R
+import com.jzheng.timer.data.Constants.UPDATE_INTERVAL
 import com.jzheng.timer.receiver.ScreenStateReceiver
 import com.jzheng.timer.tools.MyPreferenceManager
 import com.jzheng.timer.tools.NotificationHelper
@@ -21,9 +22,7 @@ class TimerService : Service() {
     private val runnable = object : Runnable {
         override fun run() {
             val context = this@TimerService
-            val updatePeriod = 1000L * MyPreferenceManager.getInt(
-                context, context.getString(R.string.update_interval), 60
-            )
+            val updatePeriod = 1000L * UPDATE_INTERVAL
             val currentTime = System.currentTimeMillis()
             val minutesPassed = ((currentTime - startTime) / updatePeriod).toInt()
 
