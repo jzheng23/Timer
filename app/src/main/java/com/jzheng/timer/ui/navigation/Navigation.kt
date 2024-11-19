@@ -32,7 +32,6 @@ fun Navigation() {
                 navController = navController
             )
         }
-        fadeComposable("tester") { TesterScreen() }
         fadeComposable("cheat") {
             CheatScreen(
                 sharedPrefsViewModel,
@@ -79,12 +78,6 @@ fun Navigation() {
         }
         fadeComposable("threshold_4") {
             ThresholdPage4(
-                viewModel = sharedViewModel,
-                navController
-            )
-        }
-        fadeComposable("color_change") {
-            ColorChangePage(
                 viewModel = sharedViewModel,
                 navController
             )

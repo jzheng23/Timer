@@ -128,17 +128,34 @@ class NotificationHelper(private val context: Context) {
         notificationManager.notify(1, notification)
     }
 
-    fun showCirclingAnimation(minutes: Int, phases: Int = 8) {
+    fun showAnimation(minutesPassed: Int){
+        when (MyPreferenceManager.getInt(
+            context, context.getString(R.string.selected_animation), 0
+        )) {
+            0 -> showBlinkingAnimation(
+                minutesPassed
+            )
+
+            1 -> showCirclingAnimation(
+                minutesPassed
+            )
+
+            else -> {
+            }
+        }
+    }
+
+    fun showCirclingAnimation(minutes: Int) {
         val handler = Handler(Looper.getMainLooper())
-        val iconStates = (0..phases).toList() // Animation stages
+        val iconStates = (0..8).toList() // Animation stages
         var currentIconState = 0
 
         val runnable = object : Runnable {
             override fun run() {
-                showNotificationMini(minutes, iconStates[currentIconState], phases)
+                showNotificationMini(minutes, iconStates[currentIconState], 8)
                 currentIconState++
                 if (currentIconState < iconStates.size) {
-                    handler.postDelayed(this, (1000 / phases).toLong()) // Show next stage
+                    handler.postDelayed(this, (1000 / 8).toLong()) // Show next stage
                 } else {
                     handler.removeCallbacksAndMessages(null) // Stop the animation
                 }
@@ -148,7 +165,7 @@ class NotificationHelper(private val context: Context) {
         handler.post(runnable) // Start the animation
     }
 
-    fun showBlinkingAnimation(minutes: Int, blinkTimes: Int = 3) {
+    fun showBlinkingAnimation(minutes: Int) {
         val handler = Handler(Looper.getMainLooper())
         var currentIconState = 0
         var blinkCounter = 0
@@ -158,7 +175,7 @@ class NotificationHelper(private val context: Context) {
                 showNotificationMini(minutes, currentIconState, 1)
                 currentIconState = 1 - currentIconState
                 blinkCounter++
-                if (blinkCounter < blinkTimes * 2) {
+                if (blinkCounter < 6) {
                     handler.postDelayed(this, 200) // Show next stage
                 } else {
                     handler.removeCallbacksAndMessages(null) // Stop the animation

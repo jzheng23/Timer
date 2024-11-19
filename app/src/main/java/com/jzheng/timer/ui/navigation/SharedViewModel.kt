@@ -38,7 +38,6 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         "Never/disabled"
     )
 
-    var isColorTested by mutableStateOf(false)
     var isAnimationTested by mutableStateOf(false)
     var isMessageTested by mutableStateOf(false)
     var isSoundTested by mutableStateOf(false)
@@ -55,12 +54,38 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         RegularMutableIntState(initialValue)
     }
 
-    var isColorEnabled by createState("isColorEnabled", 0)
-    var isYellowEnabled by createState("isYellowEnabled", 0)
-    var messageFrequency by createState("messageFrequency", 0)
-    var animationFrequency by createState("animationFrequency", 0)
-    var soundFrequency by createState("soundFrequency", 0)
-    var vibrationFrequency by createState("vibrationFrequency", 0)
+    var messageFrequency by createState(
+        "messageFrequency",
+        MyPreferenceManager.getInt(
+            context,
+            context.getString(R.string.toast_setting),
+            1
+        )
+    )
+    var animationFrequency by createState(
+        "animationFrequency",
+        MyPreferenceManager.getInt(
+            context,
+            context.getString(R.string.animation_setting),
+            1
+        )
+    )
+    var soundFrequency by createState(
+        "soundFrequency",
+        MyPreferenceManager.getInt(
+            context,
+            context.getString(R.string.sound_setting),
+            1
+        )
+    )
+    var vibrationFrequency by createState(
+        "vibrationFrequency",
+        MyPreferenceManager.getInt(
+            context,
+            context.getString(R.string.vibration_setting),
+            1
+        )
+    )
 
     var thresholdInMinute by createState(
         "thresholdInMinute",
@@ -73,79 +98,27 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
 
     var selectedAnimation by createState(
         "selectedAnimation",
-        when (MyPreferenceManager.getString(
+        MyPreferenceManager.getInt(
             context,
             context.getString(R.string.selected_animation),
-            "Blinking"
-        )) {
-            "Blinking" -> 0
-            else -> 1
-        }
+            0
+        )
     )
 
-    fun testColor() {
-        MyPreferenceManager.setString(
-            context,
-            context.getString(R.string.selected_color_theme),
-            context.getString(R.string.color_theme_WR),
-        )
-        notificationHelper.showNotification(DEFAULT_ICON_NUMBER, true)
-    }
 
     fun showStaticNotification() {
         notificationHelper.showStaticNotification()
     }
 
-    fun saveColorTheme(themeIndex: Int) {
-        val themeKey = context.getString(R.string.selected_color_theme)
-        when (themeIndex) {
-            0 -> {
-                MyPreferenceManager.setString(
-                    context,
-                    themeKey,
-                    context.getString(R.string.color_theme_AW)
-                )
-            }
-
-            1 -> {
-                MyPreferenceManager.setString(
-                    context,
-                    themeKey,
-                    context.getString(R.string.color_theme_WR)
-                )
-            }
-
-            2 -> {
-                MyPreferenceManager.setString(
-                    context,
-                    themeKey,
-                    context.getString(R.string.color_theme_WY)
-                )
-            }
-
-            3 -> {
-                MyPreferenceManager.setString(
-                    context,
-                    themeKey,
-                    context.getString(R.string.rainbow)
-                )
-            }
-
-            else -> {
-            }
-        }
-        notificationHelper.showNotification(DEFAULT_ICON_NUMBER, true)
-    }
-
     fun testAnimation() {
-        if (MyPreferenceManager.getString(
+        if (MyPreferenceManager.getInt(
                 context,
                 context.getString(R.string.selected_animation)
-            ) == "Circling"
+            ) == 1
         ) {
-            notificationHelper.showCirclingAnimation(DEFAULT_ICON_NUMBER, 8)
+            notificationHelper.showCirclingAnimation(DEFAULT_ICON_NUMBER)
         } else {
-            notificationHelper.showBlinkingAnimation(DEFAULT_ICON_NUMBER, 3)
+            notificationHelper.showBlinkingAnimation(DEFAULT_ICON_NUMBER)
         }
     }
 
@@ -154,10 +127,10 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
             "Blinking" -> 0
             else -> 1
         }
-        MyPreferenceManager.setString(
+        MyPreferenceManager.setInt(
             context,
             context.getString(R.string.selected_animation),
-            animation
+            selectedAnimation
         )
     }
 
@@ -172,37 +145,37 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
 
     fun saveMessageFrequency(selectedOption: String) {
         messageFrequency = getOptionIndex(selectedOption)
-        MyPreferenceManager.setString(
+        MyPreferenceManager.setInt(
             context,
             context.getString(R.string.toast_setting),
-            selectedOption
+            messageFrequency
         )
     }
 
     fun saveAnimationFrequency(selectedOption: String) {
         animationFrequency = getOptionIndex(selectedOption)
-        MyPreferenceManager.setString(
+        MyPreferenceManager.setInt(
             context,
             context.getString(R.string.animation_setting),
-            selectedOption
+            animationFrequency
         )
     }
 
     fun saveSoundFrequency(selectedOption: String) {
         soundFrequency = getOptionIndex(selectedOption)
-        MyPreferenceManager.setString(
+        MyPreferenceManager.setInt(
             context,
             context.getString(R.string.sound_setting),
-            selectedOption
+            soundFrequency
         )
     }
 
     fun saveVibrationFrequency(selectedOption: String) {
         vibrationFrequency = getOptionIndex(selectedOption)
-        MyPreferenceManager.setString(
+        MyPreferenceManager.setInt(
             context,
             context.getString(R.string.vibration_setting),
-            selectedOption
+            vibrationFrequency
         )
     }
 
@@ -259,16 +232,19 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-
     private fun getOptionIndex(selectedOption: String): Int {
+
         return when (selectedOption) {
-            options[0] -> 0
-            options[1] -> 1
-            options[2] -> 2
+            options[0] -> 1
+            options[1] -> 2
+            options[2] -> 0
             else -> 0
         }
     }
+
 }
+
+
 
 class SharedViewModelFactory(private val application: Application) :
     ViewModelProvider.Factory {

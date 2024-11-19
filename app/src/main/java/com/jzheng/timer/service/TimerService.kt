@@ -18,42 +18,40 @@ class TimerService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private var startTime: Long = 0
     private val screenStateReceiver = ScreenStateReceiver()
+    private val updatePeriod = 1000L * UPDATE_INTERVAL
 
     private val runnable = object : Runnable {
         override fun run() {
             val context = this@TimerService
-            val updatePeriod = 1000L * UPDATE_INTERVAL
             val currentTime = System.currentTimeMillis()
             val minutesPassed = ((currentTime - startTime) / updatePeriod).toInt()
+            val thresholdInMinutes = MyPreferenceManager.getInt(
+                context,
+                context.getString(R.string.threshold_in_minute),
+                99
+            )
 
             notificationHelper.showNotification(minutesPassed, true)
-            if (
-                (MyPreferenceManager.getBoolean(
-                    context, context.getString(R.string.is_animation_enabled)
-                ) && (minutesPassed % MyPreferenceManager.getInt(
+            when (
+                MyPreferenceManager.getInt(
                     context,
-                    context.getString(R.string.animation_interval), 1
-                )) == 0)
+                    context.getString(R.string.animation_setting),
+                    0
+                )
             ) {
-                when (MyPreferenceManager.getString(
-                    context, context.getString(R.string.selected_animation), "Circling"
-                )) {
-                    "Blinking" -> notificationHelper.showBlinkingAnimation(
-                        minutesPassed, MyPreferenceManager.getInt(
-                            context, context.getString(R.string.blinking_times), 3
-                        )
-                    )
-
-                    "Circling" -> notificationHelper.showCirclingAnimation(
-                        minutesPassed, MyPreferenceManager.getInt(
-                            context, context.getString(R.string.circling_phases), 8
-                        )
-                    )
-
-                    else -> {
+                1 -> {
+                    if (minutesPassed == thresholdInMinutes) {
+                        notificationHelper.showAnimation(minutesPassed)
                     }
                 }
+                2 -> {
+                    if (minutesPassed >= thresholdInMinutes) {
+                        notificationHelper.showAnimation(minutesPassed)
+                    }
+                }
+                0 -> {}
             }
+
             if (MyPreferenceManager.getBoolean(
                     context, context.getString(R.string.is_message_enabled)
                 ) && minutesPassed == MyPreferenceManager.getInt(
@@ -66,20 +64,20 @@ class TimerService : Service() {
         }
     }
 
-    private val runnableLock = object : Runnable {
-        override fun run() {
-            val context = this@TimerService
-            val updatePeriod = 1000L * MyPreferenceManager.getInt(
-                context,
-                context.getString(R.string.update_interval),
-                60
-            )
-            val currentTime = System.currentTimeMillis()
-            val minutesPassed = ((currentTime - startTime) / updatePeriod).toInt()
-            notificationHelper.showNotification(minutesPassed)
-            handler.postDelayed(this, updatePeriod) // Update every minute
-        }
-    }
+//    private val runnableLock = object : Runnable {
+//        override fun run() {
+//            val context = this@TimerService
+//            val updatePeriod = 1000L * MyPreferenceManager.getInt(
+//                context,
+//                context.getString(R.string.update_interval),
+//                60
+//            )
+//            val currentTime = System.currentTimeMillis()
+//            val minutesPassed = ((currentTime - startTime) / updatePeriod).toInt()
+//            notificationHelper.showNotification(minutesPassed)
+//            handler.postDelayed(this, updatePeriod) // Update every minute
+//        }
+//    }
 
     override fun onCreate() {
         super.onCreate()
@@ -101,7 +99,7 @@ class TimerService : Service() {
     private fun updateNotification(isScreenOn: Boolean) {
         // Your notification update logic here
         if (isScreenOn) {
-            handler.removeCallbacks(runnableLock)
+//            handler.removeCallbacks(runnableLock)
             if (MyPreferenceManager.getBoolean(this, getString(R.string.is_timer_enabled))) {
                 startTime = System.currentTimeMillis()
                 handler.post(runnable)
@@ -110,12 +108,7 @@ class TimerService : Service() {
             }
         } else {
             handler.removeCallbacks(runnable)
-            if (MyPreferenceManager.getBoolean(this, getString(R.string.is_lock_timer_enabled))) {
-                startTime = System.currentTimeMillis()
-                handler.post(runnableLock)
-            } else {
-                notificationHelper.showStaticNotification()
-            }
+            notificationHelper.showStaticNotification()
         }
     }
 

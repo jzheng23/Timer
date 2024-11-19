@@ -329,12 +329,7 @@ fun HomeScreen(
                                         text = "Debug (only visible to testers)",
                                         style = MaterialTheme.typography.titleMedium,
                                     )
-                                    Button(
-                                        onClick = { navController.navigate("tester") },
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        Text(text = "Debug")
-                                    }
+
                                     Button(
                                         onClick = {
                                             dayCountPlusPlus(context)
