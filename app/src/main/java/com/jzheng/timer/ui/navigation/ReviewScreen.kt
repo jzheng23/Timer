@@ -85,36 +85,6 @@ fun ReviewScreen(
                                     },
                                 )
                             }
-//                        ReviewCard(
-//                            title = "Color change",
-//                            onAuthClick = { navController.navigate("color_change") }
-//                        ) {
-//                            SwitchCard(
-//                                desc = "Enable/disable the color change",
-//                                isChecked = isColorEnabled > 0,
-//                                onCheckedChange = {
-//                                    if (it) {
-//                                        saveColorTheme(1)
-//                                    } else {
-//                                       saveColorTheme(0)
-//                                    }
-//                                    isColorEnabled = it.compareTo(false)
-//                                }
-//                            )
-//                            SwitchCard(
-//                                desc = "Use yellow instead of red (for color-blind)",
-//                                isChecked = isYellowEnabled > 0,
-//                                onCheckedChange = {
-//                                    if (it) {
-//                                        saveColorTheme(2)
-//                                    } else {
-//                                        saveColorTheme(1)
-//                                    }
-//                                    isYellowEnabled = it.compareTo(false)
-//                                },
-//                                isEnabled = isColorEnabled > 0
-//                            )
-//                        }
                             ReviewCard(
                                 title = "Toast message",
                                 onAuthClick = { navController.navigate("message") }
