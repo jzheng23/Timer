@@ -58,7 +58,6 @@ import com.jzheng.timer.receiver.LocalScreenTracker
 import com.jzheng.timer.ui.ButtonCard
 import com.jzheng.timer.ui.InputCard
 import com.jzheng.timer.ui.RadioButtonGroup
-import com.jzheng.timer.ui.SwitchCard
 import com.jzheng.timer.ui.theme.TimerTheme
 
 @Composable

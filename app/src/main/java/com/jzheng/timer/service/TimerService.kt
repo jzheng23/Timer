@@ -25,163 +25,40 @@ class TimerService : Service() {
             val context = this@TimerService
             val currentTime = System.currentTimeMillis()
             val minutesPassed = ((currentTime - startTime) / updatePeriod).toInt()
-            val thresholdInMinutes = MyPreferenceManager.getInt(
-                context,
-                context.getString(R.string.threshold_in_minute),
-                99
-            )
-            val soundEnabled = MyPreferenceManager.getInt(
-                context,
-                context.getString(R.string.sound_setting),2
-            )
-            val vibrationEnabled = MyPreferenceManager.getInt(
-                context,
-                context.getString(R.string.vibration_setting),2
-            )
+            val threshold = MyPreferenceManager.getInt(context, getString(R.string.threshold_in_minute), 99)
+            val soundSetting = MyPreferenceManager.getInt(context, getString(R.string.sound_setting), 2)
+            val vibrationSetting = MyPreferenceManager.getInt(context, getString(R.string.vibration_setting), 2)
 
-            val combinationOfSoundAndVibration = soundEnabled * 10 + vibrationEnabled
-
-//            notificationHelper.showNotification(minutesPassed)
-
-            when(
-                combinationOfSoundAndVibration
-            ) {
-                0 -> { //00
-                    if (minutesPassed == thresholdInMinutes) {
-                        notificationHelper.showNotification(minutesPassed,
-                            soundEnabled = true,
-                            vibrationEnabled = true
-                        )
-                    }
-                }
-                1 ->{ //01
-                    if (minutesPassed == thresholdInMinutes) {
-                        notificationHelper.showNotification(minutesPassed,
-                            soundEnabled = true,
-                            vibrationEnabled = true
-                        )
-                    }
-                    if (minutesPassed > thresholdInMinutes) {
-                        notificationHelper.showNotification(minutesPassed,
-                            soundEnabled = false,
-                            vibrationEnabled = true
-                        )
-                    }
-                }
-                2 -> { //02
-                    if (minutesPassed == thresholdInMinutes) {
-                        notificationHelper.showNotification(minutesPassed,
-                            soundEnabled = true,
-                            vibrationEnabled = false
-                        )
-                    }
-                }
-                10 -> {
-                    if (minutesPassed == thresholdInMinutes) {
-                        notificationHelper.showNotification(minutesPassed,
-                            soundEnabled = true,
-                            vibrationEnabled = true
-                        )
-                    }
-                    if (minutesPassed > thresholdInMinutes) {
-                        notificationHelper.showNotification(minutesPassed,
-                            soundEnabled = true,
-                            vibrationEnabled = false
-                        )
-                    }
-                }
-                11 -> {
-                    if (minutesPassed >= thresholdInMinutes) {
-                        notificationHelper.showNotification(
-                            minutesPassed,
-                            soundEnabled = true,
-                            vibrationEnabled = true
-                        )
-                    }
-                }
-                12 -> {
-                    if (minutesPassed >= thresholdInMinutes) {
-                        notificationHelper.showNotification(
-                            minutesPassed,
-                            soundEnabled = true,
-                            vibrationEnabled = false
-                        )
-                    }
-                }
-                20 -> {
-                    if (minutesPassed == thresholdInMinutes) {
-                        notificationHelper.showNotification(
-                            minutesPassed,
-                            soundEnabled = false,
-                            vibrationEnabled = true
-                        )
-                    }
-                }
-                21 -> {
-                    if (minutesPassed >= thresholdInMinutes) {
-                        notificationHelper.showNotification(
-                            minutesPassed,
-                            soundEnabled = false,
-                            vibrationEnabled = true
-                        )
-                    }
-                }
-                22 -> {
-                    if (minutesPassed >= thresholdInMinutes) {
-                        notificationHelper.showNotification(
-                            minutesPassed,
-                            soundEnabled = false,
-                            vibrationEnabled = true
-                        )
-                    }
-                }
-                else -> notificationHelper.showNotification(minutesPassed)
+            // Show notification based on settings and threshold
+            when {
+                minutesPassed < threshold ->
+                    notificationHelper.showNotification(minutesPassed)
+                minutesPassed == threshold ->
+                    notificationHelper.showNotification(
+                        minutesPassed,
+                        soundEnabled = soundSetting != 2,
+                        vibrationEnabled = vibrationSetting != 2
+                    )
+                else ->
+                    notificationHelper.showNotification(
+                        minutesPassed,
+                        soundEnabled = soundSetting == 1,
+                        vibrationEnabled = vibrationSetting == 1
+                    )
             }
 
-            when (
-                MyPreferenceManager.getInt(
-                    context,
-                    context.getString(R.string.animation_setting),
-                    2
-                )
-            ) {
-                0 -> {
-                    if (minutesPassed == thresholdInMinutes) {
-                        notificationHelper.showAnimation(minutesPassed)
-                    }
-                }
-                1 -> {
-                    if (minutesPassed >= thresholdInMinutes) {
-                        notificationHelper.showAnimation(minutesPassed)
-                    }
-                }
-                2 -> {}
+            when (MyPreferenceManager.getInt(context, getString(R.string.animation_setting), 2)) {
+                0 -> if (minutesPassed == threshold) notificationHelper.showAnimation(minutesPassed)
+                1 -> if (minutesPassed >= threshold) notificationHelper.showAnimation(minutesPassed)
+            }
+            when (MyPreferenceManager.getInt(context, getString(R.string.toast_setting), 2)) {
+                0 -> if (minutesPassed == threshold) showMessage(context, minutesPassed)
+                1 -> if (minutesPassed >= threshold) showMessage(context, minutesPassed)
             }
 
-            when(
-                MyPreferenceManager.getInt(
-                    context,
-                    context.getString(R.string.toast_setting),
-                    2
-                )
-            ){
-                0 -> {
-                    if (minutesPassed == thresholdInMinutes) {
-                        showMessage(context, minutesPassed)
-                    }
-                }
-                1 -> {
-                    if (minutesPassed >= thresholdInMinutes) {
-                        showMessage(context, minutesPassed)
-                    }
-                }
-                2 -> {}
-            }
-
-            handler.postDelayed(this, updatePeriod) // Update every minute
+            handler.postDelayed(this, updatePeriod)
         }
     }
-
 
     override fun onCreate() {
         super.onCreate()
