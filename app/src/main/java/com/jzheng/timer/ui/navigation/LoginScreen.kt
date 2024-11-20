@@ -93,7 +93,7 @@ fun LoginScreen(
                     } else {
                         ArrowCard(
                             title = "Login",
-                            desc = "Please login with the assigned user ID",
+                            desc = "Please login with the assigned participant ID. If you cannot find your ID, please contact jzheng23@umd.edu.",
                             onAuthClick = {
                                 showDialog = true
                             }

@@ -4,7 +4,6 @@ import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
-import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import android.os.CombinedVibration
@@ -59,7 +58,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         MyPreferenceManager.getInt(
             context,
             context.getString(R.string.toast_setting),
-            1
+            0
         )
     )
     var animationFrequency by createState(
@@ -67,7 +66,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         MyPreferenceManager.getInt(
             context,
             context.getString(R.string.animation_setting),
-            1
+            0
         )
     )
     var soundFrequency by createState(
@@ -75,7 +74,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         MyPreferenceManager.getInt(
             context,
             context.getString(R.string.sound_setting),
-            1
+            0
         )
     )
     var vibrationFrequency by createState(
@@ -83,7 +82,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         MyPreferenceManager.getInt(
             context,
             context.getString(R.string.vibration_setting),
-            1
+            0
         )
     )
 
@@ -184,9 +183,14 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun testSound() {
-        val notificationSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-        val ringtone = RingtoneManager.getRingtone(context, notificationSound)
-        ringtone.play()
+//        val notificationSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+//        val ringtone = RingtoneManager.getRingtone(context, notificationSound)
+//        ringtone.play()
+        notificationHelper.showNotification(
+            0,
+            soundEnabled = true,
+            vibrationEnabled = false
+        )
     }
 
     @Suppress("DEPRECATION")
@@ -235,15 +239,14 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     private fun getOptionIndex(selectedOption: String): Int {
 
         return when (selectedOption) {
-            options[0] -> 1
-            options[1] -> 2
-            options[2] -> 0
+            options[0] -> 0
+            options[1] -> 1
+            options[2] -> 2
             else -> 0
         }
     }
 
 }
-
 
 
 class SharedViewModelFactory(private val application: Application) :

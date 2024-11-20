@@ -30,54 +30,158 @@ class TimerService : Service() {
                 context.getString(R.string.threshold_in_minute),
                 99
             )
+            val soundEnabled = MyPreferenceManager.getInt(
+                context,
+                context.getString(R.string.sound_setting),2
+            )
+            val vibrationEnabled = MyPreferenceManager.getInt(
+                context,
+                context.getString(R.string.vibration_setting),2
+            )
 
-            notificationHelper.showNotification(minutesPassed, true)
+            val combinationOfSoundAndVibration = soundEnabled * 10 + vibrationEnabled
+
+//            notificationHelper.showNotification(minutesPassed)
+
+            when(
+                combinationOfSoundAndVibration
+            ) {
+                0 -> { //00
+                    if (minutesPassed == thresholdInMinutes) {
+                        notificationHelper.showNotification(minutesPassed,
+                            soundEnabled = true,
+                            vibrationEnabled = true
+                        )
+                    }
+                }
+                1 ->{ //01
+                    if (minutesPassed == thresholdInMinutes) {
+                        notificationHelper.showNotification(minutesPassed,
+                            soundEnabled = true,
+                            vibrationEnabled = true
+                        )
+                    }
+                    if (minutesPassed > thresholdInMinutes) {
+                        notificationHelper.showNotification(minutesPassed,
+                            soundEnabled = false,
+                            vibrationEnabled = true
+                        )
+                    }
+                }
+                2 -> { //02
+                    if (minutesPassed == thresholdInMinutes) {
+                        notificationHelper.showNotification(minutesPassed,
+                            soundEnabled = true,
+                            vibrationEnabled = false
+                        )
+                    }
+                }
+                10 -> {
+                    if (minutesPassed == thresholdInMinutes) {
+                        notificationHelper.showNotification(minutesPassed,
+                            soundEnabled = true,
+                            vibrationEnabled = true
+                        )
+                    }
+                    if (minutesPassed > thresholdInMinutes) {
+                        notificationHelper.showNotification(minutesPassed,
+                            soundEnabled = true,
+                            vibrationEnabled = false
+                        )
+                    }
+                }
+                11 -> {
+                    if (minutesPassed >= thresholdInMinutes) {
+                        notificationHelper.showNotification(
+                            minutesPassed,
+                            soundEnabled = true,
+                            vibrationEnabled = true
+                        )
+                    }
+                }
+                12 -> {
+                    if (minutesPassed >= thresholdInMinutes) {
+                        notificationHelper.showNotification(
+                            minutesPassed,
+                            soundEnabled = true,
+                            vibrationEnabled = false
+                        )
+                    }
+                }
+                20 -> {
+                    if (minutesPassed == thresholdInMinutes) {
+                        notificationHelper.showNotification(
+                            minutesPassed,
+                            soundEnabled = false,
+                            vibrationEnabled = true
+                        )
+                    }
+                }
+                21 -> {
+                    if (minutesPassed >= thresholdInMinutes) {
+                        notificationHelper.showNotification(
+                            minutesPassed,
+                            soundEnabled = false,
+                            vibrationEnabled = true
+                        )
+                    }
+                }
+                22 -> {
+                    if (minutesPassed >= thresholdInMinutes) {
+                        notificationHelper.showNotification(
+                            minutesPassed,
+                            soundEnabled = false,
+                            vibrationEnabled = true
+                        )
+                    }
+                }
+                else -> notificationHelper.showNotification(minutesPassed)
+            }
+
             when (
                 MyPreferenceManager.getInt(
                     context,
                     context.getString(R.string.animation_setting),
-                    0
+                    2
                 )
             ) {
-                1 -> {
+                0 -> {
                     if (minutesPassed == thresholdInMinutes) {
                         notificationHelper.showAnimation(minutesPassed)
                     }
                 }
-                2 -> {
+                1 -> {
                     if (minutesPassed >= thresholdInMinutes) {
                         notificationHelper.showAnimation(minutesPassed)
                     }
                 }
-                0 -> {}
+                2 -> {}
             }
 
-            if (MyPreferenceManager.getBoolean(
-                    context, context.getString(R.string.is_message_enabled)
-                ) && minutesPassed == MyPreferenceManager.getInt(
-                    context, context.getString(R.string.minute_of_message), 30
+            when(
+                MyPreferenceManager.getInt(
+                    context,
+                    context.getString(R.string.toast_setting),
+                    2
                 )
-            ) {
-                showMessage(context)
+            ){
+                0 -> {
+                    if (minutesPassed == thresholdInMinutes) {
+                        showMessage(context, minutesPassed)
+                    }
+                }
+                1 -> {
+                    if (minutesPassed >= thresholdInMinutes) {
+                        showMessage(context, minutesPassed)
+                    }
+                }
+                2 -> {}
             }
+
             handler.postDelayed(this, updatePeriod) // Update every minute
         }
     }
 
-//    private val runnableLock = object : Runnable {
-//        override fun run() {
-//            val context = this@TimerService
-//            val updatePeriod = 1000L * MyPreferenceManager.getInt(
-//                context,
-//                context.getString(R.string.update_interval),
-//                60
-//            )
-//            val currentTime = System.currentTimeMillis()
-//            val minutesPassed = ((currentTime - startTime) / updatePeriod).toInt()
-//            notificationHelper.showNotification(minutesPassed)
-//            handler.postDelayed(this, updatePeriod) // Update every minute
-//        }
-//    }
 
     override fun onCreate() {
         super.onCreate()

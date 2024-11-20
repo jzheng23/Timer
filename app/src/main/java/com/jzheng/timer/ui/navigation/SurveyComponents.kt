@@ -350,12 +350,12 @@ fun SurveyPageScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(defaultPadding * 2))
+                Spacer(modifier = Modifier.height(defaultPadding))
 
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 16.dp),
+                        .padding(vertical = defaultPadding),
                     horizontalArrangement = Arrangement.spacedBy(defaultPadding * 2)
                 ) {
                     if (showPreviousButton) {

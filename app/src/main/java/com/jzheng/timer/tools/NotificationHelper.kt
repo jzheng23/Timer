@@ -9,15 +9,17 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathMeasure
 import android.graphics.RectF
-import android.graphics.Shader
 import android.graphics.Typeface
+import android.media.RingtoneManager
+import android.os.Build
+import android.os.CombinedVibration
 import android.os.Handler
 import android.os.Looper
+import android.os.VibrationEffect
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.ui.graphics.Color
@@ -39,8 +41,7 @@ class NotificationHelper(private val context: Context) {
     }
 
     private val pendingIntent: PendingIntent = PendingIntent.getActivity(
-        context, 0, intent,
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
 
     init {
@@ -49,86 +50,82 @@ class NotificationHelper(private val context: Context) {
 
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
-            channelId,
-            "Timer",
-            NotificationManager.IMPORTANCE_DEFAULT
+            channelId, "Timer", NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
             setShowBadge(false)
-            setSound(null, null)
-            enableVibration(false)
-            enableLights(false)
+//            setSound(null, null)
+//            enableVibration(true)
+//            enableLights(false)
         }
         notificationManager.createNotificationChannel(channel)
     }
 
     fun createForegroundNotification(): Notification {
-        return NotificationCompat.Builder(context, channelId)
-            .setContentTitle("Timer Service")
-            .setContentText("Running in the foreground")
-            .setSmallIcon(createIcon(0))
-            .setOngoing(true)
-            .setSilent(true)
-            .setColor(Color.White.toArgb())
-            .setContentIntent(pendingIntent)
-            .build()
+        return NotificationCompat.Builder(context, channelId).setContentTitle("Timer Service")
+            .setContentText("Running in the foreground").setSmallIcon(createIcon(0))
+            .setOngoing(true).setSilent(true).setColor(Color.White.toArgb())
+            .setContentIntent(pendingIntent).build()
     }
 
-    fun showNotification(minutes: Int = 0, colorMode: Boolean = false) {
+    fun showNotification(
+        minutes: Int = 0,
+        soundEnabled: Boolean = false,
+        vibrationEnabled: Boolean = false
+    ) {
         if (!MyPermissionManager.checkNotificationPermission(context)) {
             MyPermissionManager.requestNotificationPermission(context)
         } else {
-            val colorTheme = MyPreferenceManager.getString(
-                context,
-                context.getString(R.string.selected_color_theme),
-                context.getString(R.string.color_theme_AW)
-            )
+            val icon = createIcon(iconInt = minutes)
 
-            Log.d("colorTheme", "colorTheme: $colorTheme")
-
-            val icon = if (colorTheme == context.getString(R.string.rainbow)) {
-                createRainbowIcon()
-            } else {
-                createIcon(
-                    iconInt = minutes,
-                    colorMode = colorMode
-                )
-            }
-
-            val notification = NotificationCompat.Builder(context, channelId)
-                .setSmallIcon(
-                    icon
-                )
+            val builder = NotificationCompat.Builder(context, channelId)
+                .setSmallIcon(icon)
                 .setContentTitle("Timer")
                 .setContentText("$minutes minutes since unlocked.")
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setOngoing(true)
-                .setSilent(true)
                 .setColor(Color.White.toArgb())
                 .setContentIntent(pendingIntent)
-                .build()
 
-            notificationManager.notify(1, notification)
+            if (soundEnabled) {
+                builder.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
+            } else {
+                builder.setSilent(true)
+            }
+
+            if (vibrationEnabled) {
+                testVibration()
+            }
+
+            notificationManager.notify(1, builder.build())
         }
+    }
 
-
+    @Suppress("DEPRECATION")
+    private fun testVibration() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val vibratorManager =
+                context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as android.os.VibratorManager
+            val effect = VibrationEffect.createWaveform(longArrayOf(0, 100, 200, 300), -1)
+            val combinedVibration = CombinedVibration.createParallel(effect)
+            vibratorManager.vibrate(combinedVibration)
+        } else {
+            val vibrator =
+                context.getSystemService(Context.VIBRATOR_SERVICE) as android.os.Vibrator
+            vibrator.vibrate(longArrayOf(0, 100, 200, 300), -1)
+        }
     }
 
     fun showStaticNotification() {
-        val notification = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(R.drawable.timer)
-            .setContentTitle("Timer")
-            .setContentText("Timer service running in the background")
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setOngoing(true)
-            .setSilent(true)
-            .setColor(Color.White.toArgb())
-            .setContentIntent(pendingIntent)
-            .build()
+        val notification =
+            NotificationCompat.Builder(context, channelId).setSmallIcon(R.drawable.timer)
+                .setContentTitle("Timer").setContentText("Timer service running in the background")
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT).setOngoing(true).setSilent(true)
+                .setColor(Color.White.toArgb()).setContentIntent(pendingIntent).build()
 
         notificationManager.notify(1, notification)
     }
 
-    fun showAnimation(minutesPassed: Int){
+    fun showAnimation(minutesPassed: Int) {
         when (MyPreferenceManager.getInt(
             context, context.getString(R.string.selected_animation), 0
         )) {
@@ -186,27 +183,18 @@ class NotificationHelper(private val context: Context) {
     }
 
     private fun showNotificationMini(
-        minutes: Int,
-        animationStage: Int,
-        phases: Int
+        minutes: Int, animationStage: Int, phases: Int
     ) {
 
 
-        val notification = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(
-                createIcon(
-                    iconInt = minutes,
-                    animationStage = animationStage,
-                    totalAnimationStages = phases,
-                    colorMode = true
-                )
+        val notification = NotificationCompat.Builder(context, channelId).setSmallIcon(
+            createIcon(
+                iconInt = minutes,
+                animationStage = animationStage,
+                totalAnimationStages = phases
             )
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setOngoing(true)
-            .setSilent(true)
-            .setColor(Color.White.toArgb())
-            .setContentIntent(pendingIntent)
-            .build()
+        ).setPriority(NotificationCompat.PRIORITY_DEFAULT).setOngoing(true).setSilent(true)
+            .setColor(Color.White.toArgb()).setContentIntent(pendingIntent).build()
         notificationManager.notify(1, notification)
     }
 
@@ -216,42 +204,13 @@ class NotificationHelper(private val context: Context) {
     }
 
     private fun createIcon(
-        iconInt: Int,
-        animationStage: Int = 8,
-        totalAnimationStages: Int = 8,
-        colorMode: Boolean = false
+        iconInt: Int, animationStage: Int = 8, totalAnimationStages: Int = 8
     ): IconCompat {
-        val colorTheme = MyPreferenceManager.getString(
-            context,
-            context.getString(R.string.selected_color_theme),
-            context.getString(R.string.color_theme_AW)
-        )
+
         val numberIcon = iconInt.coerceAtMost(99)
         val backgroundColor = Color.Transparent
-        var textColor = Color.White
-        if (colorMode) {
-            textColor = when (colorTheme) {
-                context.getString(R.string.color_theme_WR) -> {
-                    calculateColor(numberIcon, Color.White, Color.Red)
-                }
+        val textColor = Color.White
 
-                context.getString(R.string.color_theme_TW) -> {
-                    calculateColor(numberIcon, Color.Transparent, Color.White)
-                }
-
-                context.getString(R.string.color_theme_TR) -> {
-                    calculateColor(numberIcon, Color.Transparent, Color.Red)
-                }
-
-                context.getString(R.string.color_theme_WY) -> {
-                    calculateColor(numberIcon, Color.White, Color(0xFFFFA500))
-                }
-
-                else -> {
-                    Color.White
-                }
-            }
-        }
 
         val size = 192 // Set the size of the icon (in pixels)
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
@@ -276,27 +235,21 @@ class NotificationHelper(private val context: Context) {
 
         canvas.drawCircle(circleX, circleY, radius, backgroundPaint)
 
-//        if (animationStage > 0) {
-//            val rect = RectF(circleX - radius, circleY - radius, circleX + radius, circleY + radius)
-//            val startAngle = -90f
-//            val sweepAngle = (animationStage.toFloat() / totalAnimationStages) * 360f
-//            canvas.drawArc(rect, startAngle, sweepAngle, false, circlePaint)
-//        }
 
         val path = Path()
         val rect = RectF(size * 0.05f, size * 0.05f, size * 0.95f, size * 0.95f)
-        val cornerRadius = size * MyPreferenceManager
-            .getInt(context, context.getString(R.string.icon_corner_radius), 60) / 200f
+        val cornerRadius = size * MyPreferenceManager.getInt(
+            context,
+            context.getString(R.string.icon_corner_radius),
+            60
+        ) / 200f
 //        path.addRoundRect(rect, cornerRadius, cornerRadius, Path.Direction.CW)
 
         path.moveTo(rect.centerX(), rect.top)
 // Add the right half of the top edge and the right-top corner
         path.arcTo(
             RectF(
-                rect.right - cornerRadius * 2,
-                rect.top,
-                rect.right,
-                rect.top + cornerRadius * 2
+                rect.right - cornerRadius * 2, rect.top, rect.right, rect.top + cornerRadius * 2
             ), 270f, 90f
         )
 // Add the right edge and bottom-right corner
@@ -311,19 +264,13 @@ class NotificationHelper(private val context: Context) {
 // Add the bottom edge and bottom-left corner
         path.arcTo(
             RectF(
-                rect.left,
-                rect.bottom - cornerRadius * 2,
-                rect.left + cornerRadius * 2,
-                rect.bottom
+                rect.left, rect.bottom - cornerRadius * 2, rect.left + cornerRadius * 2, rect.bottom
             ), 90f, 90f
         )
 // Add the left edge and top-left corner
         path.arcTo(
             RectF(
-                rect.left,
-                rect.top,
-                rect.left + cornerRadius * 2,
-                rect.top + cornerRadius * 2
+                rect.left, rect.top, rect.left + cornerRadius * 2, rect.top + cornerRadius * 2
             ), 180f, 90f
         )
 // Close the path by adding the left half of the top edge
@@ -344,8 +291,7 @@ class NotificationHelper(private val context: Context) {
             color = textColor.toArgb()
             textSize = if (numberIcon < 10) size * 0.75f else size * 0.65f
             textAlign = Paint.Align.CENTER
-            typeface =
-                Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD) // Make the text bold
+            typeface = Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD) // Make the text bold
         }
         val textX = size / 2f
         val textY = (size / 2f) - ((textPaint.descent() + textPaint.ascent()) / 2f)
@@ -355,26 +301,12 @@ class NotificationHelper(private val context: Context) {
         return IconCompat.createWithBitmap(bitmap)
     }
 
-    private fun calculateColor(
-        number: Int,
-        startColor: Color,
-        endColor: Color = Color.Red,
-    ): Color {
-        val thresholdInMinute =
-            MyPreferenceManager.getInt(context, context.getString(R.string.threshold_in_minute), 5)
-        val iconColor = if (number < thresholdInMinute) startColor else endColor
-        Log.d("iconColor", "iconColor: $iconColor")
-        return iconColor
-    }
-
     fun showSurveyNotification() {
-        val notification = NotificationCompat.Builder(context, channelId)
-            .setContentTitle("Survey Available")
-            .setContentText("Please complete the survey. The procedure will stay paused until you complete the survey.")
-            .setSmallIcon(R.drawable.chat)
-            .setAutoCancel(true)
-            .setContentIntent(pendingIntent)
-            .build()
+        val notification =
+            NotificationCompat.Builder(context, channelId).setContentTitle("Survey Available")
+                .setContentText("Please complete the survey. The procedure will stay paused until you complete the survey.")
+                .setSmallIcon(R.drawable.chat).setAutoCancel(true).setContentIntent(pendingIntent)
+                .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)).build()
 
         notificationManager.notify(2, notification) // Using ID 2 for survey notification
         Log.d("NotificationHelper", "Survey notification shown")
@@ -394,52 +326,7 @@ fun isSystemInDarkTheme(context: Context): Boolean {
 
 fun showMessage(context: Context, minutes: Int = 30) {
     Toast.makeText(
-        context,
-        "Hey, you've used your phone for $minutes minutes!",
-        Toast.LENGTH_LONG
+        context, "Hey, you've used your phone for $minutes minutes!", Toast.LENGTH_LONG
     ).show()
 }
 
-
-fun createRainbowIcon(): IconCompat {
-    val size = 192
-    val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-    val canvas = Canvas(bitmap)
-
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    paint.style = Paint.Style.STROKE
-    paint.strokeWidth = size * 0.05f
-
-    // Create rainbow gradient
-    val colors = intArrayOf(
-        Color.Red.toArgb(),
-        Color(0xFFFF7F00).toArgb(), // Orange
-        Color.Yellow.toArgb(),
-        Color.Green.toArgb(),
-        Color(0xFFA6C0FF).toArgb(),
-        Color(0xFFC0A6FF).toArgb()  // Violet
-    )
-    val positions = floatArrayOf(0f, 0.2f, 0.4f, 0.6f, 0.8f, 1f)
-    val gradient = LinearGradient(
-        0f, 0f, size.toFloat(), size.toFloat(),
-        colors, positions, Shader.TileMode.CLAMP
-    )
-    paint.shader = gradient
-
-    // Draw rounded rectangle
-    val rect = RectF(size * 0.05f, size * 0.05f, size * 0.95f, size * 0.95f)
-    val cornerRadius = size * 0.3f
-    canvas.drawRoundRect(rect, cornerRadius, cornerRadius, paint)
-
-    // Draw text
-    paint.style = Paint.Style.FILL
-    paint.textSize = size * 0.65f
-    paint.textAlign = Paint.Align.CENTER
-    paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-
-    val textX = size / 2f
-    val textY = size / 2f - (paint.descent() + paint.ascent()) / 2
-    canvas.drawText("99", textX, textY, paint)
-
-    return IconCompat.createWithBitmap(bitmap)
-}
