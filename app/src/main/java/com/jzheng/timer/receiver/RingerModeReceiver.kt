@@ -9,7 +9,7 @@ import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.MutableData
 import com.google.firebase.database.Transaction
-import com.jzheng.timer.data.Constants.HOST
+import com.jzheng.timer.data.HostManager
 import com.jzheng.timer.tools.MyPreferenceManager
 
 class RingerModeReceiver : BroadcastReceiver() {
@@ -23,7 +23,8 @@ class RingerModeReceiver : BroadcastReceiver() {
         if (uidValid) {
             RingerEventTracker.saveRingerModeToFirebase(
                 intent.getIntExtra(AudioManager.EXTRA_RINGER_MODE, -1),
-                userId
+                userId,
+                context
             )
         }
     }
@@ -34,8 +35,10 @@ object RingerEventTracker {
     private val ringerEventsRef = database.getReference("ringer_mode_events")
     private val eventCounterRef = database.getReference("ringer_event_counters")
 
-    fun saveRingerModeToFirebase(mode: Int, userId: String) {
-        val userCounterRef = eventCounterRef.child(userId)
+    fun saveRingerModeToFirebase(mode: Int, userId: String, context: Context) {
+
+        val host = HostManager.getHost(context)
+        val userCounterRef = eventCounterRef.child(userId).child(host)
 
         userCounterRef.runTransaction(object : Transaction.Handler {
             override fun doTransaction(currentData: MutableData): Transaction.Result {
@@ -53,7 +56,7 @@ object RingerEventTracker {
                         "mode" to mode
                     )
 
-                    ringerEventsRef.child(userId).child(HOST).child(count.toString()).setValue(ringerEvent)
+                    ringerEventsRef.child(userId).child(host).child(count.toString()).setValue(ringerEvent)
                 }
             }
         })

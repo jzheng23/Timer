@@ -48,7 +48,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         settingName: String,
         initialValue: Int
     ) = if (uidValid) {
-        ObservedMutableIntState(userId, settingName, initialValue)
+        ObservedMutableIntState(userId, settingName, initialValue, context)
     } else {
         RegularMutableIntState(initialValue)
     }
@@ -268,7 +268,8 @@ interface IntStateDelegate {
 class ObservedMutableIntState(
     private val userId: String,
     private val settingName: String,
-    initialValue: Int
+    initialValue: Int,
+    private val context: Context
 ) : IntStateDelegate {
     private val state = mutableIntStateOf(initialValue)
 
@@ -279,7 +280,7 @@ class ObservedMutableIntState(
     override operator fun setValue(thisRef: Any?, property: KProperty<*>, value: Int) {
         if (state.intValue != value) {
             state.intValue = value
-            SettingsChangeLogger.logSettingChange(userId, settingName, value)
+            SettingsChangeLogger.logSettingChange(userId, settingName, value, context)
 
         }
     }
