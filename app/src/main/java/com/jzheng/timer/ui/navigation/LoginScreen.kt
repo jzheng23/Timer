@@ -39,6 +39,7 @@ import com.jzheng.timer.data.HostManager
 import com.jzheng.timer.service.TimerService
 import com.jzheng.timer.tools.DailyWorker
 import com.jzheng.timer.tools.MyPermissionManager
+import com.jzheng.timer.tools.UserStateTracker
 import com.jzheng.timer.ui.ArrowCard
 import com.jzheng.timer.ui.usePollState
 import java.util.TimeZone
@@ -173,6 +174,7 @@ fun saveUserId(
         .apply()
     if (userIdIsValidate) {
         DeviceInfoTracker.saveTimezoneToFirebase(userId, context)
+        UserStateTracker.initializeState(userId, context)
         DailyWorker.schedule(context)
     }
 }

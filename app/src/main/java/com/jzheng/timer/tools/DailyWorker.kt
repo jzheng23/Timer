@@ -9,6 +9,7 @@ import androidx.work.WorkerParameters
 import com.jzheng.timer.R
 import com.jzheng.timer.data.Constants.DAYS_IN_WEEK
 import com.jzheng.timer.data.Constants.HOURS_IN_DAY
+import com.jzheng.timer.data.HostManager
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
@@ -49,11 +50,16 @@ class DailyWorker(
 }
 
 fun dayCountPlusPlus(context: Context) {
-    when (val currentCount = MyPreferenceManager.getInt(context,
-        context.getString(R.string.day_count), 1)) {
-        1 -> if (MyPreferenceManager.getBoolean(context, context.getString(R.string.survey1_completed), false)) {
-            MyPreferenceManager.setInt(context, context.getString(R.string.day_count), 2)
-        }
+    val currentCount = MyPreferenceManager.getInt(context, context.getString(R.string.day_count), 1)
+    val newDayCount = when (currentCount) {
+        1 -> if (MyPreferenceManager.getBoolean(
+                context,
+                context.getString(R.string.survey1_completed),
+                false
+            )
+        ) {
+            2
+        } else currentCount
 
         DAYS_IN_WEEK + 1 -> if (MyPreferenceManager.getBoolean(
                 context,
@@ -61,8 +67,8 @@ fun dayCountPlusPlus(context: Context) {
                 false
             )
         ) {
-            MyPreferenceManager.setInt(context, context.getString(R.string.day_count), currentCount + 1)
-        }
+            currentCount + 1
+        } else currentCount
 
         DAYS_IN_WEEK * 2 + 1 -> if (MyPreferenceManager.getBoolean(
                 context,
@@ -70,13 +76,29 @@ fun dayCountPlusPlus(context: Context) {
                 false
             )
         ) {
-            MyPreferenceManager.setInt(context, context.getString(R.string.day_count), currentCount + 1)
-        }
+            currentCount + 1
+        } else currentCount
 
-        else -> MyPreferenceManager.setInt(
-            context,
+        else -> minOf(currentCount + 1, DAYS_IN_WEEK * 3 + 1)
+    }
+
+    MyPreferenceManager.setInt(context, context.getString(R.string.day_count), newDayCount)
+
+
+    val userId = MyPreferenceManager.getString(context, "UID", "")
+    val uidValid = MyPreferenceManager.getBoolean(context, "UID_valid", false)
+    val host = HostManager.getHost(context)
+
+    if (uidValid) {
+        UserStateTracker.saveValue(
+            userId,
+            host,
             context.getString(R.string.day_count),
-            minOf(currentCount + 1, DAYS_IN_WEEK * 3 + 1)
+            newDayCount
         )
     }
+    // Example usage
+
 }
+
+

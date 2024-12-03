@@ -87,7 +87,7 @@ object SurveyTemplates {
 
     val endingMessages = mapOf(
         1 to "Thank you for completing Survey 1!",
-        2 to "Thank you for completing Survey 2! In the next week, you will see the a number in the Timer's notification icon. That number is current session duration in minute, ranging from 0 to 99.",
+        2 to "Thank you for completing Survey 2! In the next week, you will see the a number in the Timer's notification icon. That number is the current session duration in minute, ranging from 0 to 99.",
         3 to "Thank you for completing Survey 3! Please return to the home page and complete the tutorial.",
         4 to "Congratulations! You have completed all surveys."
     )

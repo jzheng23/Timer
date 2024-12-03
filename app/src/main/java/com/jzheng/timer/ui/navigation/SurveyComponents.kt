@@ -63,6 +63,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.jzheng.timer.R
 import com.jzheng.timer.data.Constants.defaultPadding
+import com.jzheng.timer.data.HostManager
 import com.jzheng.timer.data.Survey
 import com.jzheng.timer.data.SurveyPage
 import com.jzheng.timer.data.SurveyQuestion
@@ -70,6 +71,7 @@ import com.jzheng.timer.data.SurveyTemplates.endingMessages
 import com.jzheng.timer.tools.MyPreferenceManager
 import com.jzheng.timer.tools.NotificationHelper
 import com.jzheng.timer.tools.SurveyWorker
+import com.jzheng.timer.tools.UserStateTracker
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -489,7 +491,13 @@ private fun exFun1(
 ) {
     // Specific actions for survey 1
     MyPreferenceManager.setBoolean(context, context.getString(R.string.survey1_completed), true)
-    SurveyWorker.scheduleNotification(context,)
+    UserStateTracker.saveValue(
+        MyPreferenceManager.getString(context, "UID", ""),
+        HostManager.getHost(context),
+        context.getString(R.string.survey1_completed),
+        true
+    )
+    SurveyWorker.scheduleNotification(context)
 }
 
 private fun exFun2(
@@ -498,6 +506,11 @@ private fun exFun2(
 ) {
     // Specific actions for survey 2
     MyPreferenceManager.setBoolean(context, context.getString(R.string.survey2_completed), true)
+    UserStateTracker.saveValue(
+        MyPreferenceManager.getString(context, "UID", ""),
+        HostManager.getHost(context),
+        context.getString(R.string.survey2_completed),
+        true)
     MyPreferenceManager.setBoolean(context, context.getString(R.string.is_timer_enabled), true)
     notificationHelper.showNotification()
     SurveyWorker.scheduleNotification(context)
@@ -506,6 +519,11 @@ private fun exFun2(
 private fun exFun3(context: Context) {
     // Specific actions for survey 3
     MyPreferenceManager.setBoolean(context, context.getString(R.string.survey3_completed), true)
+    UserStateTracker.saveValue(
+        MyPreferenceManager.getString(context, "UID", ""),
+        HostManager.getHost(context),
+        context.getString(R.string.survey3_completed),
+        true)
 }
 
 private fun exFun4(
@@ -513,5 +531,10 @@ private fun exFun4(
 ) {
     // Specific actions for survey 4
     MyPreferenceManager.setBoolean(context, context.getString(R.string.survey4_completed), true)
+    UserStateTracker.saveValue(
+        MyPreferenceManager.getString(context, "UID", ""),
+        HostManager.getHost(context),
+        context.getString(R.string.survey4_completed),
+        true)
     SurveyWorker.cancelScheduledNotification(context)
 }
