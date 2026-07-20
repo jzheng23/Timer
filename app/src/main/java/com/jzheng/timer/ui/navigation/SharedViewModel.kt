@@ -38,6 +38,7 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         "Never/disabled"
     )
 
+    var isColorTested by mutableStateOf(false)
     var isAnimationTested by mutableStateOf(false)
     var isMessageTested by mutableStateOf(false)
     var isSoundTested by mutableStateOf(false)
@@ -53,6 +54,16 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
     } else {
         RegularMutableIntState(initialValue)
     }
+
+    var isColorEnabled by createState(
+        "isColorEnabled",
+        MyPreferenceManager.getInt(context, "isColorEnabled", 0)
+    )
+
+    var isYellowEnabled by createState(
+        "isYellowEnabled",
+        MyPreferenceManager.getInt(context, "isYellowEnabled", 0)
+    )
 
     var messageFrequency by createState(
         "messageFrequency",
@@ -108,6 +119,24 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
 
     fun showStaticNotification() {
         notificationHelper.showStaticNotification()
+    }
+
+    fun testColor() {
+        notificationHelper.showNotification(minutes = DEFAULT_ICON_NUMBER, colorMode = true)
+    }
+
+    fun saveColorTheme(themeIndex: Int) {
+        val theme = when (themeIndex) {
+            0 -> context.getString(R.string.color_theme_AW)
+            1 -> context.getString(R.string.color_theme_WR)
+            2 -> context.getString(R.string.color_theme_WY)
+            else -> context.getString(R.string.color_theme_AW)
+        }
+        MyPreferenceManager.setString(
+            context,
+            context.getString(R.string.selected_color_theme),
+            theme
+        )
     }
 
     fun testAnimation() {

@@ -82,6 +82,12 @@ fun Navigation() {
                 navController
             )
         }
+        fadeComposable("color") {
+            ColorChangePage(
+                viewModel = sharedViewModel,
+                navController = navController
+            )
+        }
         fadeComposable("message") {
             MessagePage(
                 viewModel = sharedViewModel,

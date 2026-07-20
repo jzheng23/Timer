@@ -49,6 +49,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.graphics.applyCanvas
+import androidx.core.graphics.createBitmap
+import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.jzheng.timer.R
@@ -185,28 +188,28 @@ fun IntroPage(
 
 fun createIcon(): Bitmap {
     val size = 192
-    val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-    val canvas = Canvas(bitmap)
+    val bitmap = createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    bitmap.applyCanvas {
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        paint.color = Color.White.toArgb()
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = size * 0.05f
 
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    paint.color = Color.White.toArgb()
-    paint.style = Paint.Style.STROKE
-    paint.strokeWidth = size * 0.05f
+        // Draw rounded rectangle
+        val rect = RectF(size * 0.05f, size * 0.05f, size * 0.95f, size * 0.95f)
+        val cornerRadius = size * 0.3f
+        drawRoundRect(rect, cornerRadius, cornerRadius, paint)
 
-    // Draw rounded rectangle
-    val rect = RectF(size * 0.05f, size * 0.05f, size * 0.95f, size * 0.95f)
-    val cornerRadius = size * 0.3f
-    canvas.drawRoundRect(rect, cornerRadius, cornerRadius, paint)
+        // Draw text
+        paint.style = Paint.Style.FILL
+        paint.textSize = size * 0.65f
+        paint.textAlign = Paint.Align.CENTER
+        paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
 
-    // Draw text
-    paint.style = Paint.Style.FILL
-    paint.textSize = size * 0.65f
-    paint.textAlign = Paint.Align.CENTER
-    paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-
-    val textX = size / 2f
-    val textY = size / 2f - (paint.descent() + paint.ascent()) / 2
-    canvas.drawText(DEFAULT_ICON_NUMBER.toString(), textX, textY, paint)
+        val textX = size / 2f
+        val textY = size / 2f - (paint.descent() + paint.ascent()) / 2
+        drawText(DEFAULT_ICON_NUMBER.toString(), textX, textY, paint)
+    }
 
     return bitmap
 }
@@ -354,7 +357,7 @@ fun ContentScreen(
         description = "You have set the threshold to ${viewModel.thresholdInMinute} minutes. When the session duration surpasses ${viewModel.thresholdInMinute} minutes, you will see the following signals.",
         isNextEnabled = true,
         onPreviousClick = { navController.navigate("threshold_4") },
-        onNextClick = { navController.navigate("message") },
+        onNextClick = { navController.navigate("color") },
         navController = navController,
         sharedViewModel = viewModel(),
         content = {
@@ -364,10 +367,10 @@ fun ContentScreen(
                 horizontalAlignment = Alignment.Start
             ) {
                 Spacer(modifier = Modifier.height(4.dp))
-//                ArtIconWithText(
-//                    painter = painterResource(id = R.drawable.art),
-//                    text = "Color change"
-//                )
+                ArtIconWithText(
+                    painter = painterResource(id = R.drawable.art),
+                    text = "Color change"
+                )
                 ArtIconWithText(
                     painter = painterResource(id = R.drawable.chat),
                     text = "Toast message"
@@ -422,7 +425,7 @@ fun ColorChangePage(
                     viewModel.saveColorTheme(0)
                     viewModel.isYellowEnabled = 0
                 }
-                viewModel.isColorEnabled = it.compareTo(false)
+                viewModel.isColorEnabled = if (it) 1 else 0
             }
         )
         SwitchCard(
@@ -434,7 +437,7 @@ fun ColorChangePage(
                 } else {
                     viewModel.saveColorTheme(1)
                 }
-                viewModel.isYellowEnabled = it.compareTo(false)
+                viewModel.isYellowEnabled = if (it) 1 else 0
             },
             isEnabled = viewModel.isColorEnabled > 0
         )
@@ -465,7 +468,7 @@ fun MessagePage(
         description = stringResource(R.string.toast_message_test),
         isNextEnabled = viewModel.isMessageTested,
 
-        onPreviousClick = { navController.navigate("content") },
+        onPreviousClick = { navController.navigate("color") },
         onNextClick = { navController.navigate("animation") },
         sharedViewModel = viewModel,
         navController = navController
@@ -611,9 +614,9 @@ fun openMode(
 ) {
     val url = context.getString(R.string.url_ringer_mode)
     try {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+        val intent = Intent(Intent.ACTION_VIEW, url.toUri())
         context.startActivity(intent)
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         // Handle the exception when no Activity can handle the Intent
     }
 }
@@ -694,20 +697,6 @@ fun TableContent(
 ) {
     val context = LocalContext.current
     val tableData = LocalScreenTracker.getTableData(context)
-    // Sample data for the table
-//    val tableData = listOf(
-//        Pair("99", "0.5%"),
-//        Pair("64", "1%"),
-//        Pair("23", "5%"),
-//        Pair("13", "10%"),
-//        Pair("8", "15%"),
-//        Pair("5", "20%"),
-//        Pair("4", "25%"),
-//        Pair("3", "30%"),
-//        Pair("2", "40%"),
-//        Pair("1", "50%")
-//    )
-
     // Column to display table rows
     Column(
         modifier = Modifier

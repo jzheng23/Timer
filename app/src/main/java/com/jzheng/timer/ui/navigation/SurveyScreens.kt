@@ -3,81 +3,40 @@ package com.jzheng.timer.ui.navigation
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import com.google.firebase.database.FirebaseDatabase
-import com.jzheng.timer.data.Constants.HOST
 import com.jzheng.timer.data.Survey
-import com.jzheng.timer.data.SurveyResponse
 import com.jzheng.timer.data.SurveyTemplates.survey1
 import com.jzheng.timer.data.SurveyTemplates.survey2
 import com.jzheng.timer.data.SurveyTemplates.survey3
 import com.jzheng.timer.data.SurveyTemplates.survey4
-import com.jzheng.timer.tools.MyPreferenceManager
 import com.jzheng.timer.ui.theme.TimerTheme
 
-
-// Example usage in your app:
 @Composable
 fun SurveyContainer(
     survey: Survey,
-    navController: NavHostController
+    navController: NavHostController,
+    viewModel: SurveyViewModel = viewModel()
 ) {
-    var currentPage by remember { mutableIntStateOf(0) }
-    val responses = remember {
-        mutableStateMapOf<Int, List<String?>>() // Store responses per page
-    }
     val context = LocalContext.current
-    val userId = MyPreferenceManager.getString(context, "UID", "")
-    val uidValid = MyPreferenceManager.getBoolean(context, "UID_valid", false)
 
     MultiPageSurvey(
         survey = survey,
-        responses = responses,
-        currentPageIndex = currentPage,
+        responses = viewModel.responses,
+        currentPageIndex = viewModel.currentPage,
         surveyId = survey.id,
         onPageComplete = { newPageIndex, pageResponses ->
-            // Store responses for current page
-            responses[currentPage] = pageResponses
-            // Update current page
-            currentPage = newPageIndex
+            viewModel.onPageComplete(newPageIndex, pageResponses)
         },
-        onSurveyComplete = { allResponses ->
-            // Get all responses in order
-            if (uidValid) {
-                val responsesToFirebase = allResponses.flatten()
-                    .mapIndexed { questionId, answer ->
-                        val pageIndex = questionId / survey.pages[0].questions.size
-                        questionId.toString() to if (survey.pages[pageIndex].isOpenEnded) {
-                            answer as java.io.Serializable  // String is Serializable
-                        } else {
-                            survey.pages[0].options.indexOf(answer)  // Int is Serializable
-                        }
-                    }.toMap()
-
-                val surveyResponse = SurveyResponse(
-                    timestamp = System.currentTimeMillis(),
-                    responses = responsesToFirebase
-                )
-
-                FirebaseDatabase.getInstance().reference
-                    .child("responses")
-                    .child(userId).child(HOST)
-                    .child(survey.id.toString())
-                    .setValue(surveyResponse)
+        onSurveyComplete = {
+            viewModel.submitSurvey(survey, context) {
+                navController.navigate("home")
             }
-
-            navController.navigate("home")
         },
     )
 }
-
 
 @Composable
 fun SurveyScreen1(
@@ -142,6 +101,3 @@ fun SurveyScreen4(
         }
     }
 }
-
-
-
