@@ -45,6 +45,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
@@ -55,6 +56,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
@@ -76,17 +79,18 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun ExpandableSurveyQuestion(
+    modifier: Modifier = Modifier,
     question: SurveyQuestion,
-    questionIndex: Int,  // Add these parameters
-    questions: SnapshotStateList<SurveyQuestion>,  // Add these parameters
+    questionIndex: Int,
+    questions: SnapshotStateList<SurveyQuestion>,
     onExpandToggle: () -> Unit,
     onOptionSelected: (String) -> Unit,
-    onTextInput: (String) -> Unit = {}, // Add this
+    onTextInput: (String) -> Unit = {},
     showDivider: Boolean
 ) {
     val focusManager = LocalFocusManager.current
 
-    Column(modifier = Modifier.padding(vertical = defaultPadding / 2)) {
+    Column(modifier = modifier.padding(vertical = defaultPadding / 2)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -161,9 +165,6 @@ fun ExpandableSurveyQuestion(
             }
         }
 
-        // Show selected option when collapsed
-
-
         AnimatedVisibility(
             visible = question.isExpanded,
             enter = fadeIn() + expandVertically(),
@@ -210,14 +211,13 @@ fun SurveyPageScreen(
     surveyPage: SurveyPage,
     totalAnsweredQuestions: Int,
     totalQuestions: Int,
-    onPreviousClick: (List<String?>) -> Unit = {}, // Modify to accept current answers
+    onPreviousClick: (List<String?>) -> Unit = {},
     onNextClick: (List<String?>) -> Unit = {},
     onComplete: (List<String?>) -> Unit = {},
     showPreviousButton: Boolean = true,
     onQuestionAnswered: () -> Unit = {},
     savedAnswers: List<String?> = emptyList(),
-    surveyId: Int // Add this parameter
-
+    surveyId: Int
 ) {
     if (surveyPage.questions.isEmpty()) {
         EndingPageScreen(
@@ -230,15 +230,17 @@ fun SurveyPageScreen(
         val scrollState = rememberScrollState()
         val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
+        // Track positions for auto-scroll
+        var viewportHeight by remember { mutableIntStateOf(0) }
+        val questionPositions = remember { mutableMapOf<Int, Float>() }
+
         val questions = remember(surveyPage.questions, savedAnswers) {
             mutableStateListOf(
                 *surveyPage.questions.mapIndexed { index, text ->
-                    // If this is a new page (no saved answers), expand first question
-                    // If returning to a page with some answers, expand first unanswered question
                     val firstUnansweredIndex = if (savedAnswers.isEmpty()) {
-                        0 // New page - expand first question
+                        0
                     } else {
-                        savedAnswers.indexOfFirst { it == null } // Returning to page - expand first unanswered
+                        savedAnswers.indexOfFirst { it == null }
                     }
 
                     SurveyQuestion(
@@ -246,10 +248,23 @@ fun SurveyPageScreen(
                         options = surveyPage.options,
                         isExpanded = index == firstUnansweredIndex,
                         selectedOption = savedAnswers.getOrNull(index),
-                        isOpenEnded = surveyPage.isOpenEnded  // Add this line
+                        isOpenEnded = surveyPage.isOpenEnded
                     )
                 }.toTypedArray()
             )
+        }
+
+        // Auto-scroll when a question is expanded
+        val expandedIndex = questions.indexOfFirst { it.isExpanded }
+        LaunchedEffect(expandedIndex) {
+            if (expandedIndex != -1) {
+                delay(100) // Wait for expansion animation to start/layout to update
+                val questionTop = questionPositions[expandedIndex] ?: 0f
+                if (viewportHeight > 0) {
+                    val targetOffset = (questionTop - viewportHeight / 4f).coerceAtLeast(0f)
+                    scrollState.animateScrollTo(targetOffset.toInt())
+                }
+            }
         }
 
         val isNextEnabled by remember(questions) {
@@ -257,9 +272,8 @@ fun SurveyPageScreen(
         }
         val progressPercent = ((totalAnsweredQuestions.toFloat() / totalQuestions) * 100).toInt()
 
-
         Scaffold(
-            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection), // Add this line
+            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
             containerColor = MaterialTheme.colorScheme.surface,
             topBar = {
                 TopAppBar(
@@ -286,7 +300,7 @@ fun SurveyPageScreen(
                             )
                         }
                     },
-                    scrollBehavior = scrollBehavior, // Add this line
+                    scrollBehavior = scrollBehavior,
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.surface
                     )
@@ -298,7 +312,10 @@ fun SurveyPageScreen(
                     .fillMaxSize()
                     .verticalScroll(scrollState)
                     .padding(paddingValues)
-                    .padding(horizontal = defaultPadding * 2),
+                    .padding(horizontal = defaultPadding * 2)
+                    .onGloballyPositioned { layoutCoordinates ->
+                        viewportHeight = layoutCoordinates.size.height
+                    },
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 Column(
@@ -313,9 +330,12 @@ fun SurveyPageScreen(
 
                     questions.forEachIndexed { index, question ->
                         ExpandableSurveyQuestion(
+                            modifier = Modifier.onGloballyPositioned { coordinates ->
+                                questionPositions[index] = coordinates.positionInParent().y
+                            },
                             question = question,
-                            questionIndex = index,  // Add these
-                            questions = questions,  // Add these
+                            questionIndex = index,
+                            questions = questions,
                             onExpandToggle = {
                                 questions[index] = question.copy(isExpanded = !question.isExpanded)
                             },
@@ -323,7 +343,7 @@ fun SurveyPageScreen(
                                 val isFirstAnswer = questions[index].selectedOption == null
                                 questions[index] = question.copy(selectedOption = option)
                                 if (isFirstAnswer) {
-                                    onQuestionAnswered() // Only call when answering for the first time
+                                    onQuestionAnswered()
                                 }
                                 coroutineScope.launch {
                                     delay(300)
@@ -338,10 +358,9 @@ fun SurveyPageScreen(
                             onTextInput = { text ->
                                 questions[index] = question.copy(
                                     textInput = text,
-                                    selectedOption = text  // Set the full text as selectedOption
+                                    selectedOption = text
                                 )
                                 if (text.isNotEmpty() && question.selectedOption == null) {
-//                                    questions[index] = questions[index].copy(selectedOption = text)
                                     onQuestionAnswered()
                                 }
                             },
@@ -386,7 +405,6 @@ fun SurveyPageScreen(
     }
 }
 
-// Composable to handle multi-page surveys
 @Composable
 fun MultiPageSurvey(
     survey: Survey,
@@ -407,7 +425,6 @@ fun MultiPageSurvey(
     AnimatedContent(
         targetState = currentPageIndex,
         transitionSpec = {
-            // You can adjust the animation duration by changing the milliseconds
             fadeIn(animationSpec = tween(300)) togetherWith
                     fadeOut(animationSpec = tween(300))
         },
@@ -444,7 +461,7 @@ fun MultiPageSurvey(
 fun EndingPageScreen(
     message: String = "GG",
     onComplete: () -> Unit = {},
-    surveyId: Int = 0 // Add surveyId parameter
+    surveyId: Int = 0
 ) {
     val context = LocalContext.current
     val notificationHelper = NotificationHelper(context)
@@ -466,7 +483,7 @@ fun EndingPageScreen(
                 when (surveyId) {
                     1 -> exFun1(context)
                     2 -> exFun2(notificationHelper, context)
-                    3 -> exFun3(context) // notification should be scheduled after the tutorial
+                    3 -> exFun3(context)
                     4 -> exFun4(context)
                 }
                 onComplete()
@@ -483,11 +500,9 @@ fun EndingPagePreview() {
     EndingPageScreen()
 }
 
-// Add functions for different survey endings
 private fun exFun1(
     context: Context
 ) {
-    // Specific actions for survey 1
     MyPreferenceManager.setBoolean(context, context.getString(R.string.survey1_completed), true)
     SurveyWorker.scheduleNotification(context,)
 }
@@ -496,7 +511,6 @@ private fun exFun2(
     notificationHelper: NotificationHelper,
     context: Context
 ) {
-    // Specific actions for survey 2
     MyPreferenceManager.setBoolean(context, context.getString(R.string.survey2_completed), true)
     MyPreferenceManager.setBoolean(context, context.getString(R.string.is_timer_enabled), true)
     notificationHelper.showNotification()
@@ -504,14 +518,12 @@ private fun exFun2(
 }
 
 private fun exFun3(context: Context) {
-    // Specific actions for survey 3
     MyPreferenceManager.setBoolean(context, context.getString(R.string.survey3_completed), true)
 }
 
 private fun exFun4(
     context: Context
 ) {
-    // Specific actions for survey 4
     MyPreferenceManager.setBoolean(context, context.getString(R.string.survey4_completed), true)
     SurveyWorker.cancelScheduledNotification(context)
 }
