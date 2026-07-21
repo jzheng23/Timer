@@ -12,6 +12,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -48,6 +49,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -55,10 +57,13 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -77,9 +82,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 // Configuration constants for easier testing and adjustment
-private const val PAGE_TRANSITION_DURATION = 100
-private const val NEXT_QUESTION_AUTO_ADVANCE_DELAY = 100L
+private const val PAGE_TRANSITION_DURATION = 300
+private const val NEXT_QUESTION_AUTO_ADVANCE_DELAY = 300L
 private const val SCROLL_AFTER_EXPAND_DELAY = 100L
+private const val QUESTION_EXPAND_DURATION = 300
 
 @Composable
 fun ExpandableSurveyQuestion(
@@ -171,8 +177,8 @@ fun ExpandableSurveyQuestion(
 
         AnimatedVisibility(
             visible = question.isExpanded,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically()
+            enter = fadeIn(animationSpec = tween(QUESTION_EXPAND_DURATION)) + expandVertically(animationSpec = tween(QUESTION_EXPAND_DURATION)),
+            exit = fadeOut(animationSpec = tween(QUESTION_EXPAND_DURATION)) + shrinkVertically(animationSpec = tween(QUESTION_EXPAND_DURATION))
         ) {
             Column {
                 question.options.forEach { option ->
@@ -265,8 +271,9 @@ fun SurveyPageScreen(
                 delay(SCROLL_AFTER_EXPAND_DELAY) // Wait for expansion animation to start/layout to update
                 val questionTop = questionPositions[expandedIndex] ?: 0f
                 if (viewportHeight > 0) {
-                    val targetOffset = (questionTop - viewportHeight / 4f).coerceAtLeast(0f)
-                    scrollState.animateScrollTo(targetOffset.toInt())
+                    // Center the top of the question vertically
+                    val targetOffset = (questionTop - viewportHeight / 2f).toInt()
+                    scrollState.animateScrollTo(targetOffset)
                 }
             }
         }
@@ -311,98 +318,116 @@ fun SurveyPageScreen(
                 )
             }
         ) { paddingValues ->
-            Column(
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(scrollState)
                     .padding(paddingValues)
-                    .padding(horizontal = defaultPadding * 2)
                     .onGloballyPositioned { layoutCoordinates ->
                         viewportHeight = layoutCoordinates.size.height
-                    },
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = surveyPage.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(bottom = defaultPadding)
-                    )
-
-                    questions.forEachIndexed { index, question ->
-                        ExpandableSurveyQuestion(
-                            modifier = Modifier.onGloballyPositioned { coordinates ->
-                                questionPositions[index] = coordinates.positionInParent().y
-                            },
-                            question = question,
-                            questionIndex = index,
-                            questions = questions,
-                            onExpandToggle = {
-                                questions[index] = question.copy(isExpanded = !question.isExpanded)
-                            },
-                            onOptionSelected = { option ->
-                                val isFirstAnswer = questions[index].selectedOption == null
-                                questions[index] = question.copy(selectedOption = option)
-                                if (isFirstAnswer) {
-                                    onQuestionAnswered()
-                                }
-                                coroutineScope.launch {
-                                    delay(NEXT_QUESTION_AUTO_ADVANCE_DELAY)
-                                    questions[index] = questions[index].copy(isExpanded = false)
-
-                                    if (index < questions.size - 1 && questions[index + 1].selectedOption == null) {
-                                        questions[index + 1] =
-                                            questions[index + 1].copy(isExpanded = true)
-                                    }
-                                }
-                            },
-                            onTextInput = { text ->
-                                questions[index] = question.copy(
-                                    textInput = text,
-                                    selectedOption = text
-                                )
-                                if (text.isNotEmpty() && question.selectedOption == null) {
-                                    onQuestionAnswered()
-                                }
-                            },
-                            showDivider = index < questions.size - 1
-                        )
                     }
-                }
+            ) {
+                val density = LocalDensity.current
+                val spacerHeight = with(density) { (viewportHeight / 2).toDp() }
+                var scrollableContentCoordinates: LayoutCoordinates? by remember { mutableStateOf(null) }
 
-                Spacer(modifier = Modifier.height(defaultPadding * 2))
-
-                Row(
+                Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(defaultPadding * 2)
+                        .fillMaxSize()
+                        .verticalScroll(scrollState)
+                        .padding(horizontal = defaultPadding * 2)
+                        .onGloballyPositioned { scrollableContentCoordinates = it },
+                    verticalArrangement = Arrangement.Top
                 ) {
-                    if (showPreviousButton) {
+                    // Top Spacer to allow first question to be centered
+                    Spacer(modifier = Modifier.height(spacerHeight))
+
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = surveyPage.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(bottom = defaultPadding)
+                        )
+
+                        questions.forEachIndexed { index, question ->
+                            ExpandableSurveyQuestion(
+                                modifier = Modifier.onGloballyPositioned { coordinates ->
+                                    scrollableContentCoordinates?.let { ancestor ->
+                                        questionPositions[index] = ancestor.localPositionOf(coordinates, Offset.Zero).y
+                                    }
+                                },
+                                question = question,
+                                questionIndex = index,
+                                questions = questions,
+                                onExpandToggle = {
+                                    questions[index] = question.copy(isExpanded = !question.isExpanded)
+                                },
+                                onOptionSelected = { option ->
+                                    val isFirstAnswer = questions[index].selectedOption == null
+                                    questions[index] = question.copy(selectedOption = option)
+                                    if (isFirstAnswer) {
+                                        onQuestionAnswered()
+                                    }
+                                    coroutineScope.launch {
+                                        delay(NEXT_QUESTION_AUTO_ADVANCE_DELAY)
+                                        questions[index] = questions[index].copy(isExpanded = false)
+
+                                        if (index < questions.size - 1 && questions[index + 1].selectedOption == null) {
+                                            questions[index + 1] =
+                                                questions[index + 1].copy(isExpanded = true)
+                                        }
+                                    }
+                                },
+                                onTextInput = { text ->
+                                    questions[index] = question.copy(
+                                        textInput = text,
+                                        selectedOption = text
+                                    )
+                                    if (text.isNotEmpty() && question.selectedOption == null) {
+                                        onQuestionAnswered()
+                                    }
+                                },
+                                showDivider = index < questions.size - 1
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(defaultPadding * 2))
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(defaultPadding * 2)
+                    ) {
+                        if (showPreviousButton) {
+                            Button(
+                                onClick = { onPreviousClick(questions.map { it.selectedOption }) },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Previous")
+                            }
+                        } else {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+
                         Button(
-                            onClick = { onPreviousClick(questions.map { it.selectedOption }) },
+                            onClick = {
+                                if (isNextEnabled) {
+                                    onNextClick(questions.map { it.selectedOption })
+                                }
+                            },
+                            enabled = isNextEnabled,
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("Previous")
+                            Text("Next")
                         }
-                    } else {
-                        Spacer(modifier = Modifier.weight(1f))
                     }
 
-                    Button(
-                        onClick = {
-                            if (isNextEnabled) {
-                                onNextClick(questions.map { it.selectedOption })
-                            }
-                        },
-                        enabled = isNextEnabled,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text("Next")
-                    }
+                    // Bottom Spacer to allow last question to be centered
+                    Spacer(modifier = Modifier.height(spacerHeight))
                 }
             }
         }
