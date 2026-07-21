@@ -76,6 +76,10 @@ import com.jzheng.timer.tools.SurveyWorker
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+// Configuration constants for easier testing and adjustment
+private const val PAGE_TRANSITION_DURATION = 100
+private const val NEXT_QUESTION_AUTO_ADVANCE_DELAY = 100L
+private const val SCROLL_AFTER_EXPAND_DELAY = 100L
 
 @Composable
 fun ExpandableSurveyQuestion(
@@ -258,7 +262,7 @@ fun SurveyPageScreen(
         val expandedIndex = questions.indexOfFirst { it.isExpanded }
         LaunchedEffect(expandedIndex) {
             if (expandedIndex != -1) {
-                delay(100) // Wait for expansion animation to start/layout to update
+                delay(SCROLL_AFTER_EXPAND_DELAY) // Wait for expansion animation to start/layout to update
                 val questionTop = questionPositions[expandedIndex] ?: 0f
                 if (viewportHeight > 0) {
                     val targetOffset = (questionTop - viewportHeight / 4f).coerceAtLeast(0f)
@@ -346,7 +350,7 @@ fun SurveyPageScreen(
                                     onQuestionAnswered()
                                 }
                                 coroutineScope.launch {
-                                    delay(300)
+                                    delay(NEXT_QUESTION_AUTO_ADVANCE_DELAY)
                                     questions[index] = questions[index].copy(isExpanded = false)
 
                                     if (index < questions.size - 1 && questions[index + 1].selectedOption == null) {
@@ -425,8 +429,8 @@ fun MultiPageSurvey(
     AnimatedContent(
         targetState = currentPageIndex,
         transitionSpec = {
-            fadeIn(animationSpec = tween(300)) togetherWith
-                    fadeOut(animationSpec = tween(300))
+            fadeIn(animationSpec = tween(PAGE_TRANSITION_DURATION)) togetherWith
+                    fadeOut(animationSpec = tween(PAGE_TRANSITION_DURATION))
         },
         label = "Page Transition"
     ) { targetPage ->
