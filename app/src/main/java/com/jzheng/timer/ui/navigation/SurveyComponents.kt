@@ -86,6 +86,8 @@ private const val NEXT_QUESTION_AUTO_ADVANCE_DELAY = 100L
 private const val SCROLL_AFTER_EXPAND_DELAY = 150L
 private const val QUESTION_EXPAND_DURATION = 100
 
+private const val CENTER_OFFSET_ADJUSTMENT = 150 // tune this value, in px
+
 @Composable
 fun ExpandableSurveyQuestion(
     modifier: Modifier = Modifier,
@@ -271,9 +273,8 @@ fun SurveyPageScreen(
             if (expandedIndex != -1) {
                 val questionTop = questionPositions[expandedIndex]
                 if (questionTop != null && viewportHeight > 0) {
-                    delay(SCROLL_AFTER_EXPAND_DELAY) // Wait for layout to settle
-                    val targetOffset = (questionTop - viewportHeight / 2f).toInt()
-                    // Allow negative offset in calculation, then coerce to scrollable range
+                    delay(SCROLL_AFTER_EXPAND_DELAY)
+                    val targetOffset = (questionTop - viewportHeight / 2f + CENTER_OFFSET_ADJUSTMENT).toInt()
                     val safeOffset = targetOffset.coerceAtLeast(0)
                     if (scrollState.value != safeOffset) {
                         scrollState.animateScrollTo(safeOffset)
@@ -313,6 +314,12 @@ fun SurveyPageScreen(
                                     .fillMaxWidth()
                                     .padding(vertical = defaultPadding)
                             )
+
+//                            Text(
+//                                text = surveyPage.title,
+//                                style = MaterialTheme.typography.bodySmall,
+//                                modifier = Modifier.fillMaxWidth()
+//                            )
                         }
                     },
                     scrollBehavior = scrollBehavior,
