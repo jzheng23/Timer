@@ -46,9 +46,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -61,7 +61,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -82,10 +81,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 // Configuration constants for easier testing and adjustment
-private const val PAGE_TRANSITION_DURATION = 300
-private const val NEXT_QUESTION_AUTO_ADVANCE_DELAY = 300L
-private const val SCROLL_AFTER_EXPAND_DELAY = 100L
-private const val QUESTION_EXPAND_DURATION = 300
+private const val PAGE_TRANSITION_DURATION = 100
+private const val NEXT_QUESTION_AUTO_ADVANCE_DELAY = 100L
+private const val SCROLL_AFTER_EXPAND_DELAY = 150L
+private const val QUESTION_EXPAND_DURATION = 100
 
 @Composable
 fun ExpandableSurveyQuestion(
@@ -96,7 +95,8 @@ fun ExpandableSurveyQuestion(
     onExpandToggle: () -> Unit,
     onOptionSelected: (String) -> Unit,
     onTextInput: (String) -> Unit = {},
-    showDivider: Boolean
+    showDivider: Boolean,
+    onHeaderPositioned: (LayoutCoordinates) -> Unit = {} // new
 ) {
     val focusManager = LocalFocusManager.current
 
@@ -104,6 +104,7 @@ fun ExpandableSurveyQuestion(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .onGloballyPositioned { onHeaderPositioned(it) } // moved here
                 .clickable(onClick = onExpandToggle)
                 .padding(vertical = defaultPadding / 2),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -242,7 +243,7 @@ fun SurveyPageScreen(
 
         // Track positions for auto-scroll
         var viewportHeight by remember { mutableIntStateOf(0) }
-        val questionPositions = remember { mutableMapOf<Int, Float>() }
+        val questionPositions = remember { mutableStateMapOf<Int, Float>() }
 
         val questions = remember(surveyPage.questions, savedAnswers) {
             mutableStateListOf(
@@ -264,16 +265,19 @@ fun SurveyPageScreen(
             )
         }
 
-        // Auto-scroll when a question is expanded
+        // Auto-scroll when a question is expanded or its position is finally captured
         val expandedIndex = questions.indexOfFirst { it.isExpanded }
-        LaunchedEffect(expandedIndex) {
+        LaunchedEffect(expandedIndex, questionPositions[expandedIndex], viewportHeight) {
             if (expandedIndex != -1) {
-                delay(SCROLL_AFTER_EXPAND_DELAY) // Wait for expansion animation to start/layout to update
-                val questionTop = questionPositions[expandedIndex] ?: 0f
-                if (viewportHeight > 0) {
-                    // Center the top of the question vertically
+                val questionTop = questionPositions[expandedIndex]
+                if (questionTop != null && viewportHeight > 0) {
+                    delay(SCROLL_AFTER_EXPAND_DELAY) // Wait for layout to settle
                     val targetOffset = (questionTop - viewportHeight / 2f).toInt()
-                    scrollState.animateScrollTo(targetOffset)
+                    // Allow negative offset in calculation, then coerce to scrollable range
+                    val safeOffset = targetOffset.coerceAtLeast(0)
+                    if (scrollState.value != safeOffset) {
+                        scrollState.animateScrollTo(safeOffset)
+                    }
                 }
             }
         }
@@ -327,7 +331,7 @@ fun SurveyPageScreen(
                     }
             ) {
                 val density = LocalDensity.current
-                val spacerHeight = with(density) { (viewportHeight / 2).toDp() }
+                val spacerHeight = with(density) { (viewportHeight / 1).toDp() }
                 var scrollableContentCoordinates: LayoutCoordinates? by remember { mutableStateOf(null) }
 
                 Column(
@@ -339,12 +343,13 @@ fun SurveyPageScreen(
                     verticalArrangement = Arrangement.Top
                 ) {
                     // Top Spacer to allow first question to be centered
-                    Spacer(modifier = Modifier.height(spacerHeight))
+                    Spacer(modifier = Modifier.height(spacerHeight ))
 
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
+                        // Instruction/Title stays at the top of the question list
                         Text(
                             text = surveyPage.title,
                             style = MaterialTheme.typography.titleMedium,
@@ -353,14 +358,19 @@ fun SurveyPageScreen(
 
                         questions.forEachIndexed { index, question ->
                             ExpandableSurveyQuestion(
-                                modifier = Modifier.onGloballyPositioned { coordinates ->
+//                                modifier = Modifier.onGloballyPositioned { coordinates ->
+//                                    scrollableContentCoordinates?.let { ancestor ->
+//                                        questionPositions[index] = ancestor.localPositionOf(coordinates, Offset.Zero).y
+//                                    }
+//                                },
+                                question = question,
+                                questionIndex = index,
+                                questions = questions,
+                                onHeaderPositioned = { coordinates ->
                                     scrollableContentCoordinates?.let { ancestor ->
                                         questionPositions[index] = ancestor.localPositionOf(coordinates, Offset.Zero).y
                                     }
                                 },
-                                question = question,
-                                questionIndex = index,
-                                questions = questions,
                                 onExpandToggle = {
                                     questions[index] = question.copy(isExpanded = !question.isExpanded)
                                 },
