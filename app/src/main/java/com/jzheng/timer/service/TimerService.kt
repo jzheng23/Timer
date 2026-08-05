@@ -44,11 +44,13 @@ class TimerService : Service() {
                         notificationHelper.showAnimation(minutesPassed)
                     }
                 }
+
                 2 -> {
                     if (minutesPassed >= thresholdInMinutes) {
                         notificationHelper.showAnimation(minutesPassed)
                     }
                 }
+
                 0 -> {}
             }
 

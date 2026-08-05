@@ -49,9 +49,16 @@ class DailyWorker(
 }
 
 fun dayCountPlusPlus(context: Context) {
-    when (val currentCount = MyPreferenceManager.getInt(context,
-        context.getString(R.string.day_count), 1)) {
-        1 -> if (MyPreferenceManager.getBoolean(context, context.getString(R.string.survey1_completed), false)) {
+    when (val currentCount = MyPreferenceManager.getInt(
+        context,
+        context.getString(R.string.day_count), 1
+    )) {
+        1 -> if (MyPreferenceManager.getBoolean(
+                context,
+                context.getString(R.string.survey1_completed),
+                false
+            )
+        ) {
             MyPreferenceManager.setInt(context, context.getString(R.string.day_count), 2)
         }
 
@@ -61,7 +68,11 @@ fun dayCountPlusPlus(context: Context) {
                 false
             )
         ) {
-            MyPreferenceManager.setInt(context, context.getString(R.string.day_count), currentCount + 1)
+            MyPreferenceManager.setInt(
+                context,
+                context.getString(R.string.day_count),
+                currentCount + 1
+            )
         }
 
         DAYS_IN_WEEK * 2 + 1 -> if (MyPreferenceManager.getBoolean(
@@ -70,7 +81,11 @@ fun dayCountPlusPlus(context: Context) {
                 false
             )
         ) {
-            MyPreferenceManager.setInt(context, context.getString(R.string.day_count), currentCount + 1)
+            MyPreferenceManager.setInt(
+                context,
+                context.getString(R.string.day_count),
+                currentCount + 1
+            )
         }
 
         else -> MyPreferenceManager.setInt(

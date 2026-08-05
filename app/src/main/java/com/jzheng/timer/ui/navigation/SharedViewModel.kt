@@ -274,7 +274,6 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
 }
 
 
-
 class SharedViewModelFactory(private val application: Application) :
     ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {

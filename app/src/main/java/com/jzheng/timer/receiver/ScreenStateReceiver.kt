@@ -89,7 +89,8 @@ object ScreenEventTracker {
                         "endTime" to currentTime
                     )
 
-                    screenEventsRef.child(userId).child(HOST).child(count.toString()).setValue(screenEvent)
+                    screenEventsRef.child(userId).child(HOST).child(count.toString())
+                        .setValue(screenEvent)
                     lastScreenOnTime = null
                 }
             })

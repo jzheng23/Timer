@@ -128,7 +128,7 @@ class NotificationHelper(private val context: Context) {
         notificationManager.notify(1, notification)
     }
 
-    fun showAnimation(minutesPassed: Int){
+    fun showAnimation(minutesPassed: Int) {
         when (MyPreferenceManager.getInt(
             context, context.getString(R.string.selected_animation), 0
         )) {

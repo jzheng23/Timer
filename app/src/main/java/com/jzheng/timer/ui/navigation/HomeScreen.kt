@@ -95,6 +95,13 @@ fun HomeScreen(
     val isSurvey3Completed by sharedPrefsViewModel.survey3Completed.observeAsState(false)
     val isSurvey4Completed by sharedPrefsViewModel.survey4Completed.observeAsState(false)
     val isTutorialCompleted by sharedPrefsViewModel.tutorialCompleted.observeAsState(false)
+    val survey1CompletedText = stringResource(R.string.survey1_completed)
+    val survey2CompletedText = stringResource(R.string.survey2_completed)
+    val survey3CompletedText = stringResource(R.string.survey3_completed)
+    val survey4CompletedText = stringResource(R.string.survey4_completed)
+    val tutorialCompletedText = stringResource(R.string.tutorial_completed)
+
+
     val dayCount by sharedPrefsViewModel.dayCount.observeAsState(1)
 
     val instructionText by remember {
@@ -343,27 +350,27 @@ fun HomeScreen(
                                             MyPreferenceManager.setInt(context, "day_count", 1)
                                             MyPreferenceManager.setBoolean(
                                                 context,
-                                                context.getString(R.string.survey1_completed),
+                                                survey1CompletedText,
                                                 false
                                             )
                                             MyPreferenceManager.setBoolean(
                                                 context,
-                                                context.getString(R.string.survey2_completed),
+                                                survey2CompletedText,
                                                 false
                                             )
                                             MyPreferenceManager.setBoolean(
                                                 context,
-                                                context.getString(R.string.survey3_completed),
+                                                survey3CompletedText,
                                                 false
                                             )
                                             MyPreferenceManager.setBoolean(
                                                 context,
-                                                context.getString(R.string.survey4_completed),
+                                                survey4CompletedText,
                                                 false
                                             )
                                             MyPreferenceManager.setBoolean(
                                                 context,
-                                                context.getString(R.string.tutorial_completed),
+                                                tutorialCompletedText,
                                                 false
                                             )
                                         },

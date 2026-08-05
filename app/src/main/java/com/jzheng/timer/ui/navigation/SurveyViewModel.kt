@@ -34,7 +34,7 @@ class SurveyViewModel : ViewModel() {
             for (pageIndex in survey.pages.indices) {
                 val page = survey.pages[pageIndex]
                 val pageAnswers = responses[pageIndex] ?: emptyList()
-                
+
                 for (answer in pageAnswers) {
                     val value = if (page.isOpenEnded) {
                         answer ?: ""

@@ -180,8 +180,12 @@ fun ExpandableSurveyQuestion(
 
         AnimatedVisibility(
             visible = question.isExpanded,
-            enter = fadeIn(animationSpec = tween(QUESTION_EXPAND_DURATION)) + expandVertically(animationSpec = tween(QUESTION_EXPAND_DURATION)),
-            exit = fadeOut(animationSpec = tween(QUESTION_EXPAND_DURATION)) + shrinkVertically(animationSpec = tween(QUESTION_EXPAND_DURATION))
+            enter = fadeIn(animationSpec = tween(QUESTION_EXPAND_DURATION)) + expandVertically(
+                animationSpec = tween(QUESTION_EXPAND_DURATION)
+            ),
+            exit = fadeOut(animationSpec = tween(QUESTION_EXPAND_DURATION)) + shrinkVertically(
+                animationSpec = tween(QUESTION_EXPAND_DURATION)
+            )
         ) {
             Column {
                 question.options.forEach { option ->
@@ -274,7 +278,8 @@ fun SurveyPageScreen(
                 val questionTop = questionPositions[expandedIndex]
                 if (questionTop != null && viewportHeight > 0) {
                     delay(SCROLL_AFTER_EXPAND_DELAY)
-                    val targetOffset = (questionTop - viewportHeight / 2f + CENTER_OFFSET_ADJUSTMENT).toInt()
+                    val targetOffset =
+                        (questionTop - viewportHeight / 2f + CENTER_OFFSET_ADJUSTMENT).toInt()
                     val safeOffset = targetOffset.coerceAtLeast(0)
                     if (scrollState.value != safeOffset) {
                         scrollState.animateScrollTo(safeOffset)
@@ -339,7 +344,11 @@ fun SurveyPageScreen(
             ) {
                 val density = LocalDensity.current
                 val spacerHeight = with(density) { (viewportHeight / 1).toDp() }
-                var scrollableContentCoordinates: LayoutCoordinates? by remember { mutableStateOf(null) }
+                var scrollableContentCoordinates: LayoutCoordinates? by remember {
+                    mutableStateOf(
+                        null
+                    )
+                }
 
                 Column(
                     modifier = Modifier
@@ -350,7 +359,7 @@ fun SurveyPageScreen(
                     verticalArrangement = Arrangement.Top
                 ) {
                     // Top Spacer to allow first question to be centered
-                    Spacer(modifier = Modifier.height(spacerHeight ))
+                    Spacer(modifier = Modifier.height(spacerHeight))
 
                     Column(
                         modifier = Modifier.fillMaxWidth(),
@@ -375,11 +384,13 @@ fun SurveyPageScreen(
                                 questions = questions,
                                 onHeaderPositioned = { coordinates ->
                                     scrollableContentCoordinates?.let { ancestor ->
-                                        questionPositions[index] = ancestor.localPositionOf(coordinates, Offset.Zero).y
+                                        questionPositions[index] =
+                                            ancestor.localPositionOf(coordinates, Offset.Zero).y
                                     }
                                 },
                                 onExpandToggle = {
-                                    questions[index] = question.copy(isExpanded = !question.isExpanded)
+                                    questions[index] =
+                                        question.copy(isExpanded = !question.isExpanded)
                                 },
                                 onOptionSelected = { option ->
                                     val isFirstAnswer = questions[index].selectedOption == null
@@ -550,7 +561,7 @@ private fun exFun1(
     context: Context
 ) {
     MyPreferenceManager.setBoolean(context, context.getString(R.string.survey1_completed), true)
-    SurveyWorker.scheduleNotification(context,)
+    SurveyWorker.scheduleNotification(context)
 }
 
 private fun exFun2(
