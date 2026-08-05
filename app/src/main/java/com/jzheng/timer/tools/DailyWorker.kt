@@ -27,7 +27,7 @@ class DailyWorker(
             // Calculate initial delay until 4am
             val now = Calendar.getInstance()
             val target = Calendar.getInstance().apply {
-                if (HOURS_IN_DAY == 24L) set(Calendar.HOUR_OF_DAY, 4)
+                set(Calendar.HOUR_OF_DAY, 4)
                 set(Calendar.MINUTE, 0)
                 set(Calendar.SECOND, 0)
                 if (before(now)) add(Calendar.HOUR_OF_DAY, HOURS_IN_DAY.toInt())

@@ -79,6 +79,7 @@ import com.jzheng.timer.tools.NotificationHelper
 import com.jzheng.timer.tools.SurveyWorker
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 // Configuration constants for easier testing and adjustment
 private const val PAGE_TRANSITION_DURATION = 100
@@ -277,7 +278,7 @@ fun SurveyPageScreen(
             if (expandedIndex != -1) {
                 val questionTop = questionPositions[expandedIndex]
                 if (questionTop != null && viewportHeight > 0) {
-                    delay(SCROLL_AFTER_EXPAND_DELAY)
+                    delay(SCROLL_AFTER_EXPAND_DELAY.milliseconds)
                     val targetOffset =
                         (questionTop - viewportHeight / 2f + CENTER_OFFSET_ADJUSTMENT).toInt()
                     val safeOffset = targetOffset.coerceAtLeast(0)
@@ -399,7 +400,7 @@ fun SurveyPageScreen(
                                         onQuestionAnswered()
                                     }
                                     coroutineScope.launch {
-                                        delay(NEXT_QUESTION_AUTO_ADVANCE_DELAY)
+                                        delay(NEXT_QUESTION_AUTO_ADVANCE_DELAY.milliseconds)
                                         questions[index] = questions[index].copy(isExpanded = false)
 
                                         if (index < questions.size - 1 && questions[index + 1].selectedOption == null) {
