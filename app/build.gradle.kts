@@ -1,19 +1,19 @@
 plugins {
     alias(libs.plugins.androidApplication)
+    alias(libs.plugins.jetbrainsKotlinAndroid)
     id("com.google.gms.google-services")
-    alias(libs.plugins.kotlinCompose)
 }
 
 android {
     namespace = "com.jzheng.timer"
-    compileSdk = 37
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.jzheng.timer"
         minSdk = 26
-        targetSdk = 37
-        versionCode = 14
-        versionName = "1.75"
+        targetSdk = 35
+        versionCode = 16
+        versionName = "1.77 Release"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -35,13 +35,17 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
     }
-
-
+    kotlinOptions {
+        jvmTarget = "1.8"
+    }
     buildFeatures {
         compose = true
+    }
+    composeOptions {
+        kotlinCompilerExtensionVersion = "1.5.1"
     }
     packaging {
         resources {
@@ -52,11 +56,7 @@ android {
     ndkVersion = "28.0.12433566 rc1"
 }
 
-kotlin {
-    compilerOptions {
-        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-    }
-}
+
 
 dependencies {
 
@@ -76,7 +76,6 @@ dependencies {
     implementation(libs.androidx.runtime.livedata)
     implementation(libs.firebase.auth.ktx)
     implementation(libs.androidx.work.runtime)
-    implementation(libs.material.icons.extended)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

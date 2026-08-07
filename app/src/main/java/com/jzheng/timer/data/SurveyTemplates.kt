@@ -1,5 +1,7 @@
 package com.jzheng.timer.data
 
+import com.jzheng.timer.data.Constants.IS_TESTING
+
 object SurveyTemplates {
     val agreementOptions = listOf(
         "Strongly disagree",
@@ -85,7 +87,7 @@ object SurveyTemplates {
 
     val endingMessages = mapOf(
         1 to "Thank you for completing Survey 1!",
-        2 to "Thank you for completing Survey 2! In the next week, you will see the a number in the Timer's notification icon. That number is current session duration in minute, ranging from 0 to 99.",
+        2 to "Thank you for completing Survey 2! In the next week, you will see the a number in the Timer's notification icon. That number is the current session duration in minute, ranging from 0 to 99.",
         3 to "Thank you for completing Survey 3! Please return to the home page and complete the tutorial.",
         4 to "Congratulations! You have completed all surveys."
     )
@@ -93,31 +95,37 @@ object SurveyTemplates {
     // Create the four surveys
     val survey1 = Survey(
         id = 1,
-        pages = listOf(
+        pages = if (!IS_TESTING) listOf(
+                autonomySurvey,
+                competenceSurvey,
+                motivationSurvey1,
+                motivationSurvey2,
+                motivationSurvey3,
+                SurveyPage(questions = emptyList()) // Ending page
+            ) else listOf(
             autonomySurvey,
-            competenceSurvey,
-            motivationSurvey1,
-            motivationSurvey2,
-            motivationSurvey3,
             SurveyPage(questions = emptyList()) // Ending page
         )
     )
 
     val survey2 = Survey(
         id = 2,
-        pages = listOf(
+        pages = if (!IS_TESTING) listOf(
             autonomySurvey,
             competenceSurvey,
             motivationSurvey1,
             motivationSurvey2,
             motivationSurvey3,
             SurveyPage(questions = emptyList()) // Ending page
+        ) else listOf(
+            autonomySurvey,
+            SurveyPage(questions = emptyList())
         )
     )
 
     val survey3 = Survey(
         id = 3,
-        pages = listOf(
+        pages = if (!IS_TESTING) listOf(
             autonomySurvey,
             competenceSurvey,
             motivationSurvey1,
@@ -125,12 +133,15 @@ object SurveyTemplates {
             motivationSurvey3,
             ambientDisplaySurveyWeek2,
             SurveyPage(questions = emptyList()) // Ending page
+        ) else listOf(
+            autonomySurvey,
+            SurveyPage(questions = emptyList())
         )
     )
 
     val survey4 = Survey(
         id = 4,
-        pages = listOf(
+        pages = if (!IS_TESTING) listOf(
             autonomySurvey,
             competenceSurvey,
             motivationSurvey1,
@@ -138,6 +149,9 @@ object SurveyTemplates {
             motivationSurvey3,
             ambientDisplaySurveyWeek3,
             feedbackSurvey,
+            SurveyPage(questions = emptyList())
+        ) else listOf(
+            autonomySurvey,
             SurveyPage(questions = emptyList())
         )
     )

@@ -26,9 +26,11 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.registerReceiver
 import androidx.navigation.NavController
 import com.jzheng.timer.R
+import com.jzheng.timer.data.HostManager
 import com.jzheng.timer.receiver.RingerModeReceiver
 import com.jzheng.timer.tools.MyPreferenceManager
 import com.jzheng.timer.tools.SurveyWorker
+import com.jzheng.timer.tools.UserStateTracker
 import com.jzheng.timer.ui.InputCard
 import com.jzheng.timer.ui.RadioButtonGroup
 import com.jzheng.timer.ui.ReviewCard
@@ -158,6 +160,12 @@ fun ReviewScreen(
                         onClick = {
                             sharedViewModel.isConfirmed = true
                             MyPreferenceManager.setBoolean(context, "tutorial_completed", true)
+                            UserStateTracker.saveValue(
+                                MyPreferenceManager.getString(context, "UID", ""),
+                                HostManager.getHost(context),
+                                context.getString(R.string.tutorial_completed),
+                                true
+                            )
                             SurveyWorker.scheduleNotification(context)
                             // In TimerService.onCreate()
                             registerReceiver(

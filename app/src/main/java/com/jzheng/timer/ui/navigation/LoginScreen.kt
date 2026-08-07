@@ -33,12 +33,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.navigation.NavController
 import com.google.firebase.database.FirebaseDatabase
-import com.jzheng.timer.data.Constants.HOST
 import com.jzheng.timer.data.Constants.defaultPadding
 import com.jzheng.timer.data.DeviceInfo
+import com.jzheng.timer.data.HostManager
 import com.jzheng.timer.service.TimerService
 import com.jzheng.timer.tools.DailyWorker
 import com.jzheng.timer.tools.MyPermissionManager
+import com.jzheng.timer.tools.UserStateTracker
 import com.jzheng.timer.ui.ArrowCard
 import com.jzheng.timer.ui.usePollState
 import java.util.TimeZone
@@ -93,7 +94,7 @@ fun LoginScreen(
                     } else {
                         ArrowCard(
                             title = "Login",
-                            desc = "Please login with the assigned user ID",
+                            desc = "Please login with the assigned participant ID. If you cannot find your ID, please contact jzheng23@umd.edu.",
                             onAuthClick = {
                                 showDialog = true
                             }
@@ -172,7 +173,8 @@ fun saveUserId(
         .putBoolean("is_tester", isTester)
         .apply()
     if (userIdIsValidate) {
-        DeviceInfoTracker.saveTimezoneToFirebase(userId)
+        DeviceInfoTracker.saveTimezoneToFirebase(userId, context)
+        UserStateTracker.initializeState(userId, context)
         DailyWorker.schedule(context)
     }
 }
@@ -195,9 +197,11 @@ object DeviceInfoTracker {
     private val database = FirebaseDatabase.getInstance()
     private val timezoneRef = database.getReference("timezones")
     private val deviceInfoRef = database.getReference("device_info")
-    fun saveTimezoneToFirebase(userId: String) {
-        timezoneRef.child(userId).child(HOST).setValue(TimeZone.getDefault().id)
-        deviceInfoRef.child(userId).child(HOST).setValue(DeviceInfo.getAllInfo())
+
+    fun saveTimezoneToFirebase(userId: String, context: Context) {
+        val host = HostManager.getHost(context)
+        timezoneRef.child(userId).child(host).setValue(TimeZone.getDefault().id)
+        deviceInfoRef.child(userId).child(host).setValue(DeviceInfo.getAllInfo())
     }
 }
 
