@@ -7,7 +7,8 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import com.google.firebase.database.FirebaseDatabase
-import com.jzheng.timer.data.Constants.HOST
+import com.jzheng.timer.data.HostManager
+
 import com.jzheng.timer.data.Survey
 import com.jzheng.timer.data.SurveyResponse
 import com.jzheng.timer.tools.MyPreferenceManager
@@ -52,9 +53,11 @@ class SurveyViewModel : ViewModel() {
                 responses = responsesToFirebase
             )
 
+            val host = HostManager.getHost(context)
+
             FirebaseDatabase.getInstance().reference
                 .child("responses")
-                .child(userId).child(HOST)
+                .child(userId).child(host)
                 .child(survey.id.toString())
                 .setValue(surveyResponse)
         }

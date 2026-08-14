@@ -405,14 +405,14 @@ fun ColorChangePage(
         sharedViewModel = viewModel,
         navController = navController
     ) {
-        ButtonCard(
-            desc = "Change the icon color",
-            onAuthClick = {
-                viewModel.testColor()
-                viewModel.isColorTested = true
-            },
-            buttonText = "Test"
-        )
+//        ButtonCard(
+//            desc = "Change the icon color",
+//            onAuthClick = {
+//                viewModel.testColor()
+//                viewModel.isColorTested = true
+//            },
+//            buttonText = "Test"
+//        )
         SwitchCard(
             desc = "Enable/disable the color change",
             isChecked = viewModel.isColorEnabled > 0,

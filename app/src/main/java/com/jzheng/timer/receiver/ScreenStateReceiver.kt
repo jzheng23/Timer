@@ -9,8 +9,8 @@ import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.MutableData
 import com.google.firebase.database.Transaction
-import com.jzheng.timer.data.Constants.HOST
 import com.jzheng.timer.service.TimerService
+import com.jzheng.timer.data.HostManager
 import com.jzheng.timer.tools.MyPreferenceManager
 import java.util.Locale
 
@@ -42,7 +42,7 @@ class ScreenStateReceiver : BroadcastReceiver() {
 
         // Save screen state to Firebase
         if (uidValid) {
-            ScreenEventTracker.saveScreenStateToFirebase(isScreenOn, userId)
+            ScreenEventTracker.saveScreenStateToFirebase(context, isScreenOn, userId)
         }
 
     }
@@ -55,13 +55,14 @@ object ScreenEventTracker {
     private val eventCounterRef = database.getReference("screen_event_counters")
     private var lastScreenOnTime: Long? = null
 
-    fun saveScreenStateToFirebase(isScreenOn: Boolean, userId: String) {
+    fun saveScreenStateToFirebase(context: Context, isScreenOn: Boolean, userId: String) {
         val currentTime = System.currentTimeMillis()
 
         if (isScreenOn) {
             lastScreenOnTime = currentTime
         } else if (lastScreenOnTime != null) {
-            val userCounterRef = eventCounterRef.child(userId).child(HOST)
+            val host = HostManager.getHost(context)
+            val userCounterRef = eventCounterRef.child(userId).child(host)
 
             userCounterRef.runTransaction(object : Transaction.Handler {
                 override fun doTransaction(currentData: MutableData): Transaction.Result {
@@ -89,7 +90,7 @@ object ScreenEventTracker {
                         "endTime" to currentTime
                     )
 
-                    screenEventsRef.child(userId).child(HOST).child(count.toString())
+                    screenEventsRef.child(userId).child(host).child(count.toString())
                         .setValue(screenEvent)
                     lastScreenOnTime = null
                 }

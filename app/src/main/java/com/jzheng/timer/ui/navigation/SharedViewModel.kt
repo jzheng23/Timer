@@ -120,9 +120,9 @@ class SharedViewModel(application: Application) : AndroidViewModel(application) 
         notificationHelper.showStaticNotification()
     }
 
-    fun testColor() {
-        notificationHelper.showNotification(minutes = DEFAULT_ICON_NUMBER, colorMode = true)
-    }
+//    fun testColor() {
+//        notificationHelper.showNotification(minutes = DEFAULT_ICON_NUMBER, colorMode = true)
+//    }
 
     fun saveColorTheme(themeIndex: Int) {
         val theme = when (themeIndex) {
