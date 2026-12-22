@@ -1,4 +1,4 @@
-Data collection app for the <a href="https://doi.org/10.1145/3821659" title="intention-behavior gap study">. 
+Data collection app for the <a href="https://doi.org/10.1145/3821659" title="intention-behavior gap study">intention-behavior gap study</a>. 
 
 The following icons are used in the app:
 - <a href="https://www.flaticon.com/free-icons/timer" title="timer icons">Timer icons created by Graphics Plazza - Flaticon</a>
